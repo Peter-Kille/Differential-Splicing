@@ -1,0 +1,763 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Practical 1: finding splicing changes with nf-core/rnasplice"
+subtitle: "Pull, test and run a splicing pipeline on Huntington's disease RNA-seq data from chromosome 4"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# What you will do
+
+In the lecture you saw how one gene can make several different transcripts, and how mutations and disease can upset that choice. Now you will find splicing changes in real RNA-seq data.
+
+You will use **nf-core/rnasplice**, a Nextflow pipeline that takes raw reads, aligns them and then looks for differential splicing with several methods at once. It works like nf-core/rnaseq, which you ran in *Containers, Docker and Nextflow*, so most of the commands will be familiar.
+
+By the end of this session you should be able to:
+
+- pull a fixed release of an nf-core pipeline, and its containers, onto the HPC
+- write a Slurm script that tests the pipeline, and restart it with `-resume`
+- prepare a samplesheet and a contrast sheet, and run nf-core/rnasplice **2.1.0** on Huntington's disease data
+- read the splicing results, and draw and interpret a sashimi plot
+- explain why different splicing methods give different lists of genes
+
+::: callout-note
+**Which HPC?** As before, you use the Biosciences teaching cluster **gomphus** (`gomphus-login.bios.cf.ac.uk`) and work on scratch, in `/mnt/scratch/${USER}`.
+:::
+
+# The experiment
+
+Huntington's disease is caused by a stretch of repeated CAG triplets in the first exon of the *HTT* gene, on chromosome 4. Most people have fewer than 36 repeats. People with 40 or more develop the disease.
+
+The data come from Tano *et al.* 2023 ([doi:10.1016/j.ebiom.2023.104720](https://doi.org/10.1016/j.ebiom.2023.104720), GEO accession [GSE217469](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE217469)). The authors edited human embryonic stem cells so that they differ only in the length of the CAG repeat, and then turned them into forebrain neurons. Because the cells share the same genetic background, differences between the groups should come mainly from the repeat.
+
+| Sample | Condition | CAG repeats | SRA run |
+|---|---|---|---|
+| `CTRL_rep1` | `CTRL` | 30 (normal) | `SRR22220834` |
+| `CTRL_rep2` | `CTRL` | 30 (normal) | `SRR22220833` |
+| `CTRL_rep3` | `CTRL` | 30 (normal) | `SRR22220832` |
+| `HD45Q_rep1` | `HD45Q` | 45 (disease) | `SRR22220831` |
+| `HD45Q_rep2` | `HD45Q` | 45 (disease) | `SRR22220830` |
+| `HD45Q_rep3` | `HD45Q` | 45 (disease) | `SRR22220829` |
+
+The reads are 150 bp, paired-end and strand-specific. The full files hold about 100 million read pairs per sample, which would take many hours to process. You have been given only the reads that come from **chromosome 4**.
+
+::: {.callout-note collapse="true"}
+## How the chromosome 4 reads were chosen
+We took the first 40 million read pairs of each sample and aligned them to the **whole** human genome (GRCh38) with HISAT2. We kept a pair if at least one of its reads aligned to chromosome 4 and nowhere else equally well. Aligning to the whole genome first matters. If you align every read to chromosome 4 alone, reads from similar genes on other chromosomes are forced onto it and create false splicing events. The script is `extract_chr4_reads.sh` in the class data folder.
+:::
+
+::: {.greeting .message style="color: red;"}
+Before you run anything:
+
+- What is the advantage of using edited cells instead of brain tissue from patients and healthy people? What is the disadvantage?
+- Splicing analysis usually needs **paired-end**, **long** and **deep** sequencing, more so than counting genes does. Why?
+- Why is it useful to know which strand each read came from?
+:::
+
+# Setting up on the HPC
+
+## 1. Log in and load the software
+
+```{bash}
+ssh <username>@gomphus-login.bios.cf.ac.uk
+
+# interactive session for setting up: do not work on the login node
+srun -p epyc -c 4 --mem=8G --time=04:00:00 --pty bash
+
+module load Apptainer/1.5.1-GCCcore-14.3.0
+module load Nextflow/26.10.7
+nextflow -version
+```
+
+nf-core/rnasplice 2.1.0 needs **Nextflow 26.04.0 or newer**. An older version stops at once with an error.
+
+## 2. Make a working folder
+
+```{bash}
+export RNASPLICE=/mnt/scratch/${USER}/rnasplice
+mkdir -p $RNASPLICE/reports && cd $RNASPLICE
+
+# where the container images (.sif files) are kept
+export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
+mkdir -p $NXF_APPTAINER_CACHEDIR
+```
+
+## 3. Pull down the pipeline
+
+There are two ways to get an nf-core pipeline. You only need one of them.
+
+### Option A: let Nextflow pull it
+
+`nextflow pull` copies the pipeline code from GitHub into `~/.nextflow/assets`:
+
+```{bash}
+nextflow pull nf-core/rnasplice -r 2.1.0
+
+nextflow info nf-core/rnasplice        # where it is, and which releases exist
+```
+
+This fetches the **code** only. Nextflow downloads each container the first time a step needs it, so the first run is slow and the compute node must be able to reach the internet. Always give the release with `-r 2.1.0`, so that everyone runs exactly the same pipeline.
+
+### Option B: download the code and every container
+
+`nf-core pipelines download` fetches the code **and** all the containers into one folder. This is how you would prepare a large run, or share one copy with a whole class.
+
+It uses nf-core tools. If you did not install them in *Going further: becoming a Nextflow developer*, do it now:
+
+```{bash}
+mkdir -p /mnt/scratch/${USER}/nf-core && cd /mnt/scratch/${USER}/nf-core
+module load Python/3.14.2-GCCcore-15.2.0
+python3 -m venv nf-core_env
+source nf-core_env/bin/activate
+pip install --upgrade pip
+pip install --no-cache-dir nf-core
+```
+
+Then download the pipeline:
+
+```{bash}
+source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
+export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
+mkdir -p $APPTAINER_TMPDIR
+
+cd $RNASPLICE
+nf-core pipelines download nf-core/rnasplice \
+    --revision 2.1.0 \
+    --outdir nf-core-rnasplice_2.1.0 \
+    --container-system apptainer \
+    --container-cache-utilisation copy \
+    --download-configuration no \
+    --compress none \
+    --parallel-downloads 4
+
+deactivate
+
+# two small Nextflow plugins the pipeline needs, saved in ~/.nextflow/plugins
+nextflow plugin install nf-schema@2.7.2,nf-core-utils@0.7.0
+
+ls nf-core-rnasplice_2.1.0             # 2_1_0/ is the code, apptainer-images/ the containers
+```
+
+::: callout-important
+**In class, use the shared copy.** The pipeline and its containers have been downloaded once for everybody, so nobody has to wait:
+
+`/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/2_1_0/`
+
+[Peter: please confirm this path, and run Option B there once before the class.]
+:::
+
+## 4. The Nextflow config file for gomphus
+
+The pipeline runs each step as its **own Slurm job**. A config file tells Nextflow how to submit those jobs and how much each may ask for. Save this as `splicing.config`:
+
+```{bash}
+// splicing.config: how nf-core/rnasplice runs on gomphus with standard Slurm
+
+apptainer {
+    enabled    = true
+    autoMounts = true
+    // look here first: containers already downloaded for the class
+    libraryDir = '/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/apptainer-images'
+    // anything missing is downloaded into your own scratch
+    cacheDir   = "/mnt/scratch/${System.getenv('USER')}/apptainer_cache"
+}
+
+process {
+    executor = 'slurm'
+    queue    = 'epyc'                  // the partition. No node is named: Slurm chooses
+
+    // no single step may ask for more than this
+    resourceLimits = [ cpus: 8, memory: 32.GB, time: 4.h ]
+
+    // what each size of step asks for. After a failure it is tried again with more
+    withLabel: 'process_single' { cpus = 1; memory = { 4.GB  * task.attempt }; time = { 1.h * task.attempt } }
+    withLabel: 'process_low'    { cpus = 2; memory = { 4.GB  * task.attempt }; time = { 1.h * task.attempt } }
+    withLabel: 'process_medium' { cpus = 4; memory = { 10.GB * task.attempt }; time = { 1.h * task.attempt } }
+    withLabel: 'process_high'   { cpus = 8; memory = { 16.GB * task.attempt }; time = { 2.h * task.attempt } }
+}
+
+executor {
+    queueSize       = 10               // at most 10 of your jobs in the queue at once
+    submitRateLimit = '30/1min'        // hand Slurm at most 30 new jobs a minute
+}
+```
+
+| Setting | Why |
+|---|---|
+| `libraryDir`, `cacheDir` | use the class copy of the containers, and put anything missing in your own scratch. If you used Option A and there is no class copy, delete the `libraryDir` line |
+| `queue = 'epyc'` | the partition. No node is named, so Slurm can use any free one |
+| `resourceLimits` | a ceiling. The pipeline is written for whole genomes, and some steps would otherwise ask for 72 GB |
+| `withLabel` | every nf-core step carries a size label. We measured this chromosome 4 run: the largest step (STAR) used 6.3 GB, so 16 GB is comfortable |
+| `task.attempt` | if a step runs out of memory it is tried once more with double the amount |
+| `queueSize`, `submitRateLimit` | about 160 small jobs per person is a lot for a whole class. These lines keep the queue fair |
+
+::: callout-warning
+These numbers are for **one chromosome**. For a whole human genome, STAR alone needs about 40 GB, so raise `resourceLimits` and `process_high` first.
+:::
+
+# Test the pipeline with a Slurm script
+
+Always test a pipeline on its own small test data before you give it real data. If the test works, then the software, containers and settings are right, and any later problem is in *your* files.
+
+## 1. The script
+
+Save this as `test_rnasplice.sh`:
+
+```{bash}
+#!/bin/bash
+#SBATCH --job-name=splice_test
+#SBATCH --partition=epyc           # the requested queue
+#SBATCH --nodes=1                  # number of nodes to use
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=2          # this job only runs Nextflow itself
+#SBATCH --mem=8G
+#SBATCH --time=12:00:00
+#SBATCH --error=%x_%J.err          # redirect stderr to this file
+#SBATCH --output=%x_%J.out         # redirect stdout to this file
+##SBATCH --mail-user=[insert email address]@cardiff.ac.uk   # email address for notifications
+##SBATCH --mail-type=end                                    # email on job end
+##SBATCH --mail-type=fail                                   # email on job failure
+
+echo "Some Usable Environment Variables:"
+echo "================================="
+echo "hostname=$(hostname)"
+echo \$SLURM_JOB_ID=${SLURM_JOB_ID}
+echo \$SLURM_NTASKS=${SLURM_NTASKS}
+echo \$SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK}
+echo \$SLURM_MEM_PER_NODE=${SLURM_MEM_PER_NODE}
+
+# ---- folders: all on scratch, which every node can see ----
+maindir=/mnt/scratch/${USER}/rnasplice
+reportdir=${maindir}/reports
+workdir=${maindir}/work_test
+pipeline=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/2_1_0/
+run="test_${SLURM_JOB_ID}"
+mkdir -p ${reportdir} ${workdir}
+cd ${maindir}
+
+# ---- software ----
+module load Apptainer/1.5.1-GCCcore-14.3.0
+module load Nextflow/26.10.7
+
+export NXF_OPTS="-Xms500M -Xmx4G"
+export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
+export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
+mkdir -p ${NXF_APPTAINER_CACHEDIR} ${APPTAINER_TMPDIR}
+
+# ---- run ----
+nextflow run ${pipeline} \
+    -profile test,apptainer \
+    -c splicing.config \
+    -work-dir ${workdir} \
+    -with-report "${reportdir}/${run}_report.html" \
+    -with-timeline "${reportdir}/${run}_timeline.html" \
+    -with-trace "${reportdir}/${run}_trace.txt" \
+    -with-dag "${reportdir}/${run}_flowchart.html" \
+    -resume \
+    --outdir ${maindir}/results_test
+```
+
+If you used Option A, set `pipeline=nf-core/rnasplice` and add the line `-r 2.1.0 \` below `nextflow run ${pipeline} \`.
+
+| Part | What it does |
+|---|---|
+| `#SBATCH` lines | ask Slurm for a small job that runs Nextflow. A line that starts with `##` is switched off |
+| `-profile test,apptainer` | use the pipeline's built-in test data (a small piece of the human X chromosome), and run each step in an Apptainer container |
+| `-c splicing.config` | how to submit each step as a Slurm job |
+| `-work-dir` | where Nextflow keeps the intermediate files that make `-resume` possible |
+| `-with-report`, `-with-timeline`, `-with-trace` | CPU, memory and time used by every step |
+| `-with-dag` | a flowchart of the steps |
+| `-resume` | reuse every step that has already finished |
+
+::: callout-note
+**Why scratch and not `/tmp`?** Each compute node has its own `/tmp`, which the other nodes cannot see. Your steps run as separate jobs on different nodes, so the work folder and the container images must be on shared storage. `/tmp` is only safe for the work folder if the whole pipeline runs inside one job on one node, for example when you have been given a dedicated node.
+:::
+
+## 2. Submit it and watch
+
+```{bash}
+cd /mnt/scratch/${USER}/rnasplice
+sbatch test_rnasplice.sh
+
+squeue -u ${USER}
+tail -f splice_test_<jobid>.out        # Ctrl+C stops watching, not the job
+```
+
+## 3. Stop it and resume
+
+Now see for yourself what `-resume` does. While the test is running, once several steps have finished:
+
+```{bash}
+scancel <jobid>
+sbatch test_rnasplice.sh               # exactly the same script
+```
+
+Nextflow marks the finished steps `cached` and starts from where it stopped. `-resume` works only if:
+
+- you run from the **same folder**, because the run history is in the hidden folder `.nextflow` there
+- the **work folder** still exists
+- the step's inputs, settings and container have **not changed**. If you edit one parameter, only the steps that depend on it run again
+
+On the very first run there is nothing to resume, and `-resume` does no harm. That is why it can stay in the script.
+
+::: callout-warning
+If Nextflow says it is **unable to acquire lock on session**, the earlier run is still closing down. Check with `squeue` that the old job has gone, wait a minute, and submit again.
+:::
+
+::: {.greeting .message style="color: red;"}
+Run the test, cancel it part of the way through, and resume it.
+
+- How many steps were cached on the second run?
+- Open `reports/test_<jobid>_timeline.html` (copy it to your computer with `scp`). Which step took longest? Which steps ran at the same time?
+- Open the flowchart. Where does the path split into the different splicing methods?
+- How do you know that the test worked? Name two things you would check.
+:::
+
+# Run the chromosome 4 data
+
+## 1. Look at the class data
+
+```{bash}
+DATA=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing
+ls -lh ${DATA}/fastq ${DATA}/reference
+
+zcat ${DATA}/fastq/CTRL_rep1_R1.fastq.gz | head -4
+```
+
+| File | What it is |
+|---|---|
+| `fastq/*_R1.fastq.gz`, `fastq/*_R2.fastq.gz` | read pairs from chromosome 4, two files per sample |
+| `reference/chr4.fa.gz` | sequence of chromosome 4 (GRCh38) |
+| `reference/chr4.gencode.v27.gtf.gz` | GENCODE v27 genes on chromosome 4 |
+
+[Peter: please confirm the class data folder.]
+
+## 2. The samplesheet
+
+rnasplice uses the same samplesheet as rnaseq, with one more column: **`condition`**. The pipeline needs it to know which samples to compare.
+
+```{bash}
+cd /mnt/scratch/${USER}/rnasplice
+DATA=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing
+
+echo "sample,fastq_1,fastq_2,strandedness,condition" > samplesheet.csv
+for condition in CTRL HD45Q; do
+    for rep in 1 2 3; do
+        s=${condition}_rep${rep}
+        echo "${s},${DATA}/fastq/${s}_R1.fastq.gz,${DATA}/fastq/${s}_R2.fastq.gz,auto,${condition}" >> samplesheet.csv
+    done
+done
+cat samplesheet.csv
+```
+
+## 3. The contrast sheet
+
+This is new. It tells the pipeline which condition to compare with which:
+
+```{bash}
+echo "id,variable,reference,target" > contrasts.csv
+echo "HD45Q_vs_CTRL,condition,CTRL,HD45Q" >> contrasts.csv
+cat contrasts.csv
+```
+
+`reference` is the baseline and `target` is the group you are interested in. A **positive** change always means *more in HD45Q*.
+
+## 4. The parameters
+
+Save this as `params.yaml`. Replace `<username>` with your own username, because a YAML file does not understand `${USER}`:
+
+```{bash}
+input: '/mnt/scratch/<username>/rnasplice/samplesheet.csv'
+contrasts: '/mnt/scratch/<username>/rnasplice/contrasts.csv'
+outdir: '/mnt/scratch/<username>/rnasplice/results_chr4'
+fasta: '/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.fa.gz'
+gtf: '/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.gencode.v27.gtf.gz'
+gencode: true
+
+# LeafCutter is off by default. It expects 5 samples per group, and we have 3
+leafcutter: true
+leafcutter_ds_min_samples_per_intron: 3
+
+# our control and HD samples are not matched pairs (SUPPA2 assumes they are)
+diffsplice_paired: false
+
+# use the STAR alignments for every method, so that nothing is run twice
+pseudo_aligner: ''
+
+# we will draw sashimi plots ourselves, because the built-in ones are slow
+sashimi_plot: false
+```
+
+::: callout-note
+**Read the defaults.** Two of these lines correct a default that does not suit our experiment. The pipeline would have run without them and given no error. Always read the [parameter list](https://nf-co.re/rnasplice/2.1.0/parameters) and ask whether each default fits *your* design.
+
+LeafCutter's authors have checked its p-values only down to **four** samples per group. We have three, so treat its p-values as a guide.
+:::
+
+What each method looks at:
+
+| Method | Switched on by | The question it asks |
+|---|---|---|
+| **rMATS** | default | does the share of reads that *include* an exon, or use a splice site, change? |
+| **LeafCutter** | `leafcutter: true` | does the use of each *junction* change? No annotation needed |
+| **DEXSeq** and **edgeR** (exons) | default | does one *exon* change more than the rest of its gene? |
+| **SUPPA2** | default | do splicing events change, judged from *transcript* abundances? |
+| **DEXSeq DTU**, **IsoformSwitchAnalyzeR** | default | does the *mix of transcripts* from a gene change? |
+
+## 5. Submit it
+
+Copy your test script and change four things: the job name, the work folder, the run name and the last lines of the command.
+
+```{bash}
+cp test_rnasplice.sh run_rnasplice.sh
+nano run_rnasplice.sh
+```
+
+```{bash}
+#SBATCH --job-name=splice_chr4
+
+workdir=${maindir}/work_chr4
+run="chr4_${SLURM_JOB_ID}"
+
+nextflow run ${pipeline} \
+    -profile apptainer \
+    -c splicing.config \
+    -params-file params.yaml \
+    -work-dir ${workdir} \
+    -with-report "${reportdir}/${run}_report.html" \
+    -with-timeline "${reportdir}/${run}_timeline.html" \
+    -with-trace "${reportdir}/${run}_trace.txt" \
+    -with-dag "${reportdir}/${run}_flowchart.html" \
+    -resume
+```
+
+Check that `test` is gone from `-profile`, and that `--outdir` is gone, because the parameters file now sets it. Then:
+
+```{bash}
+sbatch run_rnasplice.sh
+squeue -u ${USER}
+```
+
+The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR index, aligning each sample (about 2 minutes each), DEXSeq and IsoformSwitchAnalyzeR. Expect the whole run to take 30 minutes to an hour, depending on how busy the queue is. [Peter: this is an estimate from a run on another computer. Please time it once on gomphus.]
+
+If it fails, read the end of the `.out` file, fix the problem and submit the same script again. `-resume` does the rest.
+
+# Explore the results
+
+## 1. Find your way around
+
+```{bash}
+cd /mnt/scratch/${USER}/rnasplice/results_chr4
+ls
+ls star_salmon
+```
+
+| Where | What it is |
+|---|---|
+| `multiqc/multiqc_report.html` | quality summary of all samples. Start here |
+| `star_salmon/*_sorted.bam` | aligned reads, for looking at genes in a genome browser |
+| `star_salmon/rmats/HD45Q_vs_CTRL/` | rMATS results, one table for each type of event |
+| `star_salmon/leafcutter/` | LeafCutter junction clusters |
+| `star_salmon/dexseq_exon/results/`, `star_salmon/edger/` | exon usage |
+| `star_salmon/suppa/` | SUPPA2 events, and a PCA of splicing |
+| `star_salmon/dexseq_dtu/`, `isoformswitchanalyzer/` | changes in the mix of transcripts |
+
+Copy the results to your own computer. The BAM files are about 100 MB each:
+
+```{bash}
+# run on your own computer
+mkdir rnasplice_results && cd rnasplice_results
+scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch/<username>/rnasplice/results_chr4/multiqc' .
+scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch/<username>/rnasplice/results_chr4/star_salmon' .
+```
+
+::: {.greeting .message style="color: red;"}
+Open `multiqc_report.html`.
+
+- What percentage of reads aligned uniquely in each sample? Why is it so much higher than in a normal RNA-seq experiment? (Think about how these reads were chosen.)
+- Find the **design check** table. Which method does the pipeline warn you about, and why?
+:::
+
+## 2. Do the samples behave? A PCA of splicing
+
+Before you look at any gene, check the samples. SUPPA2 calculated the **PSI** (percent spliced in) of about 4,000 events in every sample. A PCA plot places samples with similar splicing close together.
+
+Open RStudio on your own computer:
+
+```{r}
+install.packages(c("tidyverse", "ggrepel"))      # once only
+```
+
+```{r}
+library(tidyverse)
+library(ggrepel)
+setwd("rnasplice_results")                       # the folder you copied to
+
+pca <- read_tsv("star_salmon/suppa/psi_pca/star_salmon.psi_pca.tsv")
+v   <- read_tsv("star_salmon/suppa/psi_pca/star_salmon.psi_pca_variance.tsv")
+
+pca |>
+  mutate(condition = str_remove(sample, "_rep.*")) |>
+  ggplot(aes(PC1, PC2, colour = condition, label = sample)) +
+  geom_point(size = 4) +
+  geom_text_repel(show.legend = FALSE) +
+  scale_colour_manual(values = c(CTRL = "#2a6f97", HD45Q = "#8b0000")) +
+  labs(x = paste0("PC1 (", round(100 * v$variance_explained[1]), "%)"),
+       y = paste0("PC2 (", round(100 * v$variance_explained[2]), "%)")) +
+  theme_minimal()
+```
+
+![PCA of splicing on chromosome 4. Each point is one sample.](Images/splicing_pca.png){width="75%"}
+
+::: {.greeting .message style="color: red;"}
+- Do the samples group by condition?
+- Which sample stands out? What could make one replicate so different from the others?
+- What might that sample do to the list of "disease" splicing changes?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+The samples do **not** separate by condition. The biggest difference in the data (PC1) is between `HD45Q_rep1` and everything else. The other two HD samples sit among the controls.
+
+Gene expression says the same: `HD45Q_rep1` differs from all five other samples. We checked the public record, and the sample is labelled correctly. We do not know the cause. One possibility is that this dish of cells matured into neurons differently.
+
+This is real, published data, and problems like this are common. Remember this sample. You will meet it again.
+:::
+
+## 3. The rMATS results
+
+rMATS has one table for each type of event you met in the lecture:
+
+| File starts with | Event |
+|---|---|
+| `SE` | skipped exon (cassette exon) |
+| `A5SS`, `A3SS` | alternative 5′ or 3′ splice site |
+| `MXE` | mutually exclusive exons |
+| `RI` | retained intron |
+
+`JC` files count only reads that cross a junction. `JCEC` files also count reads inside the exon. We use `JC`.
+
+```{r}
+types <- c("SE", "A5SS", "A3SS", "MXE", "RI")
+
+rmats <- map(types, function(type) {
+  read_tsv(paste0("star_salmon/rmats/HD45Q_vs_CTRL/", type, ".MATS.JC.txt"),
+           name_repair = "unique_quiet", show_col_types = FALSE) |>
+    mutate(type = type) |>
+    dplyr::select(type, geneSymbol, chr, strand,
+                  any_of(c("exonStart_0base", "exonEnd")),
+                  IJC_SAMPLE_1, SJC_SAMPLE_1, IJC_SAMPLE_2, SJC_SAMPLE_2,
+                  IncLevel1, IncLevel2, IncLevelDifference, FDR)
+}) |> list_rbind()
+
+# keep events that are significant AND change by at least 10 percentage points
+sig <- filter(rmats, FDR < 0.05, abs(IncLevelDifference) >= 0.1)
+
+count(rmats, type)      # events tested
+count(sig, type)        # events that changed
+n_distinct(sig$geneSymbol)
+
+arrange(sig, FDR) |> print(n = 20)
+```
+
+| Column | Meaning |
+|---|---|
+| `SAMPLE_1`, `IncLevel1` | the **target**, HD45Q. The three replicates are separated by commas |
+| `SAMPLE_2`, `IncLevel2` | the **reference**, CTRL |
+| `IJC`, `SJC` | number of junction reads that **include** or **skip** the exon |
+| `IncLevel` | PSI: the share of transcripts that include the exon, from 0 to 1 |
+| `IncLevelDifference` | HD45Q minus CTRL. Negative means **more skipping in HD45Q** |
+| `FDR` | p-value corrected for the number of tests |
+
+::: {.greeting .message style="color: red;"}
+- Which type of event changes most often? How does that compare with how often each type was *tested*?
+- Look at the first five events. How many reads support each one? Would you trust *C4orf47*?
+- Look at *RAPGEF2* replicate by replicate. Does the change appear in all three HD samples?
+- Is *HTT* itself in the list?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+We found 53 events in 41 genes: 46 skipped exons, 3 A5SS, 3 A3SS, 1 retained intron and no mutually exclusive exons. Skipped exons are also by far the most tested type (4,020 of 5,227 events).
+
+*C4orf47* has the smallest FDR, but no sample has more than 9 reads. *RAPGEF2* is the opposite: it has plenty of reads. Its exon is skipped less in all three HD samples, most strongly in `HD45Q_rep1`.
+
+*HTT* has no significant rMATS event. The mutation makes the CAG repeat in exon 1 longer. It does not have to change how the rest of the gene is spliced.
+:::
+
+## 4. Look at the reads: sashimi plots
+
+A p-value is a summary. Always look at the reads behind it. In a **sashimi plot**:
+
+- the filled shape is read coverage, and high blocks are exons
+- each arc is a splice junction, and its number is how many reads cross it
+- an arc that jumps over an exon is made of reads in which that exon was **skipped**
+
+This exon of *FSTL5* is only 27 nucleotides long, a **microexon**. rMATS calls it significant (FDR 0.0002, change −0.59):
+
+![A 27-nucleotide exon in FSTL5. The long arc is exon skipping. It appears in all three HD45Q samples and in only one read from the controls.](Images/sashimi_FSTL5.png){width="85%"}
+
+Now draw your own with the free desktop program [IGV](https://igv.org/doc/desktop/):
+
+1. Choose the genome **Human (GRCh38/hg38)** in the top left menu.
+2. *File > Load from File*, and pick the six `_sorted.bam` files. Keep the `.bai` files in the same folder.
+3. Type a position in the search box, for example `chr4:42,555,900-42,574,700`, which is part of *ATP8A1*.
+4. Right-click on a sample's reads and choose **Sashimi Plot**. Select all six samples.
+5. Right-click on the plot to set the minimum junction coverage and hide rare junctions.
+
+::: {.greeting .message style="color: red;"}
+*ATP8A1* encodes an enzyme that moves lipids across cell membranes. It has a 45-nucleotide exon at `chr4:42,569,161-42,569,205`. The published study lists this gene as mis-spliced in HD neurons.
+
+- Count the skipping reads in each of the six samples.
+- If you added the three HD samples together, what would you conclude?
+- What do you conclude when you look at each sample separately?
+- Find this exon in your rMATS table: `filter(rmats, geneSymbol == "ATP8A1", exonStart_0base == 42569160)`. What did rMATS decide? Why?
+- The exons in *ATP8A1* (45 nucleotides) and *FSTL5* (27) both have a length that divides by three. Why does that matter for the protein?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+![The same exon in ATP8A1, one panel for each sample.](Images/sashimi_ATP8A1.png){width="85%"}
+
+Added together, there are 95 skipping reads in HD and 20 in controls, which looks like a strong disease effect. But **76 of the 95 come from `HD45Q_rep1`**. The other two HD samples look like the controls.
+
+rMATS compares the variation *within* each group with the difference *between* groups. Here the replicates disagree, so it gives an FDR of 0.21: not significant. This is why you need replicates, and why you should never show only the pooled reads.
+
+An exon whose length divides by three can be skipped without shifting the reading frame. The protein loses a few amino acids (15 for *ATP8A1*, 9 for *FSTL5*) and the rest stays the same.
+:::
+
+### Look inside *HTT*
+
+*HTT* has no significant rMATS event, but the theory page [Splicing in HTT](1.3_Splicing_in_HTT.qmd) described a change that rMATS cannot list: **HTT1a**, a message that stops inside **intron 1** when the CAG repeat is long. You can only look for it by eye.
+
+In IGV, with the six BAM files still open, type `chr4:3,074,000-3,088,000`. *HTT* is on the forward strand, so read it from left to right:
+
+| Region (GRCh38) | Position on chromosome 4 |
+|---|---|
+| exon 1 | 3,074,681-3,075,088 |
+| intron 1 | 3,075,089-3,086,938 |
+| where HTT1a is expected to end, about 7,300 letters into the intron | about 3,082,400 |
+| exon 2 | 3,086,939-3,087,022 |
+
+::: {.greeting .message style="color: red;"}
+- Is there read coverage in intron 1? If so, does it drop near the position where HTT1a should end, or run evenly to exon 2?
+- Even coverage along the whole intron has a different explanation. What is it?
+- Compare the six samples one by one. Is there a consistent difference between CTRL and HD45Q?
+- HTT1a is scarce, and these samples have 45 repeats, which is near the lower end of the disease range. If you see nothing, does that show that HTT1a is not being made?
+:::
+
+## 5. Do the methods agree?
+
+This is how many genes each method called in our run:
+
+| Method | Cut-off | Genes |
+|---|---|---|
+| rMATS | FDR < 0.05, change ≥ 0.1 | 41 |
+| DEXSeq (exons) | FDR < 0.05 | 20 |
+| DEXSeq DTU | FDR < 0.05 | 14 |
+| IsoformSwitchAnalyzeR | FDR < 0.05, change > 0.1 | 12 |
+| SUPPA2 (events) | p < 0.05, change ≥ 0.1 | 12 |
+| edgeR (exons, Simes test) | FDR < 0.05 | 6 |
+| LeafCutter | FDR < 0.05, change ≥ 0.1 | 4 |
+
+Now collect the genes from three of the tables and compare them:
+
+```{r}
+dexseq <- read_tsv("star_salmon/dexseq_exon/results/HD45Q_vs_CTRL.dexseq.gene_qvalues.annotated.tsv") |>
+  filter(padj < 0.05)
+edger <- read_tsv("star_salmon/edger/HD45Q_vs_CTRL.edger.diffsplice.simes.annotated.tsv") |>
+  filter(FDR < 0.05)
+
+intersect(sig$geneSymbol, dexseq$gene_name)
+intersect(sig$geneSymbol, edger$gene_name)
+intersect(dexseq$gene_name, edger$gene_name)
+```
+
+::: {.greeting .message style="color: red;"}
+- Find the **method agreement** table in the MultiQC report and compare it with your own lists. (It has no cut-off on the size of the change, so it is not identical.)
+- How many genes do two methods share? Is that more or less than you expected?
+- Look back at the table of methods in the last section. Why would methods that ask *different questions* find different genes?
+- You can follow up only three genes in the lab. How would you choose them?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+Across all seven methods, 98 different genes were called. Only 15 were found by more than one method, two by three methods (*RAPGEF2* and *TBC1D1*), and none by four or more.
+
+That does not mean that the methods are broken. rMATS counts reads at known events, LeafCutter compares junctions, DEXSeq and edgeR compare exons, and the others work from estimated transcript amounts. We also have few replicates, a modest number of reads and one odd sample, so many real changes are missed, and a different set is missed each time.
+
+Genes found by more than one method, with many reads and with replicates that agree, are the best to follow up.
+:::
+
+## 6. Going further: leave one sample out
+
+What happens without the unusual sample? This is also a good test of `-resume`.
+
+```{bash}
+cd /mnt/scratch/${USER}/rnasplice
+grep -v HD45Q_rep1 samplesheet.csv > samplesheet_no_rep1.csv
+
+sed -e 's/samplesheet.csv/samplesheet_no_rep1.csv/' \
+    -e 's/results_chr4/results_no_rep1/' \
+    -e 's/per_intron: 3/per_intron: 2/' params.yaml > params_no_rep1.yaml
+echo "leafcutter_ds_min_samples_per_group: 2" >> params_no_rep1.yaml
+
+sed 's/params.yaml/params_no_rep1.yaml/' run_rnasplice.sh > run_no_rep1.sh
+sbatch run_no_rep1.sh
+```
+
+::: {.greeting .message style="color: red;"}
+- How many steps were cached, and which had to run again? Why those?
+- How many rMATS events are significant now? Did you expect more or fewer after *removing* data?
+- Is *FSTL5* still significant?
+- Is it honest to remove a sample? What would you have to write in your methods section?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+Trimming and alignment do not depend on the other samples, so they are cached: 101 of our 143 steps. Everything that compares samples runs again.
+
+rMATS finds **more** events, 88 instead of 53, even though there are fewer samples. The odd sample added so much variation to the HD group that it hid other changes. Do not read too much into the new list, though, because it rests on only two HD samples. *FSTL5* is still significant.
+
+Removing a sample is acceptable only if you have a reason that does not depend on liking the new result, and if you report it. The best answer would be to repeat the experiment with more replicates.
+:::
+
+# Tidy up
+
+The work folder holds a copy of every intermediate file. When you are sure that you have finished, and only then, delete it. After that `-resume` cannot work.
+
+```{bash}
+cd /mnt/scratch/${USER}/rnasplice
+du -sh work_test work_chr4
+rm -r work_test work_chr4
+```
+
+# Summary
+
+- `nextflow pull` or `nf-core pipelines download` gets the pipeline. Always fix the release (`-r 2.1.0`).
+- Test first with `-profile test`. Then change only the inputs.
+- One small Slurm job runs Nextflow, and Nextflow submits every step as its own job. `-resume` reuses finished steps if you keep the work folder.
+- Check the **samples** before you look at the genes. One unusual replicate can create, or hide, splicing changes.
+- Look at the size of the change, the number of reads and every replicate, not only the FDR.
+- Different methods ask different questions, so their lists differ.
+
+Next you will leave chromosome 4 behind, and ask what the mis-spliced genes across the **whole genome** have in common.
+
+# References
+
+- Tano V. *et al.* (2023) *eBioMedicine* 94:104720. [doi:10.1016/j.ebiom.2023.104720](https://doi.org/10.1016/j.ebiom.2023.104720)
+- nf-core/rnasplice 2.1.0: [nf-co.re/rnasplice/2.1.0](https://nf-co.re/rnasplice/2.1.0)
+- Ewels P.A. *et al.* (2020) The nf-core framework for community-curated bioinformatics pipelines. *Nature Biotechnology* 38:276-278. [doi:10.1038/s41587-020-0439-x](https://doi.org/10.1038/s41587-020-0439-x)
+- Shen S. *et al.* (2014) rMATS: robust and flexible detection of differential alternative splicing from replicate RNA-Seq data. *PNAS* 111:E5593-E5601. [doi:10.1073/pnas.1419161111](https://doi.org/10.1073/pnas.1419161111)
+- Li Y.I. *et al.* (2018) Annotation-free quantification of RNA splicing using LeafCutter. *Nature Genetics* 50:151-158. [doi:10.1038/s41588-017-0004-9](https://doi.org/10.1038/s41588-017-0004-9)
+- Trincado J.L. *et al.* (2018) SUPPA2: fast, accurate, and uncertainty-aware differential splicing analysis across multiple conditions. *Genome Biology* 19:40. [doi:10.1186/s13059-018-1417-1](https://doi.org/10.1186/s13059-018-1417-1)
+

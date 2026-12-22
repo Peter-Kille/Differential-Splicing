@@ -1,0 +1,353 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Practical 2: what do the mis-spliced genes do?"
+subtitle: "Functional analysis of the genome-wide list of differentially spliced genes"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# From one chromosome to the whole genome
+
+In the last session you ran nf-core/rnasplice on reads from chromosome 4 only, so that it would finish in class. That was enough to see splicing change in individual genes. It is not enough to ask the bigger question:
+
+> **Are the genes whose splicing changes in Huntington's disease neurons a random collection, or do they share functions?**
+
+To answer that you need every gene, not just the 4% or so that sit on chromosome 4. In this session you start from the genome-wide list of differentially spliced genes for the *same* six samples and work out what the genes do.
+
+By the end of this session you should be able to:
+
+- describe what a differential splicing table contains, and choose sensible cut-offs
+- run a Gene Ontology (GO) over-representation test in R with **clusterProfiler**
+- explain why the **background** gene list matters, and show what goes wrong without it
+- judge whether splicing changes look random or functionally related, and say how confident you are
+- follow one gene from a splicing event to a possible effect on its protein
+
+# The data
+
+The list comes from the study that produced your reads: Tano *et al.* 2023, *eBioMedicine* 94:104720, [doi:10.1016/j.ebiom.2023.104720](https://doi.org/10.1016/j.ebiom.2023.104720). They compared human forebrain neurons carrying **45 CAG repeats** in *HTT* (45Q) with control neurons, three replicates of each, using the full depth of sequencing and the whole genome.
+
+They used **LeafCutter**, which looks at reads that span an exon-exon junction and asks whether the share of reads using each junction differs between conditions. A junction is in the list if its adjusted p-value is below 0.05 and its usage changes by at least 1 percentage point.
+
+| File | What it holds |
+|---|---|
+| `HD45Q_vs_CTRL_neuron_DS_genes.tsv` | 3,937 differentially spliced genes, one row per gene, summarised from the paper's Supplementary Table S4 |
+| `HD45Q_vs_CTRL_neuron_background_genes.tsv` | 11,225 genes that had enough junction reads in these neurons to be tested at all |
+
+::: callout-note
+**How the files were made.** The published table has one row per *junction*. We kept the junction with the largest change for each gene, and left out junctions that overlap two genes because we cannot say which gene they belong to. The background was built from the authors' junction counts ([GitHub](https://github.com/langleylab/Tano_et_al_IsoHD_alt_splicing)): genes in a cluster of at least two junctions, with at least 20 reads in every one of the six samples, plus any gene in the differentially spliced list.
+:::
+
+The columns of the gene list are:
+
+| Column | Meaning |
+|---|---|
+| `gene` | gene symbol |
+| `max_abs_deltapsi` | size of the largest change in junction usage, ignoring direction. 0.10 means 10 percentage points |
+| `deltapsi` | the same change with its sign: positive means the junction is used **more** in 45Q neurons |
+| `min_padj` | smallest adjusted p-value for the gene |
+| `n_junctions`, `n_clusters` | how many junctions, and groups of overlapping junctions, changed |
+| `chr`, `top_junction_start`, `top_junction_end` | where the most changed junction is (GRCh38) |
+| `top_event_type`, `event_types` | type of event: `CassetteExon`, `A3SS`, `A5SS`, `PossibleRI` (retained intron), `MXE`, `Mixed` (several at once) or `Unknown` |
+| `any_novel_junction` | `TRUE` if any changed junction is missing from the reference annotation |
+| `deltapsi_no_rep1` | the change in the same junction when the unusual sample `HD45Q_rep1` is left out. We added this column (see step 5). `NA` means too few reads to calculate it |
+
+# Setting up R
+
+You can do this session on your own computer in RStudio. Copy the two files to it:
+
+```{bash}
+# run on your own computer
+scp '<username>@gomphus-login.bios.cf.ac.uk:/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/gene_lists/*.tsv' .
+```
+
+Install the packages once. The human annotation package is about 100 MB, so do this before class if you can.
+
+```{r}
+install.packages(c("BiocManager", "tidyverse"))
+BiocManager::install(c("clusterProfiler", "org.Hs.eg.db", "enrichplot"))
+```
+
+Then load them in every session:
+
+```{r}
+library(tidyverse)
+library(clusterProfiler)   # the enrichment tests
+library(org.Hs.eg.db)      # which human gene has which GO terms
+library(enrichplot)        # plots of the results
+
+ds <- read_tsv("HD45Q_vs_CTRL_neuron_DS_genes.tsv")
+background <- read_tsv("HD45Q_vs_CTRL_neuron_background_genes.tsv")$gene
+
+nrow(ds)
+length(background)
+```
+
+# Step 1: look at the list before testing it
+
+```{r}
+# how big are the changes?
+ggplot(ds, aes(max_abs_deltapsi)) +
+  geom_histogram(binwidth = 0.02, boundary = 0, fill = "darkred", colour = "white") +
+  geom_vline(xintercept = 0.05, linetype = "dashed") +
+  labs(x = "Largest change in junction usage (|deltaPSI|)", y = "Number of genes") +
+  theme_bw()
+
+# which types of event?
+count(ds, top_event_type, sort = TRUE)
+
+# the strongest changes
+ds |> arrange(desc(max_abs_deltapsi)) |> head(10)
+```
+
+![Most changes are small. The dashed line marks a change of 5 percentage points.](Images/fa_deltapsi_histogram.png){width="70%"}
+
+A small p-value says a change is unlikely to be chance. It does not say the change is big enough to matter. The authors call a change **robust** at 5 percentage points or more, and we will use the same cut-off:
+
+```{r}
+ds_robust <- ds |> filter(max_abs_deltapsi >= 0.05)
+nrow(ds_robust)          # 1,864 genes
+```
+
+::: {.greeting .message style="color: red;"}
+Explore the list.
+
+- What fraction of the differentially spliced genes pass the 5 percentage point cut-off? And a 10 point cut-off?
+- Which event type is most common? Why might so many be `Mixed`?
+- Find some genes from chromosome 4 with `filter(ds, chr == "chr4")`. Did you see any of them in your own rnasplice results? Give two reasons why the two lists might differ.
+- Is *HTT* itself in the list? Is that what you expected?
+:::
+
+# Step 2: what is an over-representation test?
+
+**Gene Ontology (GO)** is a shared vocabulary that describes genes in three ways:
+
+| Ontology | Question it answers | Example |
+|---|---|---|
+| Biological Process (**BP**) | what larger job is the gene part of? | synapse organization |
+| Cellular Component (**CC**) | where in the cell does the product work? | axon |
+| Molecular Function (**MF**) | what does the product do chemically? | GTPase activator activity |
+
+An over-representation test asks one simple question for every term: *are there more of my genes with this label than I would get by drawing the same number of genes from a hat?*
+
+What goes in the hat is the **background**. It should hold every gene that **could** have been in your list. A gene that is not expressed in neurons can never be called differentially spliced in neurons, so it does not belong in the hat.
+
+Thousands of terms are tested at once, so the p-values are adjusted for multiple testing. Always read `p.adjust`, not `pvalue`.
+
+# Step 3: run the test
+
+```{r}
+go_bp <- enrichGO(gene          = ds_robust$gene,
+                  universe      = background,
+                  OrgDb         = org.Hs.eg.db,
+                  keyType       = "SYMBOL",
+                  ont           = "BP",
+                  pvalueCutoff  = 0.05)
+
+nrow(as.data.frame(go_bp))                 # number of enriched terms
+as.data.frame(go_bp) |>
+  dplyr::select(Description, GeneRatio, BgRatio, p.adjust) |>
+  head(10)
+
+dotplot(go_bp, showCategory = 15)
+```
+
+How to read the table: `GeneRatio` is the share of **your** genes with that label, `BgRatio` is the share of the **background** with it. If the first is clearly bigger than the second, the term is over-represented.
+
+![Biological processes over-represented among robustly mis-spliced genes in 45Q neurons.](Images/fa_dotplot_bp.png){width="85%"}
+
+Many GO terms overlap, because small terms sit inside larger ones. `simplify()` keeps one representative from each group of similar terms:
+
+```{r}
+go_bp_simple <- simplify(go_bp, cutoff = 0.6)
+nrow(as.data.frame(go_bp_simple))
+dotplot(go_bp_simple, showCategory = 15)
+```
+
+Now run the other two ontologies:
+
+```{r}
+go_cc <- enrichGO(ds_robust$gene, universe = background, OrgDb = org.Hs.eg.db,
+                  keyType = "SYMBOL", ont = "CC", pvalueCutoff = 0.05)
+go_mf <- enrichGO(ds_robust$gene, universe = background, OrgDb = org.Hs.eg.db,
+                  keyType = "SYMBOL", ont = "MF", pvalueCutoff = 0.05)
+
+dotplot(go_cc, showCategory = 15)
+as.data.frame(go_mf) |> dplyr::select(Description, GeneRatio, BgRatio, p.adjust)
+```
+
+::: {.greeting .message style="color: red;"}
+Read your results.
+
+- Write one sentence that sums up the BP, CC and MF results together. What part of the cell do they point to?
+- Huntington's disease damages neurons, and synapses are affected early. Do your results fit with that? Could there be a less exciting explanation, given that these cells *are* neurons?
+- For the top BP term, work out `GeneRatio` and `BgRatio` as percentages. How many times more common is the term in your list than in the background?
+- Which genes drive the top term? Look in the `geneID` column, or try `cnetplot(go_bp_simple, showCategory = 4)`.
+:::
+
+# Step 4: is it random? Test it
+
+You have just claimed that the mis-spliced genes are functionally related. A good way to check a claim like that is to see what the method does with genes that you *know* are random.
+
+Draw 1,864 genes at random from the background and test them in exactly the same way:
+
+```{r}
+set.seed(1)
+random_genes <- sample(background, nrow(ds_robust))
+
+random_bp <- enrichGO(random_genes, universe = background, OrgDb = org.Hs.eg.db,
+                      keyType = "SYMBOL", ont = "BP", pvalueCutoff = 0.05)
+nrow(as.data.frame(random_bp))             # number of "enriched" terms in random genes
+```
+
+Now make a very common mistake. Leave out `universe`, so that clusterProfiler compares your genes with every annotated human gene instead:
+
+```{r}
+random_wrong <- enrichGO(random_genes, OrgDb = org.Hs.eg.db,
+                         keyType = "SYMBOL", ont = "BP", pvalueCutoff = 0.05)
+nrow(as.data.frame(random_wrong))
+as.data.frame(random_wrong) |> dplyr::select(Description, p.adjust) |> head(6)
+```
+
+::: {.greeting .message style="color: red;"}
+Compare the two random tests.
+
+- How many terms are enriched in random genes with the correct background, and how many without it?
+- What are the top terms when the background is missing? Is "RNA splicing" anywhere in the list? Imagine you had seen that result for your *real* list. What would you have written in your report?
+- Explain in your own words why a random set of neuron genes looks "enriched" when it is compared with the whole genome.
+- Repeat the random draw with a different `set.seed()`. Do you get the same answer?
+- So, is mis-splicing in these neurons random or functionally related? What is your evidence?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+With the correct background and `set.seed(1)`, the random genes give **no** enriched terms, while the real list gives 39. That supports the idea that the mis-spliced genes are functionally related.
+
+Without the background, the same random genes give about **120** "significant" terms, such as cell cycle regulation and DNA repair. None of them means anything. We repeated the draw with ten different seeds:
+
+| | Correct background | No background |
+|---|---|---|
+| Draws with at least one "enriched" term | 0 of 10 | 10 of 10 |
+| Number of terms per draw | 0 | 8 to 126 |
+| Draws in which **RNA splicing** was "enriched" | 0 of 10 | 7 of 10 |
+
+The last row is the dangerous one. In a splicing study, "RNA splicing is enriched" looks like a wonderful result, and here it came from genes drawn out of a hat. It happens because genes that are expressed, and that have several junctions with plenty of reads, are not a fair sample of the genome.
+
+Your exact numbers may differ slightly with other versions of the annotation packages.
+:::
+
+::: callout-note
+**A second trap: genes with many exons.** A gene with 40 junctions has more chances to show a change than a gene with 4, and many neuronal genes are long with many exons. In this dataset the mis-spliced genes had a median of 17 tested junctions, against 11 for the rest. We checked whether this explains the result by adding the number of junctions and the number of junction reads to a logistic regression. The terms for neuron projection and synapse organization held up fully. The small GTPase terms became weaker but were still clear (odds ratio 2.4 before and 1.9 after). A correct background is essential, but it does not remove every bias.
+:::
+
+# Step 5: does one sample drive the result?
+
+In practical 1, `HD45Q_rep1` sat far away from the other five samples. The published analysis included it, so your list may partly describe *one unusual sample* instead of Huntington's disease.
+
+We went back to the authors' junction counts for the whole genome. `HD45Q_rep1` stands apart there too, from all eight other neuron samples. We then recalculated the change in each gene's top junction without it. That is the column `deltapsi_no_rep1`.
+
+```{r}
+ggplot(ds_robust, aes(deltapsi, deltapsi_no_rep1)) +
+  geom_point(alpha = 0.3, colour = "darkred") +
+  geom_abline(linetype = "dashed") +
+  labs(x = "Published change (all samples)", y = "Change without HD45Q_rep1") +
+  theme_bw()
+
+# keep genes that still change, in the same direction
+ds_stable <- ds_robust |>
+  filter(sign(deltapsi_no_rep1) == sign(deltapsi), abs(deltapsi_no_rep1) >= 0.05)
+nrow(ds_stable)
+
+go_stable <- enrichGO(ds_stable$gene, universe = background, OrgDb = org.Hs.eg.db,
+                      keyType = "SYMBOL", ont = "BP", pvalueCutoff = 0.05)
+as.data.frame(go_stable) |> dplyr::select(Description, GeneRatio, p.adjust)
+```
+
+![Each point is a gene. Points on the dashed line change by the same amount with and without HD45Q_rep1. Points near zero on the vertical axis change only because of that sample.](Images/fa_without_rep1.png){width="65%"}
+
+::: {.greeting .message style="color: red;"}
+- How many of the 1,864 genes still change by at least 5 percentage points?
+- Which of your GO terms are still there? Which have gone?
+- A shorter gene list has less statistical power. How could you tell whether a term disappeared because it was false, or because the list is now shorter?
+- Has your answer to "random or functionally related?" changed?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+Only 788 genes are left, fewer than half. Many of the largest changes in the list come mostly from one sample.
+
+The main theme survives. Nine terms are still enriched, led by cell projection assembly and organization, and small GTPase signalling is still among them. The synapse terms are no longer significant. To see whether that is just because the list is shorter, we drew five random subsets of 790 genes from the full list of 1,864. They gave only 0 to 9 terms each, so losing terms is what you should expect from a shorter list.
+
+So the statement about the **group** of genes is fairly safe. A statement about any **single** gene is not, until you have looked at the replicates one by one.
+:::
+
+# Step 6: compare with the published analysis
+
+The authors ran a similar test. For their neurons, the most enriched process was **regulation of GTPase activity**, and terms for neuron projection and axon development were also significant. They combined the 45Q and 81Q comparisons and chose event types differently, so an exact match is not expected.
+
+GTPases such as Rho, Rac and Cdc42 are molecular switches that control the actin skeleton, and with it the growth of axons, dendrites and synapses. This ties several of your terms together.
+
+::: {.greeting .message style="color: red;"}
+Be a critical reader.
+
+- The title of the paper says that mis-splicing "implicates RNA processing" in Huntington's disease. Search your BP results for terms with "splicing" or "RNA": `as.data.frame(go_bp) |> filter(str_detect(Description, "RNA|splic"))`. Do you find them in neurons? In which of the three cell stages does the paper report mRNA processing most strongly?
+- The authors found **more** mis-splicing with 45 repeats than with 81 repeats in neurons, although longer repeats cause earlier disease. Suggest a biological reason and a technical reason. (Step 5 may help with the technical one.)
+- The study has three replicates, all made from one original embryonic stem cell line (H9). What does that let you conclude, and what does it not?
+:::
+
+::: callout-warning
+**Beware of spreadsheets.** In the published Excel table, eight genes in this comparison had turned into dates: *MARCH1* had become `2001-03-01`, and *SEPT9* had become `2009-09-01`. We restored the names by matching the junction coordinates to the authors' original text files. The same happened to a `GeneRatio` of 10/2047 in their enrichment table, which now reads `2047-10-01`. This problem is so common that the genes have since been renamed (*MARCHF1*, *SEPTIN9*). Read and write tables from R as plain text (`.tsv` or `.csv`), and do not pass results through Excel on the way to an analysis.
+:::
+
+# Step 7: from an event to a protein
+
+Enrichment tells you about a group of genes. To understand what a splicing change *does*, follow one gene at a time. Pick one of these, or one of your own from chromosome 4:
+
+| Gene | Chromosome | What the protein does | Largest change (deltaPSI) | Without `HD45Q_rep1` |
+|------------|--------------|--------------------------------------------|----------------|----------------|
+| *ANK2* | 4 | links membrane proteins to the cell skeleton in axons | 0.35 | 0.08 |
+| *ANK3* | 10 | organises the start of the axon | 0.46 | 0.00 |
+| *MACF1* | 1 | links microtubules and actin | 0.23 | 0.00 |
+| *PTPRD* | 9 | receptor that helps to build synapses | 0.24 | 0.09 |
+| *SORBS1* | 10 | adaptor protein. Also reported as mis-spliced in brain tissue from people with Huntington's disease | 0.21 | 0.15 |
+| *CELF2* | 10 | RNA-binding protein that itself controls splicing | 0.29 | 0.18 |
+
+Look at the last column before you choose. For *ANK3* and *MACF1* the whole change comes from one sample, so they make a good lesson but a poor story about Huntington's disease.
+
+::: {.greeting .message style="color: red;"}
+For your gene:
+
+1. Get its coordinates: `filter(ds, gene == "ANK2")`. Paste `chr:start-end` into the [UCSC Genome Browser](https://genome.ucsc.edu/) (GRCh38/hg38) or [Ensembl](https://www.ensembl.org/). Which exons does the junction join? Is any exon skipped?
+2. Is the affected exon in the 5′ UTR, the coding sequence or the 3′ UTR?
+3. If it is coding, is its length a multiple of three? If it is not, what happens to the reading frame, and could the transcript be destroyed by nonsense-mediated decay?
+4. Look the protein up in [UniProt](https://www.uniprot.org/) or [InterPro](https://www.ebi.ac.uk/interpro/). Does the exon encode part of a known domain?
+5. Finish with one sentence: "In 45Q neurons, this gene is spliced so that ..., which may ...". What experiment would you do to test it?
+:::
+
+# Going further (optional)
+
+- **Try other cut-offs.** Repeat step 3 with 0.01 and 0.10. Which conclusions survive? Conclusions that depend on one exact cut-off are weak ones.
+- **Try another tool.** Paste your gene list into [g:Profiler](https://biit.cs.ut.ee/gprofiler/) and set the background under "Advanced options" (custom statistical domain). Do the main findings agree?
+- **Look at interactions.** Paste the genes from your top term into [STRING](https://string-db.org/). Do the proteins interact with each other?
+
+# Summary
+
+- A differential splicing list needs a cut-off on the **size** of the change as well as on the p-value.
+- An enrichment test is only as good as its **background**. Use the genes that could have been detected, not the whole genome.
+- Testing **random genes** the same way is a quick and powerful check on any enrichment result.
+- Check whether **one sample** drives your result before you believe it.
+- In 45Q neurons, mis-spliced genes are enriched for cell projections and small GTPase signalling, even without the unusual sample. This is evidence that the changes are functionally related, not random.
+- Enrichment shows an association. It does not show that mis-splicing causes disease. For that you have to go from the event, to the protein, to an experiment.
+
+# References
+
+- Tano V. *et al.* (2023) Widespread dysregulation of mRNA splicing implicates RNA processing in the development and progression of Huntington's disease. *eBioMedicine* 94:104720. [doi:10.1016/j.ebiom.2023.104720](https://doi.org/10.1016/j.ebiom.2023.104720)
+- Li Y.I. *et al.* (2018) Annotation-free quantification of RNA splicing using LeafCutter. *Nature Genetics* 50:151-158. [doi:10.1038/s41588-017-0004-9](https://doi.org/10.1038/s41588-017-0004-9)

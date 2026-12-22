@@ -15,7 +15,7 @@ knitr::opts_chunk$set(eval = FALSE)
 
 ![](Images/logo.jpg){width="10%"}
 
-# What is splicing?
+# What is splicing ?
 
 A gene is not read straight through from beginning to end. The first copy a cell makes contains long stretches that have to be cut out before the message makes sense. **Splicing** is that editing step: cutting pieces out of an RNA message and joining the rest together. The same message can often be joined in more than one way, so one gene can give several different products.
 

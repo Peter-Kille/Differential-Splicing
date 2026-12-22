@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Prof.&nbsp;Peter Kille">
+<meta name="dcterms.date" content="2026-12-22">
+
+<title>Practical 2: what do the mis-spliced genes do? – Differential splicing</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ba3762ecdb901b4f051fa94b656b8c7b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: white;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: white;
+background: darkred;
+      }
+</style>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./3.0_functional_analysis.html">3. Practical 2: functional analysis</a></li><li class="breadcrumb-item"><a href="./3.0_functional_analysis.html">Practical 2: what do the mis-spliced genes do?</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./3.0_functional_analysis.html">3. Practical 2: functional analysis</a></li><li class="breadcrumb-item"><a href="./3.0_functional_analysis.html">Practical 2: what do the mis-spliced genes do?</a></li></ol></nav>
+      <h1 class="title">Practical 2: what do the mis-spliced genes do?</h1>
+            <p class="subtitle lead">Functional analysis of the genome-wide list of differentially spliced genes</p>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Prof.&nbsp;Peter Kille </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 22, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Differential splicing</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1. Splicing theory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.0_What_is_splicing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What is splicing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.1_What_changes_splicing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What controls and changes splicing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.2_Consequences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What does a splicing change do?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.3_Splicing_in_HTT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Splicing in HTT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">2. Practical 1: running a splicing pipeline</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./2.0_rnasplice_practical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Practical 1: finding splicing changes with nf-core/rnasplice</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">3. Practical 2: functional analysis</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3.0_functional_analysis.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Practical 2: what do the mis-spliced genes do?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#from-one-chromosome-to-the-whole-genome" id="toc-from-one-chromosome-to-the-whole-genome" class="nav-link active" data-scroll-target="#from-one-chromosome-to-the-whole-genome">From one chromosome to the whole genome</a></li>
+  <li><a href="#the-data" id="toc-the-data" class="nav-link" data-scroll-target="#the-data">The data</a></li>
+  <li><a href="#setting-up-r" id="toc-setting-up-r" class="nav-link" data-scroll-target="#setting-up-r">Setting up R</a></li>
+  <li><a href="#step-1-look-at-the-list-before-testing-it" id="toc-step-1-look-at-the-list-before-testing-it" class="nav-link" data-scroll-target="#step-1-look-at-the-list-before-testing-it">Step 1: look at the list before testing it</a></li>
+  <li><a href="#step-2-what-is-an-over-representation-test" id="toc-step-2-what-is-an-over-representation-test" class="nav-link" data-scroll-target="#step-2-what-is-an-over-representation-test">Step 2: what is an over-representation test?</a></li>
+  <li><a href="#step-3-run-the-test" id="toc-step-3-run-the-test" class="nav-link" data-scroll-target="#step-3-run-the-test">Step 3: run the test</a></li>
+  <li><a href="#step-4-is-it-random-test-it" id="toc-step-4-is-it-random-test-it" class="nav-link" data-scroll-target="#step-4-is-it-random-test-it">Step 4: is it random? Test it</a></li>
+  <li><a href="#step-5-does-one-sample-drive-the-result" id="toc-step-5-does-one-sample-drive-the-result" class="nav-link" data-scroll-target="#step-5-does-one-sample-drive-the-result">Step 5: does one sample drive the result?</a></li>
+  <li><a href="#step-6-compare-with-the-published-analysis" id="toc-step-6-compare-with-the-published-analysis" class="nav-link" data-scroll-target="#step-6-compare-with-the-published-analysis">Step 6: compare with the published analysis</a></li>
+  <li><a href="#step-7-from-an-event-to-a-protein" id="toc-step-7-from-an-event-to-a-protein" class="nav-link" data-scroll-target="#step-7-from-an-event-to-a-protein">Step 7: from an event to a protein</a></li>
+  <li><a href="#going-further-optional" id="toc-going-further-optional" class="nav-link" data-scroll-target="#going-further-optional">Going further (optional)</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
+<section id="from-one-chromosome-to-the-whole-genome" class="level1">
+<h1>From one chromosome to the whole genome</h1>
+<p>In the last session you ran nf-core/rnasplice on reads from chromosome 4 only, so that it would finish in class. That was enough to see splicing change in individual genes. It is not enough to ask the bigger question:</p>
+<blockquote class="blockquote">
+<p><strong>Are the genes whose splicing changes in Huntington’s disease neurons a random collection, or do they share functions?</strong></p>
+</blockquote>
+<p>To answer that you need every gene, not just the 4% or so that sit on chromosome 4. In this session you start from the genome-wide list of differentially spliced genes for the <em>same</em> six samples and work out what the genes do.</p>
+<p>By the end of this session you should be able to:</p>
+<ul>
+<li>describe what a differential splicing table contains, and choose sensible cut-offs</li>
+<li>run a Gene Ontology (GO) over-representation test in R with <strong>clusterProfiler</strong></li>
+<li>explain why the <strong>background</strong> gene list matters, and show what goes wrong without it</li>
+<li>judge whether splicing changes look random or functionally related, and say how confident you are</li>
+<li>follow one gene from a splicing event to a possible effect on its protein</li>
+</ul>
+</section>
+<section id="the-data" class="level1">
+<h1>The data</h1>
+<p>The list comes from the study that produced your reads: Tano <em>et al.</em> 2023, <em>eBioMedicine</em> 94:104720, <a href="https://doi.org/10.1016/j.ebiom.2023.104720">doi:10.1016/j.ebiom.2023.104720</a>. They compared human forebrain neurons carrying <strong>45 CAG repeats</strong> in <em>HTT</em> (45Q) with control neurons, three replicates of each, using the full depth of sequencing and the whole genome.</p>
+<p>They used <strong>LeafCutter</strong>, which looks at reads that span an exon-exon junction and asks whether the share of reads using each junction differs between conditions. A junction is in the list if its adjusted p-value is below 0.05 and its usage changes by at least 1 percentage point.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HD45Q_vs_CTRL_neuron_DS_genes.tsv</code></td>
+<td>3,937 differentially spliced genes, one row per gene, summarised from the paper’s Supplementary Table S4</td>
+</tr>
+<tr class="even">
+<td><code>HD45Q_vs_CTRL_neuron_background_genes.tsv</code></td>
+<td>11,225 genes that had enough junction reads in these neurons to be tested at all</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>How the files were made.</strong> The published table has one row per <em>junction</em>. We kept the junction with the largest change for each gene, and left out junctions that overlap two genes because we cannot say which gene they belong to. The background was built from the authors’ junction counts (<a href="https://github.com/langleylab/Tano_et_al_IsoHD_alt_splicing">GitHub</a>): genes in a cluster of at least two junctions, with at least 20 reads in every one of the six samples, plus any gene in the differentially spliced list.</p>
+</div>
+</div>
+<p>The columns of the gene list are:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gene</code></td>
+<td>gene symbol</td>
+</tr>
+<tr class="even">
+<td><code>max_abs_deltapsi</code></td>
+<td>size of the largest change in junction usage, ignoring direction. 0.10 means 10 percentage points</td>
+</tr>
+<tr class="odd">
+<td><code>deltapsi</code></td>
+<td>the same change with its sign: positive means the junction is used <strong>more</strong> in 45Q neurons</td>
+</tr>
+<tr class="even">
+<td><code>min_padj</code></td>
+<td>smallest adjusted p-value for the gene</td>
+</tr>
+<tr class="odd">
+<td><code>n_junctions</code>, <code>n_clusters</code></td>
+<td>how many junctions, and groups of overlapping junctions, changed</td>
+</tr>
+<tr class="even">
+<td><code>chr</code>, <code>top_junction_start</code>, <code>top_junction_end</code></td>
+<td>where the most changed junction is (GRCh38)</td>
+</tr>
+<tr class="odd">
+<td><code>top_event_type</code>, <code>event_types</code></td>
+<td>type of event: <code>CassetteExon</code>, <code>A3SS</code>, <code>A5SS</code>, <code>PossibleRI</code> (retained intron), <code>MXE</code>, <code>Mixed</code> (several at once) or <code>Unknown</code></td>
+</tr>
+<tr class="even">
+<td><code>any_novel_junction</code></td>
+<td><code>TRUE</code> if any changed junction is missing from the reference annotation</td>
+</tr>
+<tr class="odd">
+<td><code>deltapsi_no_rep1</code></td>
+<td>the change in the same junction when the unusual sample <code>HD45Q_rep1</code> is left out. We added this column (see step 5). <code>NA</code> means too few reads to calculate it</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="setting-up-r" class="level1">
+<h1>Setting up R</h1>
+<p>You can do this session on your own computer in RStudio. Copy the two files to it:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run on your own computer</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="st">'&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/gene_lists/*.tsv'</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Install the packages once. The human annotation package is about 100 MB, so do this before class if you can.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"BiocManager"</span>, <span class="st">"tidyverse"</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"clusterProfiler"</span>, <span class="st">"org.Hs.eg.db"</span>, <span class="st">"enrichplot"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Then load them in every session:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(clusterProfiler)   <span class="co"># the enrichment tests</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(org.Hs.eg.db)      <span class="co"># which human gene has which GO terms</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(enrichplot)        <span class="co"># plots of the results</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ds <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"HD45Q_vs_CTRL_neuron_DS_genes.tsv"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>background <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"HD45Q_vs_CTRL_neuron_background_genes.tsv"</span>)<span class="sc">$</span>gene</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(background)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="step-1-look-at-the-list-before-testing-it" class="level1">
+<h1>Step 1: look at the list before testing it</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># how big are the changes?</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ds, <span class="fu">aes</span>(max_abs_deltapsi)) <span class="sc">+</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.02</span>, <span class="at">boundary =</span> <span class="dv">0</span>, <span class="at">fill =</span> <span class="st">"darkred"</span>, <span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Largest change in junction usage (|deltaPSI|)"</span>, <span class="at">y =</span> <span class="st">"Number of genes"</span>) <span class="sc">+</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># which types of event?</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(ds, top_event_type, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># the strongest changes</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>ds <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(max_abs_deltapsi)) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/fa_deltapsi_histogram.png" class="img-fluid figure-img" style="width:70.0%"></p>
+<figcaption>Most changes are small. The dashed line marks a change of 5 percentage points.</figcaption>
+</figure>
+</div>
+<p>A small p-value says a change is unlikely to be chance. It does not say the change is big enough to matter. The authors call a change <strong>robust</strong> at 5 percentage points or more, and we will use the same cut-off:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ds_robust <span class="ot">&lt;-</span> ds <span class="sc">|&gt;</span> <span class="fu">filter</span>(max_abs_deltapsi <span class="sc">&gt;=</span> <span class="fl">0.05</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds_robust)          <span class="co"># 1,864 genes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="greeting message" style="color: red;">
+<p>Explore the list.</p>
+<ul>
+<li>What fraction of the differentially spliced genes pass the 5 percentage point cut-off? And a 10 point cut-off?</li>
+<li>Which event type is most common? Why might so many be <code>Mixed</code>?</li>
+<li>Find some genes from chromosome 4 with <code>filter(ds, chr == "chr4")</code>. Did you see any of them in your own rnasplice results? Give two reasons why the two lists might differ.</li>
+<li>Is <em>HTT</em> itself in the list? Is that what you expected?</li>
+</ul>
+</div>
+</section>
+<section id="step-2-what-is-an-over-representation-test" class="level1">
+<h1>Step 2: what is an over-representation test?</h1>
+<p><strong>Gene Ontology (GO)</strong> is a shared vocabulary that describes genes in three ways:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ontology</th>
+<th>Question it answers</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Biological Process (<strong>BP</strong>)</td>
+<td>what larger job is the gene part of?</td>
+<td>synapse organization</td>
+</tr>
+<tr class="even">
+<td>Cellular Component (<strong>CC</strong>)</td>
+<td>where in the cell does the product work?</td>
+<td>axon</td>
+</tr>
+<tr class="odd">
+<td>Molecular Function (<strong>MF</strong>)</td>
+<td>what does the product do chemically?</td>
+<td>GTPase activator activity</td>
+</tr>
+</tbody>
+</table>
+<p>An over-representation test asks one simple question for every term: <em>are there more of my genes with this label than I would get by drawing the same number of genes from a hat?</em></p>
+<p>What goes in the hat is the <strong>background</strong>. It should hold every gene that <strong>could</strong> have been in your list. A gene that is not expressed in neurons can never be called differentially spliced in neurons, so it does not belong in the hat.</p>
+<p>Thousands of terms are tested at once, so the p-values are adjusted for multiple testing. Always read <code>p.adjust</code>, not <code>pvalue</code>.</p>
+</section>
+<section id="step-3-run-the-test" class="level1">
+<h1>Step 3: run the test</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>go_bp <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(<span class="at">gene          =</span> ds_robust<span class="sc">$</span>gene,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">universe      =</span> background,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">OrgDb         =</span> org.Hs.eg.db,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">keyType       =</span> <span class="st">"SYMBOL"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">ont           =</span> <span class="st">"BP"</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">pvalueCutoff  =</span> <span class="fl">0.05</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">as.data.frame</span>(go_bp))                 <span class="co"># number of enriched terms</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(go_bp) <span class="sc">|&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(Description, GeneRatio, BgRatio, p.adjust) <span class="sc">|&gt;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">10</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="fu">dotplot</span>(go_bp, <span class="at">showCategory =</span> <span class="dv">15</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>How to read the table: <code>GeneRatio</code> is the share of <strong>your</strong> genes with that label, <code>BgRatio</code> is the share of the <strong>background</strong> with it. If the first is clearly bigger than the second, the term is over-represented.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/fa_dotplot_bp.png" class="img-fluid figure-img" style="width:85.0%"></p>
+<figcaption>Biological processes over-represented among robustly mis-spliced genes in 45Q neurons.</figcaption>
+</figure>
+</div>
+<p>Many GO terms overlap, because small terms sit inside larger ones. <code>simplify()</code> keeps one representative from each group of similar terms:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>go_bp_simple <span class="ot">&lt;-</span> <span class="fu">simplify</span>(go_bp, <span class="at">cutoff =</span> <span class="fl">0.6</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">as.data.frame</span>(go_bp_simple))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dotplot</span>(go_bp_simple, <span class="at">showCategory =</span> <span class="dv">15</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now run the other two ontologies:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>go_cc <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(ds_robust<span class="sc">$</span>gene, <span class="at">universe =</span> background, <span class="at">OrgDb =</span> org.Hs.eg.db,</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"CC"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>go_mf <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(ds_robust<span class="sc">$</span>gene, <span class="at">universe =</span> background, <span class="at">OrgDb =</span> org.Hs.eg.db,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"MF"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">dotplot</span>(go_cc, <span class="at">showCategory =</span> <span class="dv">15</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(go_mf) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(Description, GeneRatio, BgRatio, p.adjust)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="greeting message" style="color: red;">
+<p>Read your results.</p>
+<ul>
+<li>Write one sentence that sums up the BP, CC and MF results together. What part of the cell do they point to?</li>
+<li>Huntington’s disease damages neurons, and synapses are affected early. Do your results fit with that? Could there be a less exciting explanation, given that these cells <em>are</em> neurons?</li>
+<li>For the top BP term, work out <code>GeneRatio</code> and <code>BgRatio</code> as percentages. How many times more common is the term in your list than in the background?</li>
+<li>Which genes drive the top term? Look in the <code>geneID</code> column, or try <code>cnetplot(go_bp_simple, showCategory = 4)</code>.</li>
+</ul>
+</div>
+</section>
+<section id="step-4-is-it-random-test-it" class="level1">
+<h1>Step 4: is it random? Test it</h1>
+<p>You have just claimed that the mis-spliced genes are functionally related. A good way to check a claim like that is to see what the method does with genes that you <em>know</em> are random.</p>
+<p>Draw 1,864 genes at random from the background and test them in exactly the same way:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>random_genes <span class="ot">&lt;-</span> <span class="fu">sample</span>(background, <span class="fu">nrow</span>(ds_robust))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>random_bp <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(random_genes, <span class="at">universe =</span> background, <span class="at">OrgDb =</span> org.Hs.eg.db,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                      <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"BP"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">as.data.frame</span>(random_bp))             <span class="co"># number of "enriched" terms in random genes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now make a very common mistake. Leave out <code>universe</code>, so that clusterProfiler compares your genes with every annotated human gene instead:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>random_wrong <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(random_genes, <span class="at">OrgDb =</span> org.Hs.eg.db,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                         <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"BP"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">as.data.frame</span>(random_wrong))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(random_wrong) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(Description, p.adjust) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="greeting message" style="color: red;">
+<p>Compare the two random tests.</p>
+<ul>
+<li>How many terms are enriched in random genes with the correct background, and how many without it?</li>
+<li>What are the top terms when the background is missing? Is “RNA splicing” anywhere in the list? Imagine you had seen that result for your <em>real</em> list. What would you have written in your report?</li>
+<li>Explain in your own words why a random set of neuron genes looks “enriched” when it is compared with the whole genome.</li>
+<li>Repeat the random draw with a different <code>set.seed()</code>. Do you get the same answer?</li>
+<li>So, is mis-splicing in these neurons random or functionally related? What is your evidence?</li>
+</ul>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer (open after you have tried it)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>With the correct background and <code>set.seed(1)</code>, the random genes give <strong>no</strong> enriched terms, while the real list gives 39. That supports the idea that the mis-spliced genes are functionally related.</p>
+<p>Without the background, the same random genes give about <strong>120</strong> “significant” terms, such as cell cycle regulation and DNA repair. None of them means anything. We repeated the draw with ten different seeds:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Correct background</th>
+<th>No background</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Draws with at least one “enriched” term</td>
+<td>0 of 10</td>
+<td>10 of 10</td>
+</tr>
+<tr class="even">
+<td>Number of terms per draw</td>
+<td>0</td>
+<td>8 to 126</td>
+</tr>
+<tr class="odd">
+<td>Draws in which <strong>RNA splicing</strong> was “enriched”</td>
+<td>0 of 10</td>
+<td>7 of 10</td>
+</tr>
+</tbody>
+</table>
+<p>The last row is the dangerous one. In a splicing study, “RNA splicing is enriched” looks like a wonderful result, and here it came from genes drawn out of a hat. It happens because genes that are expressed, and that have several junctions with plenty of reads, are not a fair sample of the genome.</p>
+<p>Your exact numbers may differ slightly with other versions of the annotation packages.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>A second trap: genes with many exons.</strong> A gene with 40 junctions has more chances to show a change than a gene with 4, and many neuronal genes are long with many exons. In this dataset the mis-spliced genes had a median of 17 tested junctions, against 11 for the rest. We checked whether this explains the result by adding the number of junctions and the number of junction reads to a logistic regression. The terms for neuron projection and synapse organization held up fully. The small GTPase terms became weaker but were still clear (odds ratio 2.4 before and 1.9 after). A correct background is essential, but it does not remove every bias.</p>
+</div>
+</div>
+</section>
+<section id="step-5-does-one-sample-drive-the-result" class="level1">
+<h1>Step 5: does one sample drive the result?</h1>
+<p>In practical 1, <code>HD45Q_rep1</code> sat far away from the other five samples. The published analysis included it, so your list may partly describe <em>one unusual sample</em> instead of Huntington’s disease.</p>
+<p>We went back to the authors’ junction counts for the whole genome. <code>HD45Q_rep1</code> stands apart there too, from all eight other neuron samples. We then recalculated the change in each gene’s top junction without it. That is the column <code>deltapsi_no_rep1</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ds_robust, <span class="fu">aes</span>(deltapsi, deltapsi_no_rep1)) <span class="sc">+</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>, <span class="at">colour =</span> <span class="st">"darkred"</span>) <span class="sc">+</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Published change (all samples)"</span>, <span class="at">y =</span> <span class="st">"Change without HD45Q_rep1"</span>) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co"># keep genes that still change, in the same direction</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>ds_stable <span class="ot">&lt;-</span> ds_robust <span class="sc">|&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">sign</span>(deltapsi_no_rep1) <span class="sc">==</span> <span class="fu">sign</span>(deltapsi), <span class="fu">abs</span>(deltapsi_no_rep1) <span class="sc">&gt;=</span> <span class="fl">0.05</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds_stable)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>go_stable <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(ds_stable<span class="sc">$</span>gene, <span class="at">universe =</span> background, <span class="at">OrgDb =</span> org.Hs.eg.db,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>                      <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"BP"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(go_stable) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(Description, GeneRatio, p.adjust)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/fa_without_rep1.png" class="img-fluid figure-img" style="width:65.0%"></p>
+<figcaption>Each point is a gene. Points on the dashed line change by the same amount with and without HD45Q_rep1. Points near zero on the vertical axis change only because of that sample.</figcaption>
+</figure>
+</div>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>How many of the 1,864 genes still change by at least 5 percentage points?</li>
+<li>Which of your GO terms are still there? Which have gone?</li>
+<li>A shorter gene list has less statistical power. How could you tell whether a term disappeared because it was false, or because the list is now shorter?</li>
+<li>Has your answer to “random or functionally related?” changed?</li>
+</ul>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer (open after you have tried it)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Only 788 genes are left, fewer than half. Many of the largest changes in the list come mostly from one sample.</p>
+<p>The main theme survives. Nine terms are still enriched, led by cell projection assembly and organization, and small GTPase signalling is still among them. The synapse terms are no longer significant. To see whether that is just because the list is shorter, we drew five random subsets of 790 genes from the full list of 1,864. They gave only 0 to 9 terms each, so losing terms is what you should expect from a shorter list.</p>
+<p>So the statement about the <strong>group</strong> of genes is fairly safe. A statement about any <strong>single</strong> gene is not, until you have looked at the replicates one by one.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="step-6-compare-with-the-published-analysis" class="level1">
+<h1>Step 6: compare with the published analysis</h1>
+<p>The authors ran a similar test. For their neurons, the most enriched process was <strong>regulation of GTPase activity</strong>, and terms for neuron projection and axon development were also significant. They combined the 45Q and 81Q comparisons and chose event types differently, so an exact match is not expected.</p>
+<p>GTPases such as Rho, Rac and Cdc42 are molecular switches that control the actin skeleton, and with it the growth of axons, dendrites and synapses. This ties several of your terms together.</p>
+<div class="greeting message" style="color: red;">
+<p>Be a critical reader.</p>
+<ul>
+<li>The title of the paper says that mis-splicing “implicates RNA processing” in Huntington’s disease. Search your BP results for terms with “splicing” or “RNA”: <code>as.data.frame(go_bp) |&gt; filter(str_detect(Description, "RNA|splic"))</code>. Do you find them in neurons? In which of the three cell stages does the paper report mRNA processing most strongly?</li>
+<li>The authors found <strong>more</strong> mis-splicing with 45 repeats than with 81 repeats in neurons, although longer repeats cause earlier disease. Suggest a biological reason and a technical reason. (Step 5 may help with the technical one.)</li>
+<li>The study has three replicates, all made from one original embryonic stem cell line (H9). What does that let you conclude, and what does it not?</li>
+</ul>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Beware of spreadsheets.</strong> In the published Excel table, eight genes in this comparison had turned into dates: <em>MARCH1</em> had become <code>2001-03-01</code>, and <em>SEPT9</em> had become <code>2009-09-01</code>. We restored the names by matching the junction coordinates to the authors’ original text files. The same happened to a <code>GeneRatio</code> of 10/2047 in their enrichment table, which now reads <code>2047-10-01</code>. This problem is so common that the genes have since been renamed (<em>MARCHF1</em>, <em>SEPTIN9</em>). Read and write tables from R as plain text (<code>.tsv</code> or <code>.csv</code>), and do not pass results through Excel on the way to an analysis.</p>
+</div>
+</div>
+</section>
+<section id="step-7-from-an-event-to-a-protein" class="level1">
+<h1>Step 7: from an event to a protein</h1>
+<p>Enrichment tells you about a group of genes. To understand what a splicing change <em>does</em>, follow one gene at a time. Pick one of these, or one of your own from chromosome 4:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 13%">
+<col style="width: 43%">
+<col style="width: 15%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Gene</th>
+<th>Chromosome</th>
+<th>What the protein does</th>
+<th>Largest change (deltaPSI)</th>
+<th>Without <code>HD45Q_rep1</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>ANK2</em></td>
+<td>4</td>
+<td>links membrane proteins to the cell skeleton in axons</td>
+<td>0.35</td>
+<td>0.08</td>
+</tr>
+<tr class="even">
+<td><em>ANK3</em></td>
+<td>10</td>
+<td>organises the start of the axon</td>
+<td>0.46</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<td><em>MACF1</em></td>
+<td>1</td>
+<td>links microtubules and actin</td>
+<td>0.23</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<td><em>PTPRD</em></td>
+<td>9</td>
+<td>receptor that helps to build synapses</td>
+<td>0.24</td>
+<td>0.09</td>
+</tr>
+<tr class="odd">
+<td><em>SORBS1</em></td>
+<td>10</td>
+<td>adaptor protein. Also reported as mis-spliced in brain tissue from people with Huntington’s disease</td>
+<td>0.21</td>
+<td>0.15</td>
+</tr>
+<tr class="even">
+<td><em>CELF2</em></td>
+<td>10</td>
+<td>RNA-binding protein that itself controls splicing</td>
+<td>0.29</td>
+<td>0.18</td>
+</tr>
+</tbody>
+</table>
+<p>Look at the last column before you choose. For <em>ANK3</em> and <em>MACF1</em> the whole change comes from one sample, so they make a good lesson but a poor story about Huntington’s disease.</p>
+<div class="greeting message" style="color: red;">
+<p>For your gene:</p>
+<ol type="1">
+<li>Get its coordinates: <code>filter(ds, gene == "ANK2")</code>. Paste <code>chr:start-end</code> into the <a href="https://genome.ucsc.edu/">UCSC Genome Browser</a> (GRCh38/hg38) or <a href="https://www.ensembl.org/">Ensembl</a>. Which exons does the junction join? Is any exon skipped?</li>
+<li>Is the affected exon in the 5′ UTR, the coding sequence or the 3′ UTR?</li>
+<li>If it is coding, is its length a multiple of three? If it is not, what happens to the reading frame, and could the transcript be destroyed by nonsense-mediated decay?</li>
+<li>Look the protein up in <a href="https://www.uniprot.org/">UniProt</a> or <a href="https://www.ebi.ac.uk/interpro/">InterPro</a>. Does the exon encode part of a known domain?</li>
+<li>Finish with one sentence: “In 45Q neurons, this gene is spliced so that …, which may …”. What experiment would you do to test it?</li>
+</ol>
+</div>
+</section>
+<section id="going-further-optional" class="level1">
+<h1>Going further (optional)</h1>
+<ul>
+<li><strong>Try other cut-offs.</strong> Repeat step 3 with 0.01 and 0.10. Which conclusions survive? Conclusions that depend on one exact cut-off are weak ones.</li>
+<li><strong>Try another tool.</strong> Paste your gene list into <a href="https://biit.cs.ut.ee/gprofiler/">g:Profiler</a> and set the background under “Advanced options” (custom statistical domain). Do the main findings agree?</li>
+<li><strong>Look at interactions.</strong> Paste the genes from your top term into <a href="https://string-db.org/">STRING</a>. Do the proteins interact with each other?</li>
+</ul>
+</section>
+<section id="summary" class="level1">
+<h1>Summary</h1>
+<ul>
+<li>A differential splicing list needs a cut-off on the <strong>size</strong> of the change as well as on the p-value.</li>
+<li>An enrichment test is only as good as its <strong>background</strong>. Use the genes that could have been detected, not the whole genome.</li>
+<li>Testing <strong>random genes</strong> the same way is a quick and powerful check on any enrichment result.</li>
+<li>Check whether <strong>one sample</strong> drives your result before you believe it.</li>
+<li>In 45Q neurons, mis-spliced genes are enriched for cell projections and small GTPase signalling, even without the unusual sample. This is evidence that the changes are functionally related, not random.</li>
+<li>Enrichment shows an association. It does not show that mis-splicing causes disease. For that you have to go from the event, to the protein, to an experiment.</li>
+</ul>
+</section>
+<section id="references" class="level1">
+<h1>References</h1>
+<ul>
+<li>Tano V. <em>et al.</em> (2023) Widespread dysregulation of mRNA splicing implicates RNA processing in the development and progression of Huntington’s disease. <em>eBioMedicine</em> 94:104720. <a href="https://doi.org/10.1016/j.ebiom.2023.104720">doi:10.1016/j.ebiom.2023.104720</a></li>
+<li>Li Y.I. <em>et al.</em> (2018) Annotation-free quantification of RNA splicing using LeafCutter. <em>Nature Genetics</em> 50:151-158. <a href="https://doi.org/10.1038/s41588-017-0004-9">doi:10.1038/s41588-017-0004-9</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
