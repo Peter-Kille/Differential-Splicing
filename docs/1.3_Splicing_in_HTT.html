@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Prof.&nbsp;Peter Kille">
+<meta name="dcterms.date" content="2026-12-22">
+
+<title>Splicing in HTT – Differential splicing</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ba3762ecdb901b4f051fa94b656b8c7b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: white;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: white;
+background: darkred;
+      }
+</style>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./1.0_What_is_splicing.html">1. Splicing theory</a></li><li class="breadcrumb-item"><a href="./1.3_Splicing_in_HTT.html">Splicing in HTT</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./1.0_What_is_splicing.html">1. Splicing theory</a></li><li class="breadcrumb-item"><a href="./1.3_Splicing_in_HTT.html">Splicing in HTT</a></li></ol></nav>
+      <h1 class="title">Splicing in HTT</h1>
+            <p class="subtitle lead">How splicing goes wrong in Huntington’s disease</p>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Prof.&nbsp;Peter Kille </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 22, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Differential splicing</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1. Splicing theory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.0_What_is_splicing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What is splicing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.1_What_changes_splicing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What controls and changes splicing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.2_Consequences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What does a splicing change do?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.3_Splicing_in_HTT.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Splicing in HTT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#splicing-in-htt" id="toc-splicing-in-htt" class="nav-link active" data-scroll-target="#splicing-in-htt">Splicing in <em>HTT</em></a>
+  <ul class="collapse">
+  <li><a href="#huntingtons-disease-and-the-cag-repeat" id="toc-huntingtons-disease-and-the-cag-repeat" class="nav-link" data-scroll-target="#huntingtons-disease-and-the-cag-repeat">Huntington’s disease and the CAG repeat</a></li>
+  <li><a href="#a-long-repeat-makes-exon-1-fail-to-join-exon-2" id="toc-a-long-repeat-makes-exon-1-fail-to-join-exon-2" class="nav-link" data-scroll-target="#a-long-repeat-makes-exon-1-fail-to-join-exon-2">A long repeat makes exon 1 fail to join exon 2</a></li>
+  <li><a href="#other-forms-of-the-htt-message" id="toc-other-forms-of-the-htt-message" class="nav-link" data-scroll-target="#other-forms-of-the-htt-message">Other forms of the <em>HTT</em> message</a></li>
+  <li><a href="#huntingtons-disease-changes-splicing-far-beyond-htt" id="toc-huntingtons-disease-changes-splicing-far-beyond-htt" class="nav-link" data-scroll-target="#huntingtons-disease-changes-splicing-far-beyond-htt">Huntington’s disease changes splicing far beyond <em>HTT</em></a></li>
+  <li><a href="#splicing-as-a-treatment" id="toc-splicing-as-a-treatment" class="nav-link" data-scroll-target="#splicing-as-a-treatment">Splicing as a treatment</a></li>
+  <li><a href="#key-points" id="toc-key-points" class="nav-link" data-scroll-target="#key-points">Key points</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
+<section id="splicing-in-htt" class="level1">
+<h1>Splicing in <em>HTT</em></h1>
+<p>This page brings the theory together in one gene, <em>HTT</em>, which is the gene behind Huntington’s disease. It is also the gene you will look at in Practical 1.</p>
+<p>By the end of this session you should be able to:</p>
+<ul>
+<li>explain what the <strong>CAG repeat</strong> in <em>HTT</em> is and how its length relates to disease</li>
+<li>describe how a long repeat produces the short <strong>HTT1a</strong> message</li>
+<li>recognise other forms of the <em>HTT</em> message</li>
+<li>explain why Huntington’s disease changes the splicing of many other genes</li>
+<li>say how splicing can be used to lower huntingtin</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Huntington’s disease is inherited, and somebody in the room may have a family connection to it. Please discuss it with that in mind.</p>
+</div>
+</div>
+<section id="huntingtons-disease-and-the-cag-repeat" class="level2">
+<h2 class="anchored" data-anchor-id="huntingtons-disease-and-the-cag-repeat">Huntington’s disease and the CAG repeat</h2>
+<p>Huntington’s disease affects movement, thinking and mood, usually from middle age, and no treatment yet stops it. One faulty copy of the gene is enough to cause it, so each child of an affected parent has a one in two chance of inheriting it.</p>
+<p>The cause was found in 1993 (<a href="https://doi.org/10.1016/0092-8674%2893%2990585-e">HD&nbsp;Research&nbsp;Group&nbsp;1993</a>). A run of the letters <code>CAG</code> repeats near the start of the gene, in exon 1, and in Huntington’s disease the run is too long. <code>CAG</code> is the codon for the amino acid <strong>glutamine</strong>, so more repeats mean a longer run of glutamine in the protein, <strong>huntingtin</strong>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>CAG repeats</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>26 or fewer</td>
+<td>usual range</td>
+</tr>
+<tr class="even">
+<td>27–35</td>
+<td>intermediate: generally no disease, but the run can grow when passed on (<a href="https://doi.org/10.1177/18796397251397683">van&nbsp;Hofslot&nbsp;2026</a>)</td>
+</tr>
+<tr class="odd">
+<td>36–39</td>
+<td>may or may not cause disease in a lifetime</td>
+</tr>
+<tr class="even">
+<td>40 or more</td>
+<td>causes disease if the person lives long enough</td>
+</tr>
+</tbody>
+</table>
+<p>(Overview of the disease: <a href="https://doi.org/10.1038/nrdp.2015.5">Bates&nbsp;2015</a>.)</p>
+<p><em>HTT</em> has <strong>67 exons</strong> and lies on <strong>chromosome 4</strong> (4p16.3). That is why the class data are limited to chromosome 4.</p>
+</section>
+<section id="a-long-repeat-makes-exon-1-fail-to-join-exon-2" class="level2">
+<h2 class="anchored" data-anchor-id="a-long-repeat-makes-exon-1-fail-to-join-exon-2">A long repeat makes exon 1 fail to join exon 2</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/htt_exon1.svg" class="img-fluid figure-img" style="width:100.0%" alt="Usual splicing joins exon 1 to exon 2 and on to exon 67. With a long CAG repeat some messages end about 7,300 letters into intron 1, giving a short message with no later exons."></p>
+<figcaption>With a long CAG repeat, some messages end inside intron 1.</figcaption>
+</figure>
+</div>
+<p>Normally exon 1 joins exon 2, and the message continues to exon 67. When the repeat is long, that first join sometimes fails. The cell then uses an end signal hidden in intron 1 and finishes the message there. The short message is called <strong>HTT1a</strong> (or <em>HTTexon1</em>). It is translated into a small protein containing little apart from the long glutamine run, and this fragment is highly toxic in mouse models.</p>
+<ul>
+<li>It was shown first in mice (<a href="https://doi.org/10.1073/pnas.1221891110">Sathasivam&nbsp;2013</a>), then in patients (<a href="https://doi.org/10.1038/s41598-017-01510-z">Neueder&nbsp;2017</a>).</li>
+<li>The longer the repeat, the more is made, including in human tissues (<a href="https://doi.org/10.1186/s10020-024-00801-2">Hoschek&nbsp;2024</a>).</li>
+<li>Copying speed and the SR protein <strong>SRSF6</strong> both influence it (<a href="https://doi.org/10.1038/s41467-018-06281-3">Neueder&nbsp;2018</a>). These are two of the seven control factors from session 1.1.</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>For the practical.</strong> HTT1a is incomplete splicing combined with an early end. It is not a skipped exon, so software that looks only for the five standard patterns <strong>may not list it</strong>. Look directly at the reads in intron 1 in a genome browser. Expect it to be scarce, and possibly not visible at ordinary sequencing depth.</p>
+</div>
+</div>
+</section>
+<section id="other-forms-of-the-htt-message" class="level2">
+<h2 class="anchored" data-anchor-id="other-forms-of-the-htt-message">Other forms of the <em>HTT</em> message</h2>
+<p>Several forms occur with and without the disease, so finding one is not a diagnosis.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Form</th>
+<th>Consequence</th>
+<th>What is known</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Early end in intron 1 (HTT1a)</strong></td>
+<td>a tiny, toxic exon 1 protein</td>
+<td>depends on repeat length; found in patients’ brains</td>
+<td><a href="https://doi.org/10.1038/s41598-017-01510-z">Neueder&nbsp;2017</a></td>
+</tr>
+<tr class="even">
+<td><strong>Extra exon 41b</strong></td>
+<td>adds a possible control site to the protein</td>
+<td>found only in humans and close relatives</td>
+<td><a href="https://doi.org/10.1371/journal.pone.0127687">Ruzo&nbsp;2015</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Exons 4, 5 and 6 skipped</strong></td>
+<td>reading frame kept, shorter protein</td>
+<td>one of 22 variants found in human brain, 8 of them in frame</td>
+<td><a href="https://doi.org/10.3233/JHD-150151">Mort&nbsp;2015</a></td>
+</tr>
+<tr class="even">
+<td><strong>Longer 3′ UTR</strong>*</td>
+<td>same protein, longer message</td>
+<td>the 13.7 kb form is the main one in brain</td>
+<td><a href="https://doi.org/10.1093/hmg/2.10.1541">Lin&nbsp;1993</a></td>
+</tr>
+</tbody>
+</table>
+<p>* Alternative polyadenylation, not splicing. The two lengths, about 10.3 and 13.7 thousand letters (kb), differ only after the stop signal. When you view <em>HTT</em> you may see read coverage drop part of the way along the final exon, and this is a likely reason.</p>
+</section>
+<section id="huntingtons-disease-changes-splicing-far-beyond-htt" class="level2">
+<h2 class="anchored" data-anchor-id="huntingtons-disease-changes-splicing-far-beyond-htt">Huntington’s disease changes splicing far beyond <em>HTT</em></h2>
+<ul>
+<li><strong>593</strong> splicing events differed in the motor cortex, comparing seven patients with seven controls (<a href="https://doi.org/10.1093/hmg/ddw187">Lin&nbsp;2016</a>).</li>
+<li><strong>1,014</strong> genes were mis-spliced in both human striatum and a mouse model (<a href="https://doi.org/10.1093/brain/awab087">Elorza&nbsp;2021</a>). The <strong>striatum</strong> is the deep brain region that is damaged first.</li>
+<li>The <strong>4-repeat form of tau</strong> protein is raised, from extra use of <em>MAPT</em> exon 10 (<a href="https://doi.org/10.1038/nm.3617">Fernández-Nogales&nbsp;2014</a>). Mutations in <em>MAPT</em> that affect the same exon cause an inherited dementia (session 1.1).</li>
+</ul>
+<p>Why would one gene disturb so many others? This is a <strong>trans</strong> effect: the affected genes are not mutated themselves. Two explanations have been proposed.</p>
+<ol type="1">
+<li>Splicing regulators such as <strong>PTBP1</strong> and <strong>SRSF6</strong> are altered in patients’ brains (<a href="https://doi.org/10.1093/hmg/ddw187">Lin&nbsp;2016</a>; <a href="https://doi.org/10.1038/nm.3617">Fernández-Nogales&nbsp;2014</a>).</li>
+<li>RNA carrying long CAG runs may <strong>trap the regulator MBNL1</strong>, as happens in myotonic dystrophy (<a href="https://doi.org/10.1093/nar/gkr608">Mykowska&nbsp;2011</a>). This is based on cell experiments and is not settled.</li>
+</ol>
+<p>Brain tissue from patients has already lost many nerve cells, so some differences simply reflect a different mix of cells. Changes seen in both patients and young mice are more likely to be part of the disease process.</p>
+<p>This is the reason for Practical 2. The chromosome 4 data can show <em>HTT</em>, but most of the affected genes are on other chromosomes, so you need the genome-wide list to see them.</p>
+</section>
+<section id="splicing-as-a-treatment" class="level2">
+<h2 class="anchored" data-anchor-id="splicing-as-a-treatment">Splicing as a treatment</h2>
+<p>Some small-molecule drugs make the cell include an extra piece of an <em>HTT</em> intron, between exons 49 and 50, that contains a stop signal. The message is then destroyed by NMD and less huntingtin is made. This turns the <strong>poison exon</strong> idea from session 1.2 into a treatment.</p>
+<ul>
+<li>The first papers used branaplam and related compounds (<a href="https://doi.org/10.1038/s41467-021-27157-z">Bhattacharyya&nbsp;2021</a>; <a href="https://doi.org/10.1038/s41467-022-28653-6">Keller&nbsp;2022</a>).</li>
+<li><strong>Votoplam</strong>, which works the same way, entered a phase III trial in 2026 (trials review dated August 2026: <a href="https://doi.org/10.1177/18796397261499360">Farag&nbsp;2026</a>).</li>
+<li>These drugs can be taken by mouth and reach the brain. One limitation is that they lower both the normal and the faulty form of huntingtin.</li>
+</ul>
+<div class="greeting message" style="color: red;">
+<p><strong>Exercise 6: thinking about <em>HTT</em></strong></p>
+<ul>
+<li>For each row in the table of <em>HTT</em> forms, say which region of the message changes and whether the reading frame is kept.</li>
+<li>Why might splicing software fail to report HTT1a? What would you look for in a genome browser instead?</li>
+<li>The drug’s extra piece sits after exon 49. Would it stop the toxic exon 1 message from being made? Explain your reasoning.</li>
+<li>You find that <em>MAPT</em> exon 10 is included more often in your patient samples. <em>MAPT</em> is on chromosome 17. Would you see this in the class pipeline run? Where would you see it?</li>
+</ul>
+</div>
+</section>
+<section id="key-points" class="level2">
+<h2 class="anchored" data-anchor-id="key-points">Key points</h2>
+<ul>
+<li>Huntington’s disease is caused by a long <strong>CAG repeat</strong> in exon 1 of <em>HTT</em>, on chromosome 4.</li>
+<li>A long repeat makes some messages stop inside <strong>intron 1</strong>, giving <strong>HTT1a</strong> and a small toxic protein.</li>
+<li>HTT1a does not fit the five standard patterns, so <strong>check intron 1 by eye</strong>.</li>
+<li>Huntington’s disease also changes the splicing of many other genes, probably through altered or trapped <strong>splicing regulators</strong>.</li>
+<li>Drugs that add a <strong>poison exon</strong> to <em>HTT</em> are being tested as treatments.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Links go to the DOI of each paper.</p>
+<ul>
+<li>Bates (2015) Huntington disease. <em>Nat Rev Dis Primers</em>. <a href="https://doi.org/10.1038/nrdp.2015.5" class="uri">https://doi.org/10.1038/nrdp.2015.5</a></li>
+<li>Bhattacharyya (2021) Small molecule splicing modifiers with systemic HTT-lowering activity. <em>Nat Commun</em>. <a href="https://doi.org/10.1038/s41467-021-27157-z" class="uri">https://doi.org/10.1038/s41467-021-27157-z</a></li>
+<li>Elorza (2021) Huntington’s disease-specific mis-splicing unveils key effector genes and altered splicing factors. <em>Brain</em>. <a href="https://doi.org/10.1093/brain/awab087" class="uri">https://doi.org/10.1093/brain/awab087</a></li>
+<li>Farag (2026) Huntington’s disease clinical trials update: August 2026. <em>J Huntingtons Dis</em>. <a href="https://doi.org/10.1177/18796397261499360" class="uri">https://doi.org/10.1177/18796397261499360</a></li>
+<li>Fernández-Nogales (2014) Huntington’s disease is a four-repeat tauopathy with tau nuclear rods. <em>Nat Med</em>. <a href="https://doi.org/10.1038/nm.3617" class="uri">https://doi.org/10.1038/nm.3617</a></li>
+<li>HD Research Group (1993) A novel gene containing a trinucleotide repeat that is expanded and unstable on Huntington’s disease chromosomes. The Huntington’s Disease Collaborative Research Group. <em>Cell</em>. <a href="https://doi.org/10.1016/0092-8674(93)90585-e" class="uri">https://doi.org/10.1016/0092-8674(93)90585-e</a></li>
+<li>Hoschek (2024) Huntingtin HTT1a is generated in a CAG repeat-length-dependent manner in human tissues. <em>Mol Med</em>. <a href="https://doi.org/10.1186/s10020-024-00801-2" class="uri">https://doi.org/10.1186/s10020-024-00801-2</a></li>
+<li>Keller (2022) An orally available, brain penetrant, small molecule lowers huntingtin levels by enhancing pseudoexon inclusion. <em>Nat Commun</em>. <a href="https://doi.org/10.1038/s41467-022-28653-6" class="uri">https://doi.org/10.1038/s41467-022-28653-6</a></li>
+<li>Lin (1993) Differential 3’ polyadenylation of the Huntington disease gene results in two mRNA species with variable tissue expression. <em>Hum Mol Genet</em>. <a href="https://doi.org/10.1093/hmg/2.10.1541" class="uri">https://doi.org/10.1093/hmg/2.10.1541</a></li>
+<li>Lin (2016) Transcriptome sequencing reveals aberrant alternative splicing in Huntington’s disease. <em>Hum Mol Genet</em>. <a href="https://doi.org/10.1093/hmg/ddw187" class="uri">https://doi.org/10.1093/hmg/ddw187</a></li>
+<li>Mort (2015) Huntingtin Exists as Multiple Splice Forms in Human Brain. <em>J Huntingtons Dis</em>. <a href="https://doi.org/10.3233/JHD-150151" class="uri">https://doi.org/10.3233/JHD-150151</a></li>
+<li>Mykowska (2011) CAG repeats mimic CUG repeats in the misregulation of alternative splicing. <em>Nucleic Acids Res</em>. <a href="https://doi.org/10.1093/nar/gkr608" class="uri">https://doi.org/10.1093/nar/gkr608</a></li>
+<li>Neueder (2017) The pathogenic exon 1 HTT protein is produced by incomplete splicing in Huntington’s disease patients. <em>Sci Rep</em>. <a href="https://doi.org/10.1038/s41598-017-01510-z" class="uri">https://doi.org/10.1038/s41598-017-01510-z</a></li>
+<li>Neueder (2018) Regulatory mechanisms of incomplete huntingtin mRNA splicing. <em>Nat Commun</em>. <a href="https://doi.org/10.1038/s41467-018-06281-3" class="uri">https://doi.org/10.1038/s41467-018-06281-3</a></li>
+<li>Ruzo (2015) Discovery of novel isoforms of huntingtin reveals a new hominid-specific exon. <em>PLoS One</em>. <a href="https://doi.org/10.1371/journal.pone.0127687" class="uri">https://doi.org/10.1371/journal.pone.0127687</a></li>
+<li>Sathasivam (2013) Aberrant splicing of HTT generates the pathogenic exon 1 protein in Huntington disease. <em>PNAS</em>. <a href="https://doi.org/10.1073/pnas.1221891110" class="uri">https://doi.org/10.1073/pnas.1221891110</a></li>
+<li>van Hofslot (2026) The clinical phenotype of carriers of intermediate alleles in the huntingtin gene: A scoping review. <em>J Huntingtons Dis</em>. <a href="https://doi.org/10.1177/18796397251397683" class="uri">https://doi.org/10.1177/18796397251397683</a></li>
+</ul>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

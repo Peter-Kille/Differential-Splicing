@@ -1,0 +1,197 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "What is splicing?"
+subtitle: "How cells cut and join their genetic messages, and the machinery that does it"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# What is splicing?
+
+A gene is not read straight through from beginning to end. The first copy a cell makes contains long stretches that have to be cut out before the message makes sense. **Splicing** is that editing step: cutting pieces out of an RNA message and joining the rest together. The same message can often be joined in more than one way, so one gene can give several different products.
+
+This page assumes **no previous biology**. Every term is explained when it first appears.
+
+By the end of this session you should be able to:
+
+- explain what splicing is, and why cells need it
+- find the **donor site**, **branch point** and **acceptor site** of an intron
+- recognise the five basic patterns of **alternative splicing** and their abbreviations (SE, A5SS, A3SS, MXE, RI)
+- name the main parts of the **spliceosome** and say what each one does
+
+::: callout-note
+## How this workshop is organised
+
+**Section 1** covers the theory in four pages: what splicing is, what changes it, what a change does, and how splicing goes wrong in the Huntington's disease gene, *HTT*.
+
+**Practical 1** runs a splicing pipeline, nf-core/rnasplice, on RNA sequencing data limited to chromosome 4, where *HTT* is found. **Practical 2** takes a list of differentially spliced genes from the whole genome and asks what those genes do.
+:::
+
+## From gene to protein
+
+**DNA** is the master copy of a cell's instructions, and a **gene** is a stretch of DNA that carries one set of instructions. Reading a gene that codes for a protein takes three steps:
+
+1. **Transcription.** The cell copies the gene into **RNA**, a short-lived working copy. This first full-length copy is called **pre-messenger RNA (pre-mRNA)**.
+2. **Splicing.** The pre-mRNA contains pieces that are kept, called **exons**, and pieces that are thrown away, called **introns**. Splicing removes the introns and joins the exons to make the finished **messenger RNA (mRNA)**.
+3. **Translation.** The mRNA is read three letters at a time to build a **protein**. Each group of three letters is a **codon** and stands for one **amino acid**, the building block of proteins.
+
+![A gene is copied, spliced and then translated. Splicing removes the introns and joins the exons.](Images/gene_to_protein.svg){width="100%" fig-alt="Three rows. DNA and pre-mRNA each show three exons separated by introns. The mRNA shows the three exons joined with no introns."}
+
+In human genes the introns are usually far longer than the exons, so most of the first copy is discarded. Precision matters: cutting even one letter too early or too late shifts the reading of every codon that follows.
+
+::: callout-tip
+**Exons are expressed; introns stay in the nucleus.** That is an easy way to remember which is which.
+:::
+
+Splicing was discovered in 1977 by two groups studying adenovirus, a common cold virus ([Berget 1977](https://doi.org/10.1073/pnas.74.8.3171); [Chow 1977](https://doi.org/10.1016/0092-8674%2877%2990180-5)). The viral RNA matched several separate stretches of the viral DNA, with loops of unmatched DNA in between. The message had been cut and joined.
+
+## Donor and acceptor sites
+
+RNA is written in four letters: **A, C, G and U**. It has a direction: the start is the **5′ ("five prime") end** and the finish is the **3′ ("three prime") end**. Short patterns of letters tell the cell where to cut.
+
+![The donor site, the branch point and the acceptor site mark every intron.](Images/splice_signals.svg){width="100%" fig-alt="An intron between two exons. GU at its start is the donor site. An A near its end is the branch point, followed by a run of C and U letters and then AG, the acceptor site."}
+
+| Signal | Where it is | What it looks like |
+|----|----|----|
+| **Donor site** (5′ splice site) | start of the intron | almost always begins `GU` |
+| **Branch point** | inside the intron, usually close to its end | a single `A` that starts the reaction |
+| **Polypyrimidine tract** | just before the acceptor | a run of `C` and `U` |
+| **Acceptor site** (3′ splice site) | end of the intron | almost always `AG` |
+
+A quick way to remember the order: the donor comes first and gives; the acceptor receives.
+
+`GU` and `AG` alone are not enough. Those pairs occur by chance all over the genome, so the cell also reads the surrounding letters. Sites that fit the ideal pattern well are called **strong**, and poor matches are called **weak** (splice-site patterns across species: [Sheth 2006](https://doi.org/10.1093/nar/gkl556)). Weak sites are easier to skip, which is part of what makes alternative splicing possible.
+
+::: callout-note
+In a genome browser such as IGV you see DNA, where U is written as T, so donors appear as `GT`. A small number of introns use other pairs, mostly `GC`–`AG`, and a few `AT`–`AC`. For a gene on the reverse strand everything appears as its reverse complement.
+:::
+
+## Alternative splicing
+
+**Alternative splicing** means joining the exons of the same gene in different ways. The different finished messages from one gene are called **isoforms**. There are five basic patterns:
+
+![The five basic patterns. Blue exons are always kept; orange pieces are sometimes kept.](Images/five_patterns.svg){width="100%" fig-alt="Five rows showing skipped exon, alternative donor, alternative acceptor, mutually exclusive exons and retained intron, each with a solid line for one way of joining and a dashed line for the alternative."}
+
+| Abbreviation | Name | What happens |
+|----|----|----|
+| **SE** | skipped exon (also *cassette exon*) | a whole exon is kept or left out |
+| **A5SS** | alternative 5′ splice site (donor) | an exon ends earlier or later |
+| **A3SS** | alternative 3′ splice site (acceptor) | an exon starts earlier or later |
+| **MXE** | mutually exclusive exons | one exon or the other is used, not both |
+| **RI** | retained intron | an intron is left in the message |
+
+Learn the abbreviations now. Splicing software uses them in its output, and you will meet them in the practical.
+
+A gene can also start or end its message in different places (alternative promoters and **alternative polyadenylation**). That is related, but it is not splicing in the strict sense.
+
+### How common is it?
+
+- **92–94%** of human genes were estimated to be alternatively spliced in a survey of 15 tissues and cell lines ([Wang 2008](https://doi.org/10.1038/nature07509)). A second study the same year estimated about **95%** of human genes with more than one exon ([Pan 2008](https://doi.org/10.1038/ng.259)).
+- Most of these choices differ **between tissues**. Differences between people were two to three times less common ([Wang 2008](https://doi.org/10.1038/nature07509)).
+- One fruit fly gene, *Dscam*, could in principle give more than **38,000** different messages ([Schmucker 2000](https://doi.org/10.1016/s0092-8674%2800%2980878-8)). That is the number of possible combinations. Far fewer are present in any one cell.
+
+Keep one question in mind: a message that can be *detected* is not automatically a message that *does* something. We return to this in session 1.2.
+
+::: {.greeting .message style="color: red;"}
+**Exercise 1: signals and patterns**
+
+- An intron begins `GUAAGU` and ends `CUUUUCAG`. Which end is the donor and which is the acceptor? How would each look in a genome browser that shows DNA?
+- Why is finding every `GT` in the genome a poor way of finding donor sites?
+- An exon has two possible donor sites, 30 letters apart. Which of the five patterns is this, and what is its abbreviation?
+- A pipeline produces a results file with `RI` in its name. What kind of event does it list?
+:::
+
+# The machinery of splicing
+
+## The spliceosome
+
+Splicing is carried out by the **spliceosome**, one of the most complex machines in the cell. It does not sit in the cell ready made. It is put together afresh on every intron, does one job, and is taken apart again.
+
+Its core is five units called **snRNPs** (say "snurps"). A snRNP is a **small nuclear RNA** wrapped in proteins. The RNA part recognises the intron by base pairing, the same letter matching that holds DNA together. Many further proteins join and leave as the work proceeds ([Wahl 2009](https://doi.org/10.1016/j.cell.2009.02.009); [Wilkinson 2020](https://doi.org/10.1146/annurev-biochem-091719-064225)).
+
+| Unit | What it does | Think of it as |
+|----|----|----|
+| **U1** | finds the donor site (`GU`) by pairing with it | the scout at the start |
+| **U2** | pairs around the branch point `A` and makes it bulge out | the scout at the far end |
+| **U4** | holds U6 inactive until everything is in place | the safety catch |
+| **U5** | holds the two exons side by side | the clamp |
+| **U6** | takes over from U1 at the donor and forms the cutting centre with U2 | the blade |
+
+The analogies are memory aids, not literal descriptions. There is no U3 in the list because U3 does a different job, in making ribosomes.
+
+## Assembly, step by step
+
+![Parts arrive, rearrange, cut, and then leave to be used again.](Images/spliceosome_assembly.svg){width="100%" fig-alt="Five rows. U1 binds the donor; U2 binds the branch point; U4, U5 and U6 arrive; U1 and U4 leave; the exons are joined and the parts are released."}
+
+| Step | What happens | Textbook name |
+|----|----|----|
+| 1. Find the ends | U1 pairs with the donor. The proteins SF1, U2AF2 and U2AF1 recognise the branch point, the run of Cs and Us, and the `AG` | E (early) complex |
+| 2. Mark the branch point | U2 replaces SF1 at the branch point | A complex |
+| 3. Bring in the rest | U4, U5 and U6 arrive as a ready-made group, the *tri-snRNP* | B complex |
+| 4. Switch on | U1 and U4 leave. U6 pairs with U2 and with the donor | activated complex |
+| 5. Cut, join, release | the two chemical steps happen, the exons leave and the parts are recycled | C complex and after |
+
+Moving the parts needs energy from **ATP**, the cell's fuel. A mistake at any step can lead to disease, as you will see in session 1.1.
+
+## Two chemical steps
+
+![Both cuts are made by one part of the RNA attacking another.](Images/two_steps.svg){width="100%" fig-alt="Step 1, the branch point A attacks the donor site. Step 2, the free end of exon 1 attacks the acceptor site. Result, joined exons and an intron released as a lariat."}
+
+1. **Cut at the donor.** The branch point `A` attacks the first letter of the intron. This cuts exon 1 free and ties the start of the intron to the `A`, making a loop.
+2. **Cut and join.** The newly freed end of exon 1 attacks the acceptor site. The two exons join and the intron falls away as a loop with a tail, called a **lariat**.
+
+It is the RNA of U2 and U6, not a protein, that carries out the chemistry, so the spliceosome is an RNA enzyme ([Wilkinson 2020](https://doi.org/10.1146/annurev-biochem-091719-064225)).
+
+::: callout-tip
+**Why this matters for your data.** The lariat is normally destroyed quickly, so introns usually have few reads in RNA sequencing data. When you *do* see reads across an intron, ask why: a retained intron, unfinished pre-mRNA, or DNA contamination.
+:::
+
+## A second, rarer spliceosome
+
+A few hundred human genes contain an intron that the main spliceosome cannot process. A second machine handles these ([Turunen 2013](https://doi.org/10.1002/wrna.1141); [Sheth 2006](https://doi.org/10.1093/nar/gkl556)).
+
+| | Major spliceosome | Minor spliceosome |
+|----|----|----|
+| Share of introns | more than 99% | less than 0.5% |
+| Units | U1, U2, U4, U5, U6 | U11, U12, U4atac, U5, U6atac |
+| Usual intron ends | `GU`…`AG` | `GU`…`AG` or `AU`…`AC` |
+
+Only U5 is shared. The minor machine is rare but essential: inherited faults in it cause severe disorders of development.
+
+::: {.greeting .message style="color: red;"}
+**Exercise 2: the machinery**
+
+- Put these in order: U4 leaves, U1 binds the donor, the exons are joined, U2 binds the branch point, the lariat forms.
+- A mutation changes the `GU` at the start of an intron to `AU`. Which snRNP is affected first? Suggest two things the cell might do instead.
+- What would you expect to happen to a cell if the branch point `A` of one intron were deleted?
+:::
+
+## Key points
+
+- Splicing removes **introns** and joins **exons** to turn pre-mRNA into mRNA.
+- Each intron is marked by a **donor site** (`GU`), a **branch point** (`A`) and an **acceptor site** (`AG`).
+- **Alternative splicing** lets one gene give several isoforms, through five basic patterns: SE, A5SS, A3SS, MXE and RI.
+- The **spliceosome** is five snRNPs plus many proteins, rebuilt on every intron. U1 finds the donor, U2 the branch point, and U2 with U6 forms the cutting centre.
+
+## References
+
+Links go to the DOI of each paper.
+
+- Berget (1977) Spliced segments at the 5' terminus of adenovirus 2 late mRNA. *PNAS*. <https://doi.org/10.1073/pnas.74.8.3171>
+- Chow (1977) An amazing sequence arrangement at the 5' ends of adenovirus 2 messenger RNA. *Cell*. <https://doi.org/10.1016/0092-8674(77)90180-5>
+- Pan (2008) Deep surveying of alternative splicing complexity in the human transcriptome by high-throughput sequencing. *Nat Genet*. <https://doi.org/10.1038/ng.259>
+- Schmucker (2000) Drosophila Dscam is an axon guidance receptor exhibiting extraordinary molecular diversity. *Cell*. <https://doi.org/10.1016/s0092-8674(00)80878-8>
+- Sheth (2006) Comprehensive splice-site analysis using comparative genomics. *Nucleic Acids Res*. <https://doi.org/10.1093/nar/gkl556>
+- Turunen (2013) The significant other: splicing by the minor spliceosome. *WIREs RNA*. <https://doi.org/10.1002/wrna.1141>
+- Wahl (2009) The spliceosome: design principles of a dynamic RNP machine. *Cell*. <https://doi.org/10.1016/j.cell.2009.02.009>
+- Wang (2008) Alternative isoform regulation in human tissue transcriptomes. *Nature*. <https://doi.org/10.1038/nature07509>
+- Wilkinson (2020) RNA Splicing by the Spliceosome. *Annu Rev Biochem*. <https://doi.org/10.1146/annurev-biochem-091719-064225>

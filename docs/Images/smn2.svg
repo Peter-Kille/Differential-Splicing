@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 560" width="1400" height="560" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="560" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">One letter and spinal muscular atrophy</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">SMN1 and SMN2 are nearly identical. One letter in exon 7 decides whether the exon is kept.</text>
+<rect x="40" y="120" width="1320" height="126" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="172" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">SMN1</text>
+<text x="64" y="204" font-size="17" fill="#44546a" text-anchor="start">letter C: exon 7 is kept</text>
+<line x1="560" y1="188" x2="1000" y2="188" stroke="#8a94a3" stroke-width="4"/>
+<rect x="480" y="165" width="110" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="535.0" y="194.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 6</text>
+<rect x="700" y="165" width="110" height="46" rx="6" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="755.0" y="194.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 7</text>
+<rect x="930" y="165" width="110" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="985.0" y="194.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 8</text>
+<path d="M590 165 L645.0 139 L700 165" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M810 165 L870.0 139 L930 165" fill="none" stroke="#172640" stroke-width="3"/>
+<text x="1075" y="194" font-size="18" fill="#0b6b60" text-anchor="start" font-weight="bold">Working protein</text>
+<rect x="40" y="260" width="1320" height="126" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="312" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">SMN2</text>
+<text x="64" y="344" font-size="17" fill="#44546a" text-anchor="start">letter U: exon 7 is mostly skipped</text>
+<line x1="560" y1="328" x2="1000" y2="328" stroke="#8a94a3" stroke-width="4"/>
+<rect x="480" y="305" width="110" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="535.0" y="334.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 6</text>
+<rect x="700" y="305" width="110" height="46" rx="6" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="755.0" y="334.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 7</text>
+<rect x="930" y="305" width="110" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="985.0" y="334.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 8</text>
+<path d="M590 305 L760.0 271 L930 305" fill="none" stroke="#172640" stroke-width="3"/>
+<text x="1075" y="334" font-size="18" fill="#b3261e" text-anchor="start" font-weight="bold">Mostly unstable protein</text>
+<rect x="40" y="400" width="1320" height="126" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="452" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">SMN2 + nusinersen</text>
+<text x="64" y="484" font-size="17" fill="#44546a" text-anchor="start">drug covers a silencer next to exon 7</text>
+<line x1="560" y1="468" x2="1000" y2="468" stroke="#8a94a3" stroke-width="4"/>
+<rect x="480" y="445" width="110" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="535.0" y="474.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 6</text>
+<rect x="700" y="445" width="110" height="46" rx="6" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="755.0" y="474.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 7</text>
+<rect x="930" y="445" width="110" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="985.0" y="474.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 8</text>
+<path d="M590 445 L645.0 419 L700 445" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M810 445 L870.0 419 L930 445" fill="none" stroke="#172640" stroke-width="3"/>
+<rect x="825" y="475" width="80" height="14" rx="4" fill="#0b6b60" stroke="none" stroke-width="2"/>
+<text x="865" y="511" font-size="16" fill="#0b6b60" text-anchor="middle" font-weight="bold">drug</text>
+<text x="1075" y="474" font-size="18" fill="#0b6b60" text-anchor="start" font-weight="bold">More working protein</text>
+</svg>

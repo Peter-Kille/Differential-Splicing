@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Prof.&nbsp;Peter Kille">
+<meta name="dcterms.date" content="2026-12-22">
+
+<title>What does a splicing change do? – Differential splicing</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ba3762ecdb901b4f051fa94b656b8c7b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: white;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: white;
+background: darkred;
+      }
+</style>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./1.0_What_is_splicing.html">1. Splicing theory</a></li><li class="breadcrumb-item"><a href="./1.2_Consequences.html">What does a splicing change do?</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./1.0_What_is_splicing.html">1. Splicing theory</a></li><li class="breadcrumb-item"><a href="./1.2_Consequences.html">What does a splicing change do?</a></li></ol></nav>
+      <h1 class="title">What does a splicing change do?</h1>
+            <p class="subtitle lead">From frame shifts to new domains and UTRs, and how to tell function from noise</p>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Prof.&nbsp;Peter Kille </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 22, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Differential splicing</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1. Splicing theory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.0_What_is_splicing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What is splicing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.1_What_changes_splicing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What controls and changes splicing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.2_Consequences.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">What does a splicing change do?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.3_Splicing_in_HTT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Splicing in HTT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-does-a-splicing-change-do" id="toc-what-does-a-splicing-change-do" class="nav-link active" data-scroll-target="#what-does-a-splicing-change-do">What does a splicing change do?</a></li>
+  <li><a href="#consequences" id="toc-consequences" class="nav-link" data-scroll-target="#consequences">Consequences</a>
+  <ul class="collapse">
+  <li><a href="#where-the-change-lands-decides-what-it-does" id="toc-where-the-change-lands-decides-what-it-does" class="nav-link" data-scroll-target="#where-the-change-lands-decides-what-it-does">Where the change lands decides what it does</a></li>
+  <li><a href="#frame-shifts-and-nonsense-mediated-decay" id="toc-frame-shifts-and-nonsense-mediated-decay" class="nav-link" data-scroll-target="#frame-shifts-and-nonsense-mediated-decay">Frame shifts and nonsense-mediated decay</a></li>
+  <li><a href="#effects-on-the-protein" id="toc-effects-on-the-protein" class="nav-link" data-scroll-target="#effects-on-the-protein">Effects on the protein</a></li>
+  <li><a href="#effects-on-the-message-5-and-3-utrs-and-rna-survival" id="toc-effects-on-the-message-5-and-3-utrs-and-rna-survival" class="nav-link" data-scroll-target="#effects-on-the-message-5-and-3-utrs-and-rna-survival">Effects on the message: 5′ and 3′ UTRs and RNA survival</a></li>
+  </ul></li>
+  <li><a href="#random-or-functionally-related" id="toc-random-or-functionally-related" class="nav-link" data-scroll-target="#random-or-functionally-related">Random or functionally related?</a>
+  <ul class="collapse">
+  <li><a href="#the-evidence-supports-both" id="toc-the-evidence-supports-both" class="nav-link" data-scroll-target="#the-evidence-supports-both">The evidence supports both</a></li>
+  <li><a href="#regulated-exons-cluster-in-genes-that-work-together" id="toc-regulated-exons-cluster-in-genes-that-work-together" class="nav-link" data-scroll-target="#regulated-exons-cluster-in-genes-that-work-together">Regulated exons cluster in genes that work together</a></li>
+  <li><a href="#six-questions-for-any-splicing-change" id="toc-six-questions-for-any-splicing-change" class="nav-link" data-scroll-target="#six-questions-for-any-splicing-change">Six questions for any splicing change</a></li>
+  </ul></li>
+  <li><a href="#how-splicing-is-measured-psi" id="toc-how-splicing-is-measured-psi" class="nav-link" data-scroll-target="#how-splicing-is-measured-psi">How splicing is measured: PSI</a>
+  <ul class="collapse">
+  <li><a href="#key-points" id="toc-key-points" class="nav-link" data-scroll-target="#key-points">Key points</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
+<section id="what-does-a-splicing-change-do" class="level1">
+<h1>What does a splicing change do?</h1>
+<p>Splicing software will hand you a long list of changes. This page gives you the tools to decide what each one could do, and which ones deserve attention.</p>
+<p>By the end of this session you should be able to:</p>
+<ul>
+<li>say which part of an mRNA a splicing change affects, and what that part does</li>
+<li>work out whether skipping an exon keeps the <strong>reading frame</strong></li>
+<li>explain <strong>nonsense-mediated decay (NMD)</strong></li>
+<li>give the functional consequence of the main types of splicing change</li>
+<li>judge whether a change is likely to be functional or just noise</li>
+<li>calculate <strong>percent spliced in (PSI)</strong> and <strong>ΔPSI</strong></li>
+</ul>
+</section>
+<section id="consequences" class="level1">
+<h1>Consequences</h1>
+<section id="where-the-change-lands-decides-what-it-does" class="level2">
+<h2 class="anchored" data-anchor-id="where-the-change-lands-decides-what-it-does">Where the change lands decides what it does</h2>
+<p>Only the middle of an mRNA is translated into protein. The two ends, the <strong>untranslated regions (UTRs)</strong>, carry instructions about how to use it.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/where_it_lands.svg" class="img-fluid figure-img" style="width:100.0%" alt="An mRNA divided into 5 prime UTR, which controls how much protein is made; coding region, which controls which protein is made; and 3 prime UTR, which controls how long the message survives and where it goes."></p>
+<figcaption>The three regions of an mRNA and what each controls.</figcaption>
+</figure>
+</div>
+<p>This is a common blind spot. If software reports that a splicing change does not affect the protein, that is <strong>not</strong> the same as saying it does nothing.</p>
+</section>
+<section id="frame-shifts-and-nonsense-mediated-decay" class="level2">
+<h2 class="anchored" data-anchor-id="frame-shifts-and-nonsense-mediated-decay">Frame shifts and nonsense-mediated decay</h2>
+<p>The <strong>ribosome</strong>, the cell’s protein factory, reads the coding region three letters at a time. Skipping an exon is only “clean” if the exon’s length divides by three.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/reading_frame.svg" class="img-fluid figure-img" style="width:100.0%" alt="When exon 2 has six letters, skipping it removes two codons and the rest reads as before. When exon 2 has four letters, skipping it changes the later codons and creates an early stop, UGA."></p>
+<figcaption>Losing six letters removes two codons. Losing four letters changes every codon that follows.</figcaption>
+</figure>
+</div>
+<p>If a frame shift creates an early stop signal, the cell usually steps in. Splicing leaves a protein marker at each exon–exon join, and the first ribosome to pass normally knocks them all off. If it stops early, a marker is left behind and the message is destroyed. This quality control is <strong>nonsense-mediated decay (NMD)</strong>. The rule of thumb is that NMD acts when the stop lies more than about <strong>50–55 letters before the last exon–exon join</strong> (<a href="https://doi.org/10.1038/s41580-019-0126-2">Kurosaki&nbsp;2019</a>).</p>
+<p>So a frame shift often gives <strong>less protein</strong>, not a strange protein. If the early stop is in the last exon, or close to the final join, the message can escape and a shortened protein may be made.</p>
+</section>
+<section id="effects-on-the-protein" class="level2">
+<h2 class="anchored" data-anchor-id="effects-on-the-protein">Effects on the protein</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Splicing change</th>
+<th>Effect</th>
+<th>Example</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Frame shift</strong></td>
+<td>early stop; the message is usually destroyed</td>
+<td>about a third of alternative messages carry an early stop</td>
+<td><a href="https://doi.org/10.1073/pnas.0136770100">Lewis&nbsp;2003</a></td>
+</tr>
+<tr class="even">
+<td><strong>Domain lost</strong></td>
+<td>the protein loses one of its working parts</td>
+<td>FAS without its membrane anchor floats free and blocks the death signal it normally receives</td>
+<td><a href="https://doi.org/10.1126/science.7510905">Cheng&nbsp;1994</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Domain altered</strong></td>
+<td>the protein’s target changes</td>
+<td>FOXP1 in stem cells recognises different DNA sequences</td>
+<td><a href="https://doi.org/10.1016/j.cell.2011.08.023">Gabut&nbsp;2011</a></td>
+</tr>
+<tr class="even">
+<td><strong>Binding segment added or removed</strong></td>
+<td>new or lost partner proteins</td>
+<td>tissue-specific exons rewire which proteins interact</td>
+<td><a href="https://doi.org/10.1016/j.molcel.2012.05.039">Buljan&nbsp;2012</a></td>
+</tr>
+<tr class="odd">
+<td><strong>One exon swapped for another</strong></td>
+<td>similar protein, different behaviour</td>
+<td>pyruvate kinase M1 in adult tissue, M2 in tumours, which use sugar differently (control of the switch: <a href="https://doi.org/10.1038/nature08697">David&nbsp;2010</a>)</td>
+<td><a href="https://doi.org/10.1038/nature06734">Christofk&nbsp;2008</a></td>
+</tr>
+<tr class="even">
+<td><strong>Alternative donor</strong></td>
+<td>two proteins with opposite jobs</td>
+<td>BCL-X long form keeps cells alive; the short form promotes their death</td>
+<td><a href="https://doi.org/10.1016/0092-8674%2893%2990508-n">Boise&nbsp;1993</a></td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>domain</strong> is a section of a protein that folds up on its own and does a particular job, such as gripping DNA or sitting in a membrane.</p>
+</section>
+<section id="effects-on-the-message-5-and-3-utrs-and-rna-survival" class="level2">
+<h2 class="anchored" data-anchor-id="effects-on-the-message-5-and-3-utrs-and-rna-survival">Effects on the message: 5′ and 3′ UTRs and RNA survival</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Splicing change</th>
+<th>Effect</th>
+<th>Example</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Exon change in the 5′ UTR</strong></td>
+<td>more or less protein from the same coding region</td>
+<td>two exons in <em>TBP</em> follow body temperature, and TBP protein level rises and falls with them</td>
+<td><a href="https://doi.org/10.1016/j.molcel.2017.06.006">Preußner&nbsp;2017</a></td>
+</tr>
+<tr class="even">
+<td><strong>Intron removed from the 3′ UTR</strong></td>
+<td>the join lies after the stop signal, so the message can be destroyed by NMD</td>
+<td>some SR protein genes limit their own output this way</td>
+<td><a href="https://doi.org/10.1038/nature05676">Lareau&nbsp;2007</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Poison exon included</strong></td>
+<td>a built-in early stop turns the gene down</td>
+<td>SR protein genes again, conserved between human and mouse</td>
+<td><a href="https://doi.org/10.1038/nature05676">Lareau&nbsp;2007</a></td>
+</tr>
+<tr class="even">
+<td><strong>Intron retained</strong></td>
+<td>message held in the nucleus or destroyed</td>
+<td>lowers messages that a tissue does not need</td>
+<td><a href="https://doi.org/10.1101/gr.177790.114">Braunschweig&nbsp;2014</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Shorter 3′ UTR</strong>*</td>
+<td>loses sites where microRNAs switch the message off</td>
+<td>shorter forms in cancer cells typically gave ten times more protein</td>
+<td><a href="https://doi.org/10.1016/j.cell.2009.06.016">Mayr&nbsp;2009</a></td>
+</tr>
+</tbody>
+</table>
+<p>* Usually <strong>alternative polyadenylation</strong> (ending the message at an earlier point), not splicing. It is listed because the two are easy to confuse in sequencing data, and because the same thing happens in <em>HTT</em>.</p>
+<p>A <strong>microRNA</strong> is a tiny RNA that attaches to matching sites in the 3′ UTR and reduces protein production. One study found that UTRs from different isoforms changed protein output over a hundredfold range (<a href="https://doi.org/10.7554/eLife.10921">Floor&nbsp;2016</a>).</p>
+<div class="greeting message" style="color: red;">
+<p><strong>Exercise 4: predict the consequence</strong></p>
+<p>For each change, say which region is affected, whether the reading frame is kept, and what you expect to happen to the protein.</p>
+<ol type="1">
+<li>A 147-letter exon in the middle of the coding region is skipped.</li>
+<li>A 100-letter exon in the middle of the coding region is skipped.</li>
+<li>An intron is retained in the coding region and contains a stop signal.</li>
+<li>An exon in the 5′ UTR is included.</li>
+<li>A 90-letter exon that encodes a membrane anchor is skipped.</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="random-or-functionally-related" class="level1">
+<h1>Random or functionally related?</h1>
+<section id="the-evidence-supports-both" class="level2">
+<h2 class="anchored" data-anchor-id="the-evidence-supports-both">The evidence supports both</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Much of it looks like noise</th>
+<th>A core of it is regulated</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the average intron is mis-spliced about 0.7% of the time (<a href="https://doi.org/10.1371/journal.pgen.1001236">Pickrell&nbsp;2010</a>)</td>
+<td>at least 48% of genes have isoforms controlled by tissue (<a href="https://doi.org/10.1101/gr.220962.117">Tapial&nbsp;2017</a>)</td>
+</tr>
+<tr class="even">
+<td>protein surveys mostly find one main form per gene (<a href="https://doi.org/10.1016/j.tibs.2016.08.008">Tress&nbsp;2017</a>)</td>
+<td>75% of exon-skipping events in well-expressed messages are also seen on ribosomes (<a href="https://doi.org/10.1038/nsmb.3317">Weatheritt&nbsp;2016</a>)</td>
+</tr>
+<tr class="odd">
+<td>only about 5% of 700 well-studied genes had proven, distinct isoform functions (<a href="https://doi.org/10.1186/s12864-018-5013-2">Bhuiyan&nbsp;2018</a>)</td>
+<td>most isoform pairs tested share under half of their protein partners (<a href="https://doi.org/10.1016/j.cell.2016.01.029">Yang&nbsp;2016</a>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Working answer:</strong> many rare isoforms are mistakes, and a smaller regulated set carries clear function. This is a live debate. For the two sides, read <a href="https://doi.org/10.1016/j.tibs.2016.08.008">Tress&nbsp;2017</a> and the reply, <a href="https://doi.org/10.1016/j.tibs.2017.04.001">Blencowe&nbsp;2017</a>.</p>
+<p>Both columns can be true. An error rate of 0.7% sounds small, but a gene with ten introns will have a mistake somewhere in roughly 7% of its messages. With deep enough sequencing, every one of those mistakes shows up.</p>
+</section>
+<section id="regulated-exons-cluster-in-genes-that-work-together" class="level2">
+<h2 class="anchored" data-anchor-id="regulated-exons-cluster-in-genes-that-work-together">Regulated exons cluster in genes that work together</h2>
+<p><strong>Nova</strong> is a splicing regulator found in nerve cells. Researchers removed it from mice and asked which genes were spliced differently (<a href="https://doi.org/10.1038/ng1610">Ule&nbsp;2005</a>):</p>
+<ul>
+<li><strong>49 of 49</strong> exons with the largest predicted changes were confirmed in the laboratory</li>
+<li><strong>34 of 40</strong> affected proteins with a known brain role act at the <strong>synapse</strong>, the junction where nerve cells connect</li>
+<li><strong>26 of 35</strong> affected proteins with known partners interact with each other</li>
+</ul>
+<p>Random errors would be scattered across unrelated genes. Finding a shared theme is evidence of a programme. This is the logic of <strong>functional enrichment analysis</strong>, which you will run in Practical 2: do these genes share a function more often than expected by chance?</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Choose the right background.</strong> Compare your genes with those that were expressed, and could have been detected as differentially spliced, in <em>that tissue</em>. If you compare brain data with all human genes, brain functions will come out as enriched whatever the experiment.</p>
+</div>
+</div>
+</section>
+<section id="six-questions-for-any-splicing-change" class="level2">
+<h2 class="anchored" data-anchor-id="six-questions-for-any-splicing-change">Six questions for any splicing change</h2>
+<p>Keep this table open beside your results in the practical.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Leans towards function</th>
+<th>Leans towards noise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>How large is the change?</td>
+<td>a large share of the gene’s messages</td>
+<td>one or two percent of them</td>
+</tr>
+<tr class="even">
+<td>Is it repeatable?</td>
+<td>seen in every sample of the group</td>
+<td>seen in one or two samples</td>
+</tr>
+<tr class="odd">
+<td>Is the reading frame kept?</td>
+<td>yes, or a known poison exon</td>
+<td>frame lost with no known role</td>
+</tr>
+<tr class="even">
+<td>Is it conserved?</td>
+<td>the same exon is alternative in other species</td>
+<td>found in one species only</td>
+</tr>
+<tr class="odd">
+<td>What does it touch?</td>
+<td>a known domain, binding site or UTR signal</td>
+<td>nothing recognisable</td>
+</tr>
+<tr class="even">
+<td>Do related genes change too?</td>
+<td>shared pathway or shared regulator</td>
+<td>no common theme</td>
+</tr>
+</tbody>
+</table>
+<p>Two cautions. Something that is not conserved can still matter. And a harmful change in disease may look like noise on this list: the cryptic exons in ALS are not conserved (<a href="https://doi.org/10.1126/science.aab0983">Ling&nbsp;2015</a>). The table asks whether a change is part of normal biology, not whether it does damage.</p>
+</section>
+</section>
+<section id="how-splicing-is-measured-psi" class="level1">
+<h1>How splicing is measured: PSI</h1>
+<p>Sequencing reads that cross a join show which exons were connected. <strong>Percent spliced in (PSI)</strong> is the share of a gene’s messages that include the exon. It runs from 0% (always skipped) to 100% (always included). Many programs write it as a value from 0 to 1.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/psi.svg" class="img-fluid figure-img" style="width:100.0%" alt="Control: 80 reads support each inclusion join and 20 support skipping, so PSI is 80 percent. Patient: 50 and 50, so PSI is 50 percent. The difference is minus 30 points."></p>
+<figcaption>PSI is calculated from the reads that support inclusion and the reads that support skipping.</figcaption>
+</figure>
+</div>
+<p>A message that includes the exon has <strong>two</strong> joins that can produce reads, and one that skips it has only <strong>one</strong>. That is why the inclusion counts are averaged here, and why real programs adjust for length.</p>
+<p>The difference between two groups is <strong>ΔPSI</strong> (“delta PSI”). Software reports it with a corrected p value or false discovery rate (FDR). Look at both: with many reads, a tiny change can be statistically significant. A common starting filter is a change of at least 10 points (0.1) and an FDR below 5%.</p>
+<p>The drawing above, with peaked lines and read counts, is a <strong>sashimi plot</strong>. You will make real ones in Practical 1.</p>
+<div class="greeting message" style="color: red;">
+<p><strong>Exercise 5: PSI</strong></p>
+<p>An exon has these junction read counts:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>exon 1 to 2</th>
+<th>exon 2 to 3</th>
+<th>exon 1 to 3 (skipping)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control</td>
+<td>90</td>
+<td>110</td>
+<td>25</td>
+</tr>
+<tr class="even">
+<td>Patient</td>
+<td>30</td>
+<td>34</td>
+<td>32</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Calculate PSI for each group, and ΔPSI.</li>
+<li>Which group includes the exon more often?</li>
+<li>Another exon has 3 inclusion reads and 1 skipping read, so its PSI is 75%. How much would you trust it?</li>
+<li>Total gene expression is the same in both groups. Would a standard differential expression analysis find this change?</li>
+</ul>
+</div>
+<section id="key-points" class="level2">
+<h2 class="anchored" data-anchor-id="key-points">Key points</h2>
+<ul>
+<li>Ask first <strong>where</strong> a change lands: the UTRs control how much, how long and where; the coding region controls which protein.</li>
+<li>If the changed length <strong>does not divide by three</strong>, expect a frame shift, an early stop and often NMD.</li>
+<li>Many rare isoforms are splicing errors, but regulated changes cluster in genes that <strong>work together</strong>.</li>
+<li><strong>PSI</strong> measures how often an exon is included. <strong>ΔPSI</strong> measures how much that changes between groups.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Links go to the DOI of each paper.</p>
+<ul>
+<li>Bhuiyan (2018) Systematic evaluation of isoform function in literature reports of alternative splicing. <em>BMC Genomics</em>. <a href="https://doi.org/10.1186/s12864-018-5013-2" class="uri">https://doi.org/10.1186/s12864-018-5013-2</a></li>
+<li>Blencowe (2017) The Relationship between Alternative Splicing and Proteomic Complexity. <em>Trends Biochem Sci</em>. <a href="https://doi.org/10.1016/j.tibs.2017.04.001" class="uri">https://doi.org/10.1016/j.tibs.2017.04.001</a></li>
+<li>Boise (1993) bcl-x, a bcl-2-related gene that functions as a dominant regulator of apoptotic cell death. <em>Cell</em>. <a href="https://doi.org/10.1016/0092-8674(93)90508-n" class="uri">https://doi.org/10.1016/0092-8674(93)90508-n</a></li>
+<li>Braunschweig (2014) Widespread intron retention in mammals functionally tunes transcriptomes. <em>Genome Res</em>. <a href="https://doi.org/10.1101/gr.177790.114" class="uri">https://doi.org/10.1101/gr.177790.114</a></li>
+<li>Buljan (2012) Tissue-specific splicing of disordered segments that embed binding motifs rewires protein interaction networks. <em>Mol Cell</em>. <a href="https://doi.org/10.1016/j.molcel.2012.05.039" class="uri">https://doi.org/10.1016/j.molcel.2012.05.039</a></li>
+<li>Cheng (1994) Protection from Fas-mediated apoptosis by a soluble form of the Fas molecule. <em>Science</em>. <a href="https://doi.org/10.1126/science.7510905" class="uri">https://doi.org/10.1126/science.7510905</a></li>
+<li>Christofk (2008) The M2 splice isoform of pyruvate kinase is important for cancer metabolism and tumour growth. <em>Nature</em>. <a href="https://doi.org/10.1038/nature06734" class="uri">https://doi.org/10.1038/nature06734</a></li>
+<li>David (2010) HnRNP proteins controlled by c-Myc deregulate pyruvate kinase mRNA splicing in cancer. <em>Nature</em>. <a href="https://doi.org/10.1038/nature08697" class="uri">https://doi.org/10.1038/nature08697</a></li>
+<li>Floor (2016) Tunable protein synthesis by transcript isoforms in human cells. <em>eLife</em>. <a href="https://doi.org/10.7554/eLife.10921" class="uri">https://doi.org/10.7554/eLife.10921</a></li>
+<li>Gabut (2011) An alternative splicing switch regulates embryonic stem cell pluripotency and reprogramming. <em>Cell</em>. <a href="https://doi.org/10.1016/j.cell.2011.08.023" class="uri">https://doi.org/10.1016/j.cell.2011.08.023</a></li>
+<li>Kurosaki (2019) Quality and quantity control of gene expression by nonsense-mediated mRNA decay. <em>Nat Rev Mol Cell Biol</em>. <a href="https://doi.org/10.1038/s41580-019-0126-2" class="uri">https://doi.org/10.1038/s41580-019-0126-2</a></li>
+<li>Lareau (2007) Unproductive splicing of SR genes associated with highly conserved and ultraconserved DNA elements. <em>Nature</em>. <a href="https://doi.org/10.1038/nature05676" class="uri">https://doi.org/10.1038/nature05676</a></li>
+<li>Lewis (2003) Evidence for the widespread coupling of alternative splicing and nonsense-mediated mRNA decay in humans. <em>PNAS</em>. <a href="https://doi.org/10.1073/pnas.0136770100" class="uri">https://doi.org/10.1073/pnas.0136770100</a></li>
+<li>Ling (2015) TDP-43 repression of nonconserved cryptic exons is compromised in ALS-FTD. <em>Science</em>. <a href="https://doi.org/10.1126/science.aab0983" class="uri">https://doi.org/10.1126/science.aab0983</a></li>
+<li>Mayr (2009) Widespread shortening of 3’UTRs by alternative cleavage and polyadenylation activates oncogenes in cancer cells. <em>Cell</em>. <a href="https://doi.org/10.1016/j.cell.2009.06.016" class="uri">https://doi.org/10.1016/j.cell.2009.06.016</a></li>
+<li>Pickrell (2010) Noisy splicing drives mRNA isoform diversity in human cells. <em>PLoS Genet</em>. <a href="https://doi.org/10.1371/journal.pgen.1001236" class="uri">https://doi.org/10.1371/journal.pgen.1001236</a></li>
+<li>Preußner (2017) Body Temperature Cycles Control Rhythmic Alternative Splicing in Mammals. <em>Mol Cell</em>. <a href="https://doi.org/10.1016/j.molcel.2017.06.006" class="uri">https://doi.org/10.1016/j.molcel.2017.06.006</a></li>
+<li>Tapial (2017) An atlas of alternative splicing profiles and functional associations reveals new regulatory programs and genes that simultaneously express multiple major isoforms. <em>Genome Res</em>. <a href="https://doi.org/10.1101/gr.220962.117" class="uri">https://doi.org/10.1101/gr.220962.117</a></li>
+<li>Tress (2017) Alternative Splicing May Not Be the Key to Proteome Complexity. <em>Trends Biochem Sci</em>. <a href="https://doi.org/10.1016/j.tibs.2016.08.008" class="uri">https://doi.org/10.1016/j.tibs.2016.08.008</a></li>
+<li>Ule (2005) Nova regulates brain-specific splicing to shape the synapse. <em>Nat Genet</em>. <a href="https://doi.org/10.1038/ng1610" class="uri">https://doi.org/10.1038/ng1610</a></li>
+<li>Weatheritt (2016) The ribosome-engaged landscape of alternative splicing. <em>Nat Struct Mol Biol</em>. <a href="https://doi.org/10.1038/nsmb.3317" class="uri">https://doi.org/10.1038/nsmb.3317</a></li>
+<li>Yang (2016) Widespread Expansion of Protein Interaction Capabilities by Alternative Splicing. <em>Cell</em>. <a href="https://doi.org/10.1016/j.cell.2016.01.029" class="uri">https://doi.org/10.1016/j.cell.2016.01.029</a></li>
+</ul>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

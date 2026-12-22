@@ -1,0 +1,193 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "What does a splicing change do?"
+subtitle: "From frame shifts to new domains and UTRs, and how to tell function from noise"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# What does a splicing change do?
+
+Splicing software will hand you a long list of changes. This page gives you the tools to decide what each one could do, and which ones deserve attention.
+
+By the end of this session you should be able to:
+
+- say which part of an mRNA a splicing change affects, and what that part does
+- work out whether skipping an exon keeps the **reading frame**
+- explain **nonsense-mediated decay (NMD)**
+- give the functional consequence of the main types of splicing change
+- judge whether a change is likely to be functional or just noise
+- calculate **percent spliced in (PSI)** and **ΔPSI**
+
+# Consequences
+
+## Where the change lands decides what it does
+
+Only the middle of an mRNA is translated into protein. The two ends, the **untranslated regions (UTRs)**, carry instructions about how to use it.
+
+![The three regions of an mRNA and what each controls.](Images/where_it_lands.svg){width="100%" fig-alt="An mRNA divided into 5 prime UTR, which controls how much protein is made; coding region, which controls which protein is made; and 3 prime UTR, which controls how long the message survives and where it goes."}
+
+This is a common blind spot. If software reports that a splicing change does not affect the protein, that is **not** the same as saying it does nothing.
+
+## Frame shifts and nonsense-mediated decay
+
+The **ribosome**, the cell's protein factory, reads the coding region three letters at a time. Skipping an exon is only "clean" if the exon's length divides by three.
+
+![Losing six letters removes two codons. Losing four letters changes every codon that follows.](Images/reading_frame.svg){width="100%" fig-alt="When exon 2 has six letters, skipping it removes two codons and the rest reads as before. When exon 2 has four letters, skipping it changes the later codons and creates an early stop, UGA."}
+
+If a frame shift creates an early stop signal, the cell usually steps in. Splicing leaves a protein marker at each exon–exon join, and the first ribosome to pass normally knocks them all off. If it stops early, a marker is left behind and the message is destroyed. This quality control is **nonsense-mediated decay (NMD)**. The rule of thumb is that NMD acts when the stop lies more than about **50–55 letters before the last exon–exon join** ([Kurosaki 2019](https://doi.org/10.1038/s41580-019-0126-2)).
+
+So a frame shift often gives **less protein**, not a strange protein. If the early stop is in the last exon, or close to the final join, the message can escape and a shortened protein may be made.
+
+## Effects on the protein
+
+| Splicing change | Effect | Example | Source |
+|----------------------|--------------------------|----------------------------------|------------------|
+| **Frame shift** | early stop; the message is usually destroyed | about a third of alternative messages carry an early stop | [Lewis 2003](https://doi.org/10.1073/pnas.0136770100) |
+| **Domain lost** | the protein loses one of its working parts | FAS without its membrane anchor floats free and blocks the death signal it normally receives | [Cheng 1994](https://doi.org/10.1126/science.7510905) |
+| **Domain altered** | the protein's target changes | FOXP1 in stem cells recognises different DNA sequences | [Gabut 2011](https://doi.org/10.1016/j.cell.2011.08.023) |
+| **Binding segment added or removed** | new or lost partner proteins | tissue-specific exons rewire which proteins interact | [Buljan 2012](https://doi.org/10.1016/j.molcel.2012.05.039) |
+| **One exon swapped for another** | similar protein, different behaviour | pyruvate kinase M1 in adult tissue, M2 in tumours, which use sugar differently (control of the switch: [David 2010](https://doi.org/10.1038/nature08697)) | [Christofk 2008](https://doi.org/10.1038/nature06734) |
+| **Alternative donor** | two proteins with opposite jobs | BCL-X long form keeps cells alive; the short form promotes their death | [Boise 1993](https://doi.org/10.1016/0092-8674%2893%2990508-n) |
+
+A **domain** is a section of a protein that folds up on its own and does a particular job, such as gripping DNA or sitting in a membrane.
+
+## Effects on the message: 5′ and 3′ UTRs and RNA survival
+
+| Splicing change | Effect | Example | Source |
+|----------------------|--------------------------|----------------------------------|------------------|
+| **Exon change in the 5′ UTR** | more or less protein from the same coding region | two exons in *TBP* follow body temperature, and TBP protein level rises and falls with them | [Preußner 2017](https://doi.org/10.1016/j.molcel.2017.06.006) |
+| **Intron removed from the 3′ UTR** | the join lies after the stop signal, so the message can be destroyed by NMD | some SR protein genes limit their own output this way | [Lareau 2007](https://doi.org/10.1038/nature05676) |
+| **Poison exon included** | a built-in early stop turns the gene down | SR protein genes again, conserved between human and mouse | [Lareau 2007](https://doi.org/10.1038/nature05676) |
+| **Intron retained** | message held in the nucleus or destroyed | lowers messages that a tissue does not need | [Braunschweig 2014](https://doi.org/10.1101/gr.177790.114) |
+| **Shorter 3′ UTR**\* | loses sites where microRNAs switch the message off | shorter forms in cancer cells typically gave ten times more protein | [Mayr 2009](https://doi.org/10.1016/j.cell.2009.06.016) |
+
+\* Usually **alternative polyadenylation** (ending the message at an earlier point), not splicing. It is listed because the two are easy to confuse in sequencing data, and because the same thing happens in *HTT*.
+
+A **microRNA** is a tiny RNA that attaches to matching sites in the 3′ UTR and reduces protein production. One study found that UTRs from different isoforms changed protein output over a hundredfold range ([Floor 2016](https://doi.org/10.7554/eLife.10921)).
+
+::: {.greeting .message style="color: red;"}
+**Exercise 4: predict the consequence**
+
+For each change, say which region is affected, whether the reading frame is kept, and what you expect to happen to the protein.
+
+1. A 147-letter exon in the middle of the coding region is skipped.
+2. A 100-letter exon in the middle of the coding region is skipped.
+3. An intron is retained in the coding region and contains a stop signal.
+4. An exon in the 5′ UTR is included.
+5. A 90-letter exon that encodes a membrane anchor is skipped.
+:::
+
+# Random or functionally related?
+
+## The evidence supports both
+
+| Much of it looks like noise | A core of it is regulated |
+|----|----|
+| the average intron is mis-spliced about 0.7% of the time ([Pickrell 2010](https://doi.org/10.1371/journal.pgen.1001236)) | at least 48% of genes have isoforms controlled by tissue ([Tapial 2017](https://doi.org/10.1101/gr.220962.117)) |
+| protein surveys mostly find one main form per gene ([Tress 2017](https://doi.org/10.1016/j.tibs.2016.08.008)) | 75% of exon-skipping events in well-expressed messages are also seen on ribosomes ([Weatheritt 2016](https://doi.org/10.1038/nsmb.3317)) |
+| only about 5% of 700 well-studied genes had proven, distinct isoform functions ([Bhuiyan 2018](https://doi.org/10.1186/s12864-018-5013-2)) | most isoform pairs tested share under half of their protein partners ([Yang 2016](https://doi.org/10.1016/j.cell.2016.01.029)) |
+
+**Working answer:** many rare isoforms are mistakes, and a smaller regulated set carries clear function. This is a live debate. For the two sides, read [Tress 2017](https://doi.org/10.1016/j.tibs.2016.08.008) and the reply, [Blencowe 2017](https://doi.org/10.1016/j.tibs.2017.04.001).
+
+Both columns can be true. An error rate of 0.7% sounds small, but a gene with ten introns will have a mistake somewhere in roughly 7% of its messages. With deep enough sequencing, every one of those mistakes shows up.
+
+## Regulated exons cluster in genes that work together
+
+**Nova** is a splicing regulator found in nerve cells. Researchers removed it from mice and asked which genes were spliced differently ([Ule 2005](https://doi.org/10.1038/ng1610)):
+
+- **49 of 49** exons with the largest predicted changes were confirmed in the laboratory
+- **34 of 40** affected proteins with a known brain role act at the **synapse**, the junction where nerve cells connect
+- **26 of 35** affected proteins with known partners interact with each other
+
+Random errors would be scattered across unrelated genes. Finding a shared theme is evidence of a programme. This is the logic of **functional enrichment analysis**, which you will run in Practical 2: do these genes share a function more often than expected by chance?
+
+::: callout-important
+**Choose the right background.** Compare your genes with those that were expressed, and could have been detected as differentially spliced, in *that tissue*. If you compare brain data with all human genes, brain functions will come out as enriched whatever the experiment.
+:::
+
+## Six questions for any splicing change
+
+Keep this table open beside your results in the practical.
+
+| Question | Leans towards function | Leans towards noise |
+|----|----|----|
+| How large is the change? | a large share of the gene's messages | one or two percent of them |
+| Is it repeatable? | seen in every sample of the group | seen in one or two samples |
+| Is the reading frame kept? | yes, or a known poison exon | frame lost with no known role |
+| Is it conserved? | the same exon is alternative in other species | found in one species only |
+| What does it touch? | a known domain, binding site or UTR signal | nothing recognisable |
+| Do related genes change too? | shared pathway or shared regulator | no common theme |
+
+Two cautions. Something that is not conserved can still matter. And a harmful change in disease may look like noise on this list: the cryptic exons in ALS are not conserved ([Ling 2015](https://doi.org/10.1126/science.aab0983)). The table asks whether a change is part of normal biology, not whether it does damage.
+
+# How splicing is measured: PSI
+
+Sequencing reads that cross a join show which exons were connected. **Percent spliced in (PSI)** is the share of a gene's messages that include the exon. It runs from 0% (always skipped) to 100% (always included). Many programs write it as a value from 0 to 1.
+
+![PSI is calculated from the reads that support inclusion and the reads that support skipping.](Images/psi.svg){width="100%" fig-alt="Control: 80 reads support each inclusion join and 20 support skipping, so PSI is 80 percent. Patient: 50 and 50, so PSI is 50 percent. The difference is minus 30 points."}
+
+A message that includes the exon has **two** joins that can produce reads, and one that skips it has only **one**. That is why the inclusion counts are averaged here, and why real programs adjust for length.
+
+The difference between two groups is **ΔPSI** ("delta PSI"). Software reports it with a corrected p value or false discovery rate (FDR). Look at both: with many reads, a tiny change can be statistically significant. A common starting filter is a change of at least 10 points (0.1) and an FDR below 5%.
+
+The drawing above, with peaked lines and read counts, is a **sashimi plot**. You will make real ones in Practical 1.
+
+::: {.greeting .message style="color: red;"}
+**Exercise 5: PSI**
+
+An exon has these junction read counts:
+
+| Group | exon 1 to 2 | exon 2 to 3 | exon 1 to 3 (skipping) |
+|----|----|----|----|
+| Control | 90 | 110 | 25 |
+| Patient | 30 | 34 | 32 |
+
+- Calculate PSI for each group, and ΔPSI.
+- Which group includes the exon more often?
+- Another exon has 3 inclusion reads and 1 skipping read, so its PSI is 75%. How much would you trust it?
+- Total gene expression is the same in both groups. Would a standard differential expression analysis find this change?
+:::
+
+## Key points
+
+- Ask first **where** a change lands: the UTRs control how much, how long and where; the coding region controls which protein.
+- If the changed length **does not divide by three**, expect a frame shift, an early stop and often NMD.
+- Many rare isoforms are splicing errors, but regulated changes cluster in genes that **work together**.
+- **PSI** measures how often an exon is included. **ΔPSI** measures how much that changes between groups.
+
+## References
+
+Links go to the DOI of each paper.
+
+- Bhuiyan (2018) Systematic evaluation of isoform function in literature reports of alternative splicing. *BMC Genomics*. <https://doi.org/10.1186/s12864-018-5013-2>
+- Blencowe (2017) The Relationship between Alternative Splicing and Proteomic Complexity. *Trends Biochem Sci*. <https://doi.org/10.1016/j.tibs.2017.04.001>
+- Boise (1993) bcl-x, a bcl-2-related gene that functions as a dominant regulator of apoptotic cell death. *Cell*. <https://doi.org/10.1016/0092-8674(93)90508-n>
+- Braunschweig (2014) Widespread intron retention in mammals functionally tunes transcriptomes. *Genome Res*. <https://doi.org/10.1101/gr.177790.114>
+- Buljan (2012) Tissue-specific splicing of disordered segments that embed binding motifs rewires protein interaction networks. *Mol Cell*. <https://doi.org/10.1016/j.molcel.2012.05.039>
+- Cheng (1994) Protection from Fas-mediated apoptosis by a soluble form of the Fas molecule. *Science*. <https://doi.org/10.1126/science.7510905>
+- Christofk (2008) The M2 splice isoform of pyruvate kinase is important for cancer metabolism and tumour growth. *Nature*. <https://doi.org/10.1038/nature06734>
+- David (2010) HnRNP proteins controlled by c-Myc deregulate pyruvate kinase mRNA splicing in cancer. *Nature*. <https://doi.org/10.1038/nature08697>
+- Floor (2016) Tunable protein synthesis by transcript isoforms in human cells. *eLife*. <https://doi.org/10.7554/eLife.10921>
+- Gabut (2011) An alternative splicing switch regulates embryonic stem cell pluripotency and reprogramming. *Cell*. <https://doi.org/10.1016/j.cell.2011.08.023>
+- Kurosaki (2019) Quality and quantity control of gene expression by nonsense-mediated mRNA decay. *Nat Rev Mol Cell Biol*. <https://doi.org/10.1038/s41580-019-0126-2>
+- Lareau (2007) Unproductive splicing of SR genes associated with highly conserved and ultraconserved DNA elements. *Nature*. <https://doi.org/10.1038/nature05676>
+- Lewis (2003) Evidence for the widespread coupling of alternative splicing and nonsense-mediated mRNA decay in humans. *PNAS*. <https://doi.org/10.1073/pnas.0136770100>
+- Ling (2015) TDP-43 repression of nonconserved cryptic exons is compromised in ALS-FTD. *Science*. <https://doi.org/10.1126/science.aab0983>
+- Mayr (2009) Widespread shortening of 3'UTRs by alternative cleavage and polyadenylation activates oncogenes in cancer cells. *Cell*. <https://doi.org/10.1016/j.cell.2009.06.016>
+- Pickrell (2010) Noisy splicing drives mRNA isoform diversity in human cells. *PLoS Genet*. <https://doi.org/10.1371/journal.pgen.1001236>
+- Preußner (2017) Body Temperature Cycles Control Rhythmic Alternative Splicing in Mammals. *Mol Cell*. <https://doi.org/10.1016/j.molcel.2017.06.006>
+- Tapial (2017) An atlas of alternative splicing profiles and functional associations reveals new regulatory programs and genes that simultaneously express multiple major isoforms. *Genome Res*. <https://doi.org/10.1101/gr.220962.117>
+- Tress (2017) Alternative Splicing May Not Be the Key to Proteome Complexity. *Trends Biochem Sci*. <https://doi.org/10.1016/j.tibs.2016.08.008>
+- Ule (2005) Nova regulates brain-specific splicing to shape the synapse. *Nat Genet*. <https://doi.org/10.1038/ng1610>
+- Weatheritt (2016) The ribosome-engaged landscape of alternative splicing. *Nat Struct Mol Biol*. <https://doi.org/10.1038/nsmb.3317>
+- Yang (2016) Widespread Expansion of Protein Interaction Capabilities by Alternative Splicing. *Cell*. <https://doi.org/10.1016/j.cell.2016.01.029>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 430" width="1400" height="430" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="430" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">Percent spliced in (PSI)</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">Reads that cross a join show which exons were connected. The counts are made up.</text>
+<rect x="40" y="118" width="650" height="230" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="62" y="155" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">Control</text>
+<line x1="170" y1="238" x2="560" y2="238" stroke="#8a94a3" stroke-width="4"/>
+<rect x="70" y="215" width="120" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="130.0" y="244.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="305" y="215" width="120" height="46" rx="6" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="365.0" y="244.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<rect x="540" y="215" width="120" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="600.0" y="244.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 3</text>
+<path d="M190 215 L247.5 187 L305 215" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M425 215 L482.5 187 L540 215" fill="none" stroke="#172640" stroke-width="3"/>
+<text x="247" y="181" font-size="20" fill="#172640" text-anchor="middle" font-weight="bold">80</text>
+<text x="482" y="181" font-size="20" fill="#172640" text-anchor="middle" font-weight="bold">80</text>
+<path d="M190 261 L365.0 291 L540 261" fill="none" stroke="#172640" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="365" y="318" font-size="20" fill="#172640" text-anchor="middle" font-weight="bold">20</text>
+<text x="668" y="155" font-size="19" fill="#0b6b60" text-anchor="end" font-weight="bold">80 ÷ (80 + 20) = 80%</text>
+<rect x="710" y="118" width="650" height="230" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="732" y="155" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">Patient</text>
+<line x1="840" y1="238" x2="1230" y2="238" stroke="#8a94a3" stroke-width="4"/>
+<rect x="740" y="215" width="120" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="800.0" y="244.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="975" y="215" width="120" height="46" rx="6" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="1035.0" y="244.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<rect x="1210" y="215" width="120" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1270.0" y="244.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 3</text>
+<path d="M860 215 L917.5 187 L975 215" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M1095 215 L1152.5 187 L1210 215" fill="none" stroke="#172640" stroke-width="3"/>
+<text x="917" y="181" font-size="20" fill="#172640" text-anchor="middle" font-weight="bold">50</text>
+<text x="1152" y="181" font-size="20" fill="#172640" text-anchor="middle" font-weight="bold">50</text>
+<path d="M860 261 L1035.0 291 L1210 261" fill="none" stroke="#172640" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="1035" y="318" font-size="20" fill="#172640" text-anchor="middle" font-weight="bold">50</text>
+<text x="1338" y="155" font-size="19" fill="#0b6b60" text-anchor="end" font-weight="bold">50 ÷ (50 + 50) = 50%</text>
+<text x="700" y="395" font-size="21" fill="#b3261e" text-anchor="middle" font-weight="bold">Difference (ΔPSI) = 50% − 80% = −30 points: the patient samples skip exon 2 more often</text>
+</svg>

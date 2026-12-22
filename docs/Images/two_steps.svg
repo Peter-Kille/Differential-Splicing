@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 440" width="1400" height="440" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="440" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">Two chemical steps</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">Dashed red arrows show which part attacks which.</text>
+<rect x="40" y="120" width="430" height="290" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="62" y="158" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Step 1: cut at the donor</text>
+<text x="62" y="357" font-size="18" fill="#44546a" text-anchor="start">The branch point A attacks the donor</text>
+<text x="62" y="382" font-size="18" fill="#44546a" text-anchor="start">site. Exon 1 is cut free.</text>
+<rect x="485" y="120" width="430" height="290" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="507" y="158" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Step 2: cut and join</text>
+<text x="507" y="357" font-size="18" fill="#44546a" text-anchor="start">The free end of exon 1 attacks the</text>
+<text x="507" y="382" font-size="18" fill="#44546a" text-anchor="start">acceptor site.</text>
+<rect x="930" y="120" width="430" height="290" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="952" y="158" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Result</text>
+<text x="952" y="357" font-size="18" fill="#44546a" text-anchor="start">The exons are joined. The intron leaves</text>
+<text x="952" y="382" font-size="18" fill="#44546a" text-anchor="start">as a loop with a tail: a lariat.</text>
+<line x1="160" y1="273" x2="350" y2="273" stroke="#8a94a3" stroke-width="4"/>
+<rect x="62" y="250" width="100" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="112.0" y="279.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="350" y="250" width="100" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="400.0" y="279.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<circle cx="290" cy="273" r="17" fill="#0b6b60"/>
+<text x="290" y="280" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">A</text>
+<path d="M285 252 C 270 190, 190 190, 168 258" fill="none" stroke="#b3261e" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ab3261e)"/>
+<rect x="507" y="250" width="100" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="557.0" y="279.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<line x1="735" y1="273" x2="795" y2="273" stroke="#8a94a3" stroke-width="4"/>
+<rect x="795" y="250" width="100" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="845.0" y="279.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<circle cx="700" cy="273" r="34" fill="none" stroke="#8a94a3" stroke-width="4"/>
+<circle cx="735" cy="273" r="17" fill="#0b6b60"/>
+<text x="735" y="280" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">A</text>
+<path d="M590 246 C 620 175, 760 175, 790 244" fill="none" stroke="#b3261e" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ab3261e)"/>
+<rect x="960" y="250" width="100" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1010.0" y="279.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="1062" y="250" width="100" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1112.0" y="279.12" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<circle cx="1235" cy="263" r="34" fill="none" stroke="#8a94a3" stroke-width="4"/>
+<line x1="1270" y1="263" x2="1330" y2="263" stroke="#8a94a3" stroke-width="4"/>
+<circle cx="1270" cy="263" r="17" fill="#0b6b60"/>
+<text x="1270" y="270" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">A</text>
+<text x="1265" y="322" font-size="16" fill="#44546a" text-anchor="middle">released intron</text>
+</svg>

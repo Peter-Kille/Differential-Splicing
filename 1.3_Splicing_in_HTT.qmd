@@ -1,0 +1,138 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Splicing in HTT"
+subtitle: "How splicing goes wrong in Huntington's disease"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# Splicing in *HTT*
+
+This page brings the theory together in one gene, *HTT*, which is the gene behind Huntington's disease. It is also the gene you will look at in Practical 1.
+
+By the end of this session you should be able to:
+
+- explain what the **CAG repeat** in *HTT* is and how its length relates to disease
+- describe how a long repeat produces the short **HTT1a** message
+- recognise other forms of the *HTT* message
+- explain why Huntington's disease changes the splicing of many other genes
+- say how splicing can be used to lower huntingtin
+
+::: callout-note
+Huntington's disease is inherited, and somebody in the room may have a family connection to it. Please discuss it with that in mind.
+:::
+
+## Huntington's disease and the CAG repeat
+
+Huntington's disease affects movement, thinking and mood, usually from middle age, and no treatment yet stops it. One faulty copy of the gene is enough to cause it, so each child of an affected parent has a one in two chance of inheriting it.
+
+The cause was found in 1993 ([HD Research Group 1993](https://doi.org/10.1016/0092-8674%2893%2990585-e)). A run of the letters `CAG` repeats near the start of the gene, in exon 1, and in Huntington's disease the run is too long. `CAG` is the codon for the amino acid **glutamine**, so more repeats mean a longer run of glutamine in the protein, **huntingtin**.
+
+| CAG repeats | What it means |
+|----|----|
+| 26 or fewer | usual range |
+| 27–35 | intermediate: generally no disease, but the run can grow when passed on ([van Hofslot 2026](https://doi.org/10.1177/18796397251397683)) |
+| 36–39 | may or may not cause disease in a lifetime |
+| 40 or more | causes disease if the person lives long enough |
+
+(Overview of the disease: [Bates 2015](https://doi.org/10.1038/nrdp.2015.5).)
+
+*HTT* has **67 exons** and lies on **chromosome 4** (4p16.3). That is why the class data are limited to chromosome 4.
+
+## A long repeat makes exon 1 fail to join exon 2
+
+![With a long CAG repeat, some messages end inside intron 1.](Images/htt_exon1.svg){width="100%" fig-alt="Usual splicing joins exon 1 to exon 2 and on to exon 67. With a long CAG repeat some messages end about 7,300 letters into intron 1, giving a short message with no later exons."}
+
+Normally exon 1 joins exon 2, and the message continues to exon 67. When the repeat is long, that first join sometimes fails. The cell then uses an end signal hidden in intron 1 and finishes the message there. The short message is called **HTT1a** (or *HTTexon1*). It is translated into a small protein containing little apart from the long glutamine run, and this fragment is highly toxic in mouse models.
+
+- It was shown first in mice ([Sathasivam 2013](https://doi.org/10.1073/pnas.1221891110)), then in patients ([Neueder 2017](https://doi.org/10.1038/s41598-017-01510-z)).
+- The longer the repeat, the more is made, including in human tissues ([Hoschek 2024](https://doi.org/10.1186/s10020-024-00801-2)).
+- Copying speed and the SR protein **SRSF6** both influence it ([Neueder 2018](https://doi.org/10.1038/s41467-018-06281-3)). These are two of the seven control factors from session 1.1.
+
+::: callout-important
+**For the practical.** HTT1a is incomplete splicing combined with an early end. It is not a skipped exon, so software that looks only for the five standard patterns **may not list it**. Look directly at the reads in intron 1 in a genome browser. Expect it to be scarce, and possibly not visible at ordinary sequencing depth.
+:::
+
+## Other forms of the *HTT* message
+
+Several forms occur with and without the disease, so finding one is not a diagnosis.
+
+| Form | Consequence | What is known | Source |
+|----------------------|--------------------------|----------------------------------|------------------|
+| **Early end in intron 1 (HTT1a)** | a tiny, toxic exon 1 protein | depends on repeat length; found in patients' brains | [Neueder 2017](https://doi.org/10.1038/s41598-017-01510-z) |
+| **Extra exon 41b** | adds a possible control site to the protein | found only in humans and close relatives | [Ruzo 2015](https://doi.org/10.1371/journal.pone.0127687) |
+| **Exons 4, 5 and 6 skipped** | reading frame kept, shorter protein | one of 22 variants found in human brain, 8 of them in frame | [Mort 2015](https://doi.org/10.3233/JHD-150151) |
+| **Longer 3′ UTR**\* | same protein, longer message | the 13.7 kb form is the main one in brain | [Lin 1993](https://doi.org/10.1093/hmg/2.10.1541) |
+
+\* Alternative polyadenylation, not splicing. The two lengths, about 10.3 and 13.7 thousand letters (kb), differ only after the stop signal. When you view *HTT* you may see read coverage drop part of the way along the final exon, and this is a likely reason.
+
+## Huntington's disease changes splicing far beyond *HTT*
+
+- **593** splicing events differed in the motor cortex, comparing seven patients with seven controls ([Lin 2016](https://doi.org/10.1093/hmg/ddw187)).
+- **1,014** genes were mis-spliced in both human striatum and a mouse model ([Elorza 2021](https://doi.org/10.1093/brain/awab087)). The **striatum** is the deep brain region that is damaged first.
+- The **4-repeat form of tau** protein is raised, from extra use of *MAPT* exon 10 ([Fernández-Nogales 2014](https://doi.org/10.1038/nm.3617)). Mutations in *MAPT* that affect the same exon cause an inherited dementia (session 1.1).
+
+Why would one gene disturb so many others? This is a **trans** effect: the affected genes are not mutated themselves. Two explanations have been proposed.
+
+1. Splicing regulators such as **PTBP1** and **SRSF6** are altered in patients' brains ([Lin 2016](https://doi.org/10.1093/hmg/ddw187); [Fernández-Nogales 2014](https://doi.org/10.1038/nm.3617)).
+2. RNA carrying long CAG runs may **trap the regulator MBNL1**, as happens in myotonic dystrophy ([Mykowska 2011](https://doi.org/10.1093/nar/gkr608)). This is based on cell experiments and is not settled.
+
+Brain tissue from patients has already lost many nerve cells, so some differences simply reflect a different mix of cells. Changes seen in both patients and young mice are more likely to be part of the disease process.
+
+This is the reason for Practical 2. The chromosome 4 data can show *HTT*, but most of the affected genes are on other chromosomes, so you need the genome-wide list to see them.
+
+## Splicing as a treatment
+
+Some small-molecule drugs make the cell include an extra piece of an *HTT* intron, between exons 49 and 50, that contains a stop signal. The message is then destroyed by NMD and less huntingtin is made. This turns the **poison exon** idea from session 1.2 into a treatment.
+
+- The first papers used branaplam and related compounds ([Bhattacharyya 2021](https://doi.org/10.1038/s41467-021-27157-z); [Keller 2022](https://doi.org/10.1038/s41467-022-28653-6)).
+- **Votoplam**, which works the same way, entered a phase III trial in 2026 (trials review dated August 2026: [Farag 2026](https://doi.org/10.1177/18796397261499360)).
+- These drugs can be taken by mouth and reach the brain. One limitation is that they lower both the normal and the faulty form of huntingtin.
+
+::: {.greeting .message style="color: red;"}
+**Exercise 6: thinking about *HTT***
+
+- For each row in the table of *HTT* forms, say which region of the message changes and whether the reading frame is kept.
+- Why might splicing software fail to report HTT1a? What would you look for in a genome browser instead?
+- The drug's extra piece sits after exon 49. Would it stop the toxic exon 1 message from being made? Explain your reasoning.
+- You find that *MAPT* exon 10 is included more often in your patient samples. *MAPT* is on chromosome 17. Would you see this in the class pipeline run? Where would you see it?
+:::
+
+## Key points
+
+- Huntington's disease is caused by a long **CAG repeat** in exon 1 of *HTT*, on chromosome 4.
+- A long repeat makes some messages stop inside **intron 1**, giving **HTT1a** and a small toxic protein.
+- HTT1a does not fit the five standard patterns, so **check intron 1 by eye**.
+- Huntington's disease also changes the splicing of many other genes, probably through altered or trapped **splicing regulators**.
+- Drugs that add a **poison exon** to *HTT* are being tested as treatments.
+
+## References
+
+Links go to the DOI of each paper.
+
+- Bates (2015) Huntington disease. *Nat Rev Dis Primers*. <https://doi.org/10.1038/nrdp.2015.5>
+- Bhattacharyya (2021) Small molecule splicing modifiers with systemic HTT-lowering activity. *Nat Commun*. <https://doi.org/10.1038/s41467-021-27157-z>
+- Elorza (2021) Huntington's disease-specific mis-splicing unveils key effector genes and altered splicing factors. *Brain*. <https://doi.org/10.1093/brain/awab087>
+- Farag (2026) Huntington's disease clinical trials update: August 2026. *J Huntingtons Dis*. <https://doi.org/10.1177/18796397261499360>
+- Fernández-Nogales (2014) Huntington's disease is a four-repeat tauopathy with tau nuclear rods. *Nat Med*. <https://doi.org/10.1038/nm.3617>
+- HD Research Group (1993) A novel gene containing a trinucleotide repeat that is expanded and unstable on Huntington's disease chromosomes. The Huntington's Disease Collaborative Research Group. *Cell*. <https://doi.org/10.1016/0092-8674(93)90585-e>
+- Hoschek (2024) Huntingtin HTT1a is generated in a CAG repeat-length-dependent manner in human tissues. *Mol Med*. <https://doi.org/10.1186/s10020-024-00801-2>
+- Keller (2022) An orally available, brain penetrant, small molecule lowers huntingtin levels by enhancing pseudoexon inclusion. *Nat Commun*. <https://doi.org/10.1038/s41467-022-28653-6>
+- Lin (1993) Differential 3' polyadenylation of the Huntington disease gene results in two mRNA species with variable tissue expression. *Hum Mol Genet*. <https://doi.org/10.1093/hmg/2.10.1541>
+- Lin (2016) Transcriptome sequencing reveals aberrant alternative splicing in Huntington's disease. *Hum Mol Genet*. <https://doi.org/10.1093/hmg/ddw187>
+- Mort (2015) Huntingtin Exists as Multiple Splice Forms in Human Brain. *J Huntingtons Dis*. <https://doi.org/10.3233/JHD-150151>
+- Mykowska (2011) CAG repeats mimic CUG repeats in the misregulation of alternative splicing. *Nucleic Acids Res*. <https://doi.org/10.1093/nar/gkr608>
+- Neueder (2017) The pathogenic exon 1 HTT protein is produced by incomplete splicing in Huntington's disease patients. *Sci Rep*. <https://doi.org/10.1038/s41598-017-01510-z>
+- Neueder (2018) Regulatory mechanisms of incomplete huntingtin mRNA splicing. *Nat Commun*. <https://doi.org/10.1038/s41467-018-06281-3>
+- Ruzo (2015) Discovery of novel isoforms of huntingtin reveals a new hominid-specific exon. *PLoS One*. <https://doi.org/10.1371/journal.pone.0127687>
+- Sathasivam (2013) Aberrant splicing of HTT generates the pathogenic exon 1 protein in Huntington disease. *PNAS*. <https://doi.org/10.1073/pnas.1221891110>
+- van Hofslot (2026) The clinical phenotype of carriers of intermediate alleles in the huntingtin gene: A scoping review. *J Huntingtons Dis*. <https://doi.org/10.1177/18796397251397683>

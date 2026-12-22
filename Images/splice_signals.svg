@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 470" width="1400" height="470" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="470" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">The three signals in every intron</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">RNA is read left to right, from the 5′ end to the 3′ end.</text>
+<line x1="290" y1="220" x2="1110" y2="220" stroke="#8a94a3" stroke-width="5"/>
+<rect x="60" y="190" width="230" height="60" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="175.0" y="228.28" font-size="23" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="1110" y="190" width="230" height="60" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1225.0" y="228.28" font-size="23" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<rect x="292" y="196" width="70" height="48" rx="6" fill="#fff" stroke="#b3261e" stroke-width="3"/>
+<text x="327.0" y="229" font-size="24" fill="#b3261e" text-anchor="middle" font-weight="bold">GU</text>
+<rect x="780" y="196" width="46" height="48" rx="6" fill="#fff" stroke="#0b6b60" stroke-width="3"/>
+<text x="803.0" y="229" font-size="24" fill="#0b6b60" text-anchor="middle" font-weight="bold">A</text>
+<rect x="862" y="196" width="168" height="48" rx="6" fill="#fff" stroke="#44546a" stroke-width="3"/>
+<text x="946.0" y="229" font-size="24" fill="#44546a" text-anchor="middle" font-weight="bold">UUCUUUCC</text>
+<rect x="1038" y="196" width="70" height="48" rx="6" fill="#fff" stroke="#b3261e" stroke-width="3"/>
+<text x="1073.0" y="229" font-size="24" fill="#b3261e" text-anchor="middle" font-weight="bold">AG</text>
+<text x="60" y="300" font-size="22" fill="#b3261e" text-anchor="start" font-weight="bold">Donor site (5′ splice site)</text>
+<text x="60" y="330" font-size="18" fill="#44546a" text-anchor="start">The intron starts here, almost</text>
+<text x="60" y="355" font-size="18" fill="#44546a" text-anchor="start">always with GU. The cut falls</text>
+<text x="60" y="380" font-size="18" fill="#44546a" text-anchor="start">just before the G.</text>
+<text x="530" y="300" font-size="22" fill="#0b6b60" text-anchor="start" font-weight="bold">Branch point</text>
+<text x="530" y="330" font-size="18" fill="#44546a" text-anchor="start">One A inside the intron, usually</text>
+<text x="530" y="355" font-size="18" fill="#44546a" text-anchor="start">near its end. It starts the reaction.</text>
+<path d="M700 285 L798 252" fill="none" stroke="#0b6b60" stroke-width="2" marker-end="url(#a0b6b60)"/>
+<text x="960" y="300" font-size="22" fill="#b3261e" text-anchor="start" font-weight="bold">Acceptor site (3′ splice site)</text>
+<text x="960" y="330" font-size="18" fill="#44546a" text-anchor="start">The intron ends here, almost</text>
+<text x="960" y="355" font-size="18" fill="#44546a" text-anchor="start">always with AG, after a run of</text>
+<text x="960" y="380" font-size="18" fill="#44546a" text-anchor="start">Cs and Us (polypyrimidine tract).</text>
+<text x="60" y="150" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">5′</text>
+<text x="1340" y="150" font-size="22" fill="#172640" text-anchor="end" font-weight="bold">3′</text>
+<text x="700" y="150" font-size="20" fill="#44546a" text-anchor="middle" font-weight="bold">Intron (removed)</text>
+<text x="60" y="435" font-size="18" fill="#172640" text-anchor="start">In a genome browser you see DNA, where U is written T: donors appear as GT.</text>
+</svg>

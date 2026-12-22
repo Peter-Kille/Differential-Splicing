@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 830" width="1400" height="830" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="830" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">Five patterns of alternative splicing</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">Blue exons are always kept. Orange pieces are sometimes kept. Solid line: one way to join. Dashed line: the alternative.</text>
+<rect x="40" y="125" width="1320" height="124" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="175" font-size="28" fill="#b3261e" text-anchor="start" font-weight="bold">SE</text>
+<text x="170" y="172" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Skipped exon</text>
+<text x="170" y="205" font-size="17" fill="#44546a" text-anchor="start">a whole exon is kept or left out</text>
+<line x1="640" y1="190" x2="1300" y2="190" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="167" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="675.0" y="196.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<rect x="900" y="167" width="150" height="46" rx="6" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="975.0" y="196.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<rect x="1180" y="167" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1255.0" y="196.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<path d="M750 167 L825.0 139 L900 167" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M1050 167 L1115.0 139 L1180 167" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M750 213 L965.0 241 L1180 213" fill="none" stroke="#172640" stroke-width="3" stroke-dasharray="8 6"/>
+<rect x="40" y="263" width="1320" height="124" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="313" font-size="28" fill="#b3261e" text-anchor="start" font-weight="bold">A5SS</text>
+<text x="170" y="310" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Alternative donor</text>
+<text x="170" y="343" font-size="17" fill="#44546a" text-anchor="start">an exon ends earlier or later</text>
+<line x1="640" y1="328" x2="1300" y2="328" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="305" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="675.0" y="334.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<rect x="750" y="305" width="100" height="46" rx="0" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<rect x="1180" y="305" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1255.0" y="334.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<path d="M850 305 L1015.0 277 L1180 305" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M750 351 L965.0 379 L1180 351" fill="none" stroke="#172640" stroke-width="3" stroke-dasharray="8 6"/>
+<rect x="40" y="401" width="1320" height="124" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="451" font-size="28" fill="#b3261e" text-anchor="start" font-weight="bold">A3SS</text>
+<text x="170" y="448" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Alternative acceptor</text>
+<text x="170" y="481" font-size="17" fill="#44546a" text-anchor="start">an exon starts earlier or later</text>
+<line x1="640" y1="466" x2="1300" y2="466" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="443" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="675.0" y="472.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<rect x="1080" y="443" width="100" height="46" rx="0" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<rect x="1180" y="443" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1255.0" y="472.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<path d="M750 443 L915.0 415 L1080 443" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M750 489 L965.0 517 L1180 489" fill="none" stroke="#172640" stroke-width="3" stroke-dasharray="8 6"/>
+<rect x="40" y="539" width="1320" height="124" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="589" font-size="28" fill="#b3261e" text-anchor="start" font-weight="bold">MXE</text>
+<text x="170" y="586" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Mutually exclusive exons</text>
+<text x="170" y="619" font-size="17" fill="#44546a" text-anchor="start">one exon or the other, not both</text>
+<line x1="640" y1="604" x2="1300" y2="604" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="581" width="120" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="660.0" y="610.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<rect x="810" y="581" width="120" height="46" rx="6" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="870.0" y="610.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<rect x="1000" y="581" width="120" height="46" rx="6" fill="#f3c48f" stroke="none" stroke-width="2"/>
+<text x="1060.0" y="610.84" font-size="19" fill="#172640" text-anchor="middle" font-weight="bold">Exon</text>
+<rect x="1210" y="581" width="120" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1270.0" y="610.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<path d="M720 581 L765.0 553 L810 581" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M930 581 L1070.0 553 L1210 581" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M720 627 L860.0 655 L1000 627" fill="none" stroke="#172640" stroke-width="3" stroke-dasharray="8 6"/>
+<path d="M1120 627 L1165.0 655 L1210 627" fill="none" stroke="#172640" stroke-width="3" stroke-dasharray="8 6"/>
+<rect x="40" y="677" width="1320" height="124" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="727" font-size="28" fill="#b3261e" text-anchor="start" font-weight="bold">RI</text>
+<text x="170" y="724" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Retained intron</text>
+<text x="170" y="757" font-size="17" fill="#44546a" text-anchor="start">an intron is left in the message</text>
+<line x1="640" y1="742" x2="1300" y2="742" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="719" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="675.0" y="748.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<rect x="750" y="719" width="430" height="46" rx="0" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="965" y="749" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">intron kept</text>
+<rect x="1180" y="719" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1255.0" y="748.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon</text>
+<path d="M750 765 L965.0 793 L1180 765" fill="none" stroke="#172640" stroke-width="3" stroke-dasharray="8 6"/>
+</svg>

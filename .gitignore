@@ -1,0 +1,8 @@
+.Rproj.user/
+.Rhistory
+.RData
+.quarto/
+*.pptx
+
+/.quarto/
+**/*.quarto_ipynb

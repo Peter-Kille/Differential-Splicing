@@ -1,0 +1,220 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "What controls and changes splicing?"
+subtitle: "Normal control, development, environment and disease"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# What controls and changes splicing?
+
+Session 1.0 showed that a gene's exons can be joined in different ways. This page asks what decides which way is used, first in a healthy cell and then when something changes.
+
+By the end of this session you should be able to:
+
+- explain how **enhancers**, **silencers** and RNA-binding proteins steer the choice of exons
+- list seven factors that shape splicing in a healthy cell
+- give examples of **development**, **environment** and **disease** changing splicing
+- tell apart a mutation in the gene itself (a **cis** effect) and a fault in the machinery (a **trans** effect)
+
+# Normal control
+
+## Helper proteins vote for or against each exon
+
+Strong splice sites are used almost every time. Weak ones need help, and that is where regulation happens. Short sequences in and around an exon act as docking sites for proteins that sway the choice ([Fu 2014](https://doi.org/10.1038/nrg3778); [Zhou 2013](https://doi.org/10.1007/s00412-013-0407-z)).
+
+![The balance of helper proteins decides whether a weak exon is kept.](Images/enhancers_silencers.svg){width="100%" fig-alt="An exon with weak splice sites. SR proteins sit on the exon and favour keeping it. hnRNP proteins sit on the introns either side and favour skipping it."}
+
+| Docking site | In an exon | In an intron | Typical protein | Usual effect |
+|----|----|----|----|----|
+| **Enhancer** | ESE | ISE | SR proteins | keep the exon |
+| **Silencer** | ESS | ISS | hnRNP proteins | skip the exon |
+
+Treat this as a starting point, not a law. The same protein can have the opposite effect depending on where it binds.
+
+::: callout-tip
+When many exons change together, a likely explanation is that **one regulatory protein** has changed in amount or activity. Keep that in mind for Practical 2.
+:::
+
+## Seven things that shape splicing in a healthy cell
+
+| Factor | How it acts | Source |
+|----------------------|----------------------------------------------------------|--------------------|
+| **Splice-site strength** | sites close to the ideal pattern are used more often | [Lee 2015](https://doi.org/10.1146/annurev-biochem-060614-034316) |
+| **Exon and intron length** | exons flanked by long introns are skipped more often | [Fox-Walsh 2005](https://doi.org/10.1073/pnas.0508489102) |
+| **Helper proteins** | amounts of RNA-binding proteins differ between cell types | [Fu 2014](https://doi.org/10.1038/nrg3778) |
+| **Cell signals** | adding phosphate groups to SR proteins changes their activity | [Zhou 2013](https://doi.org/10.1007/s00412-013-0407-z) |
+| **Shape of the RNA** | folding can hide or expose a splice site | [Buratti 2004](https://doi.org/10.1128/MCB.24.24.10505-10514.2004) |
+| **Speed of copying** | slower copying gives weak sites more time to be found | [de la Mata 2003](https://doi.org/10.1016/j.molcel.2003.08.001) |
+| **DNA packaging** | marks on histone proteins help recruit splicing regulators | [Luco 2010](https://doi.org/10.1126/science.1184208) |
+
+Splicing mostly happens while the gene is still being copied, which is why copying speed matters. If the copying enzyme (RNA polymerase II) moves slowly, a weak acceptor can be recognised before a stronger competitor further along even exists. **Histones** are the protein spools that DNA is wound around.
+
+Remember copying speed and the SR proteins. Both return when we reach *HTT*.
+
+# What changes splicing?
+
+A difference in splicing between two samples does **not** prove that anything is broken. It can be:
+
+| Part of the plan | A response to conditions | A fault |
+|----|----|----|
+| an embryo developing | temperature | a mutation in the gene itself |
+| cells specialising into types | sunlight and DNA damage | a fault in the splicing machinery |
+| nerve cells responding to activity | low oxygen, alcohol, infection | regulators trapped or missing |
+
+Always ask which of these three could explain what you see.
+
+## Normal: development and cell differentiation
+
+**Differentiation** is the process by which an unspecialised cell becomes a particular type, such as a heart muscle cell or a neuron. Every cell has the same genes. What differs is which genes are used and how their messages are spliced (review: [Baralle 2017](https://doi.org/10.1038/nrm.2017.27)).
+
+| Setting | What changes | Source |
+|----------------------|----------------------------------------------------------|--------------------|
+| Heart after birth | the regulator CELF falls more than tenfold and MBNL rises almost fourfold, moving many exons to their adult pattern | [Kalsotra 2008](https://doi.org/10.1073/pnas.0809045105) |
+| Developing nerve cells | a switch from the regulator PTB to its close relative nPTB resets a large group of exons | [Boutz 2007](https://doi.org/10.1101/gad.1558107) |
+| Brain microexons | exons of just 3–15 letters are added to proteins in nerve cells and adjust what those proteins bind | [Irimia 2014](https://doi.org/10.1016/j.cell.2014.11.035) |
+| Stem cells | a different form of FOXP1 switches on genes that keep a stem cell able to become any cell type | [Gabut 2011](https://doi.org/10.1016/j.cell.2011.08.023) |
+| Active nerve cells | messages stored with an intron still in place are finished within minutes of a signal | [Mauger 2016](https://doi.org/10.1016/j.neuron.2016.11.032) |
+
+The pattern to notice: **one regulator changes, and many exons change with it.** That is a programme, not a set of separate accidents. Much of this work was done in mice.
+
+## Environmental conditions
+
+| Condition | What changes | Source |
+|----------------------|----------------------------------------------------------|--------------------|
+| Body temperature | a change of 1 °C, within the normal daily rhythm, switches a large group of exons | [Preußner 2017](https://doi.org/10.1016/j.molcel.2017.06.006) |
+| Heat shock | introns are left in the messages of about 1,700 genes (mouse cells) | [Shalgi 2014](https://doi.org/10.1016/j.celrep.2014.04.044) |
+| Ultraviolet light | DNA damage slows gene copying, which changes splicing of cell-death genes | [Muñoz 2009](https://doi.org/10.1016/j.cell.2009.03.010) |
+| Low oxygen | the oxygen sensor HIF increases exon inclusion in several of its target genes (liver cancer cells) | [Sena 2014](https://doi.org/10.1158/1541-7786.MCR-14-0149) |
+| Alcohol use disorder | 1,421 altered splicing events in one brain region, although only 23 genes changed in overall level | [Van Booven 2021](https://doi.org/10.1038/s41398-020-01163-z) |
+
+The alcohol study makes a strong case for doing splicing analysis at all. A standard gene expression analysis would have reported 23 genes and missed more than a thousand splicing events. It is an association in tissue donated after death, so it cannot show on its own that alcohol was the cause.
+
+::: callout-warning
+**Practical lesson.** Samples handled at different temperatures, or left for different times before they were preserved, can differ in splicing for reasons that have nothing to do with the disease you are studying.
+:::
+
+## Disease, route 1: a mutation in the gene itself
+
+The machinery works, but the signals in one gene are damaged, so only that gene is affected. Geneticists call this a **cis** effect (review: [Scotti 2016](https://doi.org/10.1038/nrg.2015.3)).
+
+| Disease | Gene | What goes wrong | Source |
+|--------------------------|---------------|-----------------------------------------|------------------|
+| Beta-thalassaemia | *HBB* | a damaged donor site means hidden sites nearby are used; another mutation creates an extra exon | [Treisman 1983](https://doi.org/10.1038/302591a0) |
+| Hutchinson–Gilford progeria | *LMNA* | one changed letter switches on a hidden site, and the protein loses 50 amino acids | [Eriksson 2003](https://doi.org/10.1038/nature01629) |
+| Familial dysautonomia | *IKBKAP* (now *ELP1*) | a weakened donor site means exon 20 is skipped, most of all in the brain | [Slaugenhaupt 2001](https://doi.org/10.1086/318810) |
+| Inherited frontotemporal dementia | *MAPT* (tau) | an RNA fold near a donor site is loosened, so exon 10 is included too often | [Hutton 1998](https://doi.org/10.1038/31508) |
+
+A **cryptic** (hidden) splice site is a stretch of sequence that looks enough like a real site to be used when the real one is damaged, or when a mutation improves it.
+
+::: callout-important
+The progeria mutation changes `GGC` to `GGT`. Both code for the same amino acid, glycine, so a simple reading would call it harmless. The harm comes entirely from splicing. **When you filter genetic variants, do not discard "silent" changes automatically.**
+:::
+
+### Worked example: one letter and spinal muscular atrophy
+
+Spinal muscular atrophy is an inherited disease in which the nerve cells that control muscles die. It happens when both copies of the gene *SMN1* are lost. Everyone also has *SMN2*, which is nearly identical, but it cannot fully replace *SMN1* because one letter in exon 7 differs.
+
+![One letter decides whether exon 7 is kept, and a drug can shift the balance back.](Images/smn2.svg){width="100%" fig-alt="SMN1 keeps exon 7 and makes working protein. SMN2 mostly skips exon 7 and makes mostly unstable protein. With nusinersen covering a silencer, SMN2 keeps exon 7."}
+
+- The change is `C` in *SMN1* and `T` in *SMN2* (`U` in the RNA). It does **not** change the amino acid. It changes how exon 7 is spliced ([Lorson 1999](https://doi.org/10.1073/pnas.96.11.6307)).
+- **Nusinersen** is an **antisense oligonucleotide**, a short synthetic strand that sticks to a matching stretch of RNA. It covers a silencer in intron 7 ([Singh 2006](https://doi.org/10.1128/MCB.26.4.1333-1346.2006)), so exon 7 is kept.
+- In a trial in infants, 41% of those on the drug reached the movement milestones being measured, against 0% without it (interim analysis, [Finkel 2017](https://doi.org/10.1056/NEJMoa1702752)).
+
+Understanding a splicing mechanism led directly to a treatment.
+
+## Disease, route 2: a fault in the machinery or its regulators
+
+Here the mis-spliced genes are themselves normal, but something that acts on them is not. Hundreds or thousands of genes can be affected at once. Geneticists call this a **trans** effect.
+
+| Disease | What goes wrong | Source |
+|----------------------|----------------------------------------------------------|--------------------|
+| Myelodysplasia (bone marrow) | mutations in *SF3B1*, *SRSF2* and other genes that help find the acceptor site | [Yoshida 2011](https://doi.org/10.1038/nature10496) |
+| Retinitis pigmentosa (eye) | mutations in *PRPF31*, a part of the core machine | [Vithana 2001](https://doi.org/10.1016/s1097-2765%2801%2900305-7) |
+| RNU4-2 developmental syndrome | changes in the U4 RNA itself disturb the choice of donor site | [Chen 2024](https://doi.org/10.1038/s41586-024-07773-7) |
+| Myotonic dystrophy type 1 | a long repeat in RNA traps the regulator MBNL ([Miller 2000](https://doi.org/10.1093/emboj/19.17.4439)), which causes mis-splicing of a muscle chloride channel | [Charlet-B 2002](https://doi.org/10.1016/s1097-2765%2802%2900572-5) |
+| ALS and frontotemporal dementia | TDP-43 is lost from the nucleus, so cryptic exons it normally blocks are let in | [Ling 2015](https://doi.org/10.1126/science.aab0983) |
+| Many cancers | up to 30% more alternative splicing events than normal tissue | [Kahles 2018](https://doi.org/10.1016/j.ccell.2018.07.001) |
+
+Myotonic dystrophy is the closest comparison for Huntington's disease, because both are caused by a repeated three-letter sequence.
+
+## Other causes worth knowing
+
+| Cause | What changes | Source |
+|----------------------|----------------------------------------------------------|--------------------|
+| **Influenza infection** | changes splicing of many host genes, and some of the changes help the virus multiply | [Thompson 2020](https://doi.org/10.7554/eLife.55500) |
+| **SARS-CoV-2 infection** | a viral protein binds U1 and U2 and suppresses splicing across the cell | [Banerjee 2020](https://doi.org/10.1016/j.cell.2020.10.004) |
+| **Ageing** | the balance of isoforms shifts with age in human blood cells | [Harries 2011](https://doi.org/10.1111/j.1474-9726.2011.00726.x) |
+| **Common inherited variants** | 2,893 variants that alter splicing found in one cell type; major contributors to common traits | [Li 2016](https://doi.org/10.1126/science.aad9417) |
+| **Medicines** | milasen, a splice-correcting drug, was made for a single patient within a year of first contact | [Kim 2019](https://doi.org/10.1056/NEJMoa1813279) |
+
+Ageing is also a practical warning. If the patients in a study are older than the controls, age alone could produce splicing differences.
+
+::: {.greeting .message style="color: red;"}
+**Exercise 3: plan, response or fault?**
+
+- Place each cause in the last table in one of the three groups: part of the plan, a response to conditions, or a fault. Do any fit more than one?
+- For each disease in the two disease tables, say whether you would expect **one** gene or **many** genes to be mis-spliced, and why.
+- You compare brain samples from patients and controls and find 500 splicing differences. List three explanations that have nothing to do with the disease.
+- A variant report labels a change "synonymous, benign". What would you check before agreeing?
+:::
+
+## Key points
+
+- Weak splice sites need help. **Enhancers** and **silencers** attract proteins that favour keeping or skipping an exon.
+- Splicing changes normally during **development** and **differentiation**, usually because one regulator changes and many exons follow.
+- **Temperature, UV light, oxygen, alcohol and infection** also shift splicing.
+- Disease acts by two routes: damaged signals in **one gene** (cis), or a fault in the machinery or a regulator that affects **many genes** (trans).
+- A splicing difference between two groups is a finding to explain, not proof of harm.
+
+## References
+
+Links go to the DOI of each paper.
+
+- Banerjee (2020) SARS-CoV-2 Disrupts Splicing, Translation, and Protein Trafficking to Suppress Host Defenses. *Cell*. <https://doi.org/10.1016/j.cell.2020.10.004>
+- Baralle (2017) Alternative splicing as a regulator of development and tissue identity. *Nat Rev Mol Cell Biol*. <https://doi.org/10.1038/nrm.2017.27>
+- Boutz (2007) A post-transcriptional regulatory switch in polypyrimidine tract-binding proteins reprograms alternative splicing in developing neurons. *Genes Dev*. <https://doi.org/10.1101/gad.1558107>
+- Buratti (2004) Influence of RNA secondary structure on the pre-mRNA splicing process. *Mol Cell Biol*. <https://doi.org/10.1128/MCB.24.24.10505-10514.2004>
+- Charlet-B (2002) Loss of the muscle-specific chloride channel in type 1 myotonic dystrophy due to misregulated alternative splicing. *Mol Cell*. <https://doi.org/10.1016/s1097-2765(02)00572-5>
+- Chen (2024) De novo variants in the RNU4-2 snRNA cause a frequent neurodevelopmental syndrome. *Nature*. <https://doi.org/10.1038/s41586-024-07773-7>
+- de la Mata (2003) A slow RNA polymerase II affects alternative splicing in vivo. *Mol Cell*. <https://doi.org/10.1016/j.molcel.2003.08.001>
+- Eriksson (2003) Recurrent de novo point mutations in lamin A cause Hutchinson-Gilford progeria syndrome. *Nature*. <https://doi.org/10.1038/nature01629>
+- Finkel (2017) Nusinersen versus Sham Control in Infantile-Onset Spinal Muscular Atrophy. *N Engl J Med*. <https://doi.org/10.1056/NEJMoa1702752>
+- Fox-Walsh (2005) The architecture of pre-mRNAs affects mechanisms of splice-site pairing. *PNAS*. <https://doi.org/10.1073/pnas.0508489102>
+- Fu (2014) Context-dependent control of alternative splicing by RNA-binding proteins. *Nat Rev Genet*. <https://doi.org/10.1038/nrg3778>
+- Gabut (2011) An alternative splicing switch regulates embryonic stem cell pluripotency and reprogramming. *Cell*. <https://doi.org/10.1016/j.cell.2011.08.023>
+- Harries (2011) Human aging is characterized by focused changes in gene expression and deregulation of alternative splicing. *Aging Cell*. <https://doi.org/10.1111/j.1474-9726.2011.00726.x>
+- Hutton (1998) Association of missense and 5'-splice-site mutations in tau with the inherited dementia FTDP-17. *Nature*. <https://doi.org/10.1038/31508>
+- Irimia (2014) A highly conserved program of neuronal microexons is misregulated in autistic brains. *Cell*. <https://doi.org/10.1016/j.cell.2014.11.035>
+- Kahles (2018) Comprehensive Analysis of Alternative Splicing Across Tumors from 8,705 Patients. *Cancer Cell*. <https://doi.org/10.1016/j.ccell.2018.07.001>
+- Kalsotra (2008) A postnatal switch of CELF and MBNL proteins reprograms alternative splicing in the developing heart. *PNAS*. <https://doi.org/10.1073/pnas.0809045105>
+- Kim (2019) Patient-Customized Oligonucleotide Therapy for a Rare Genetic Disease. *N Engl J Med*. <https://doi.org/10.1056/NEJMoa1813279>
+- Lee (2015) Mechanisms and Regulation of Alternative Pre-mRNA Splicing. *Annu Rev Biochem*. <https://doi.org/10.1146/annurev-biochem-060614-034316>
+- Li (2016) RNA splicing is a primary link between genetic variation and disease. *Science*. <https://doi.org/10.1126/science.aad9417>
+- Ling (2015) TDP-43 repression of nonconserved cryptic exons is compromised in ALS-FTD. *Science*. <https://doi.org/10.1126/science.aab0983>
+- Lorson (1999) A single nucleotide in the SMN gene regulates splicing and is responsible for spinal muscular atrophy. *PNAS*. <https://doi.org/10.1073/pnas.96.11.6307>
+- Luco (2010) Regulation of alternative splicing by histone modifications. *Science*. <https://doi.org/10.1126/science.1184208>
+- Mauger (2016) Targeted Intron Retention and Excision for Rapid Gene Regulation in Response to Neuronal Activity. *Neuron*. <https://doi.org/10.1016/j.neuron.2016.11.032>
+- Miller (2000) Recruitment of human muscleblind proteins to (CUG)(n) expansions associated with myotonic dystrophy. *EMBO J*. <https://doi.org/10.1093/emboj/19.17.4439>
+- Muñoz (2009) DNA damage regulates alternative splicing through inhibition of RNA polymerase II elongation. *Cell*. <https://doi.org/10.1016/j.cell.2009.03.010>
+- Preußner (2017) Body Temperature Cycles Control Rhythmic Alternative Splicing in Mammals. *Mol Cell*. <https://doi.org/10.1016/j.molcel.2017.06.006>
+- Scotti (2016) RNA mis-splicing in disease. *Nat Rev Genet*. <https://doi.org/10.1038/nrg.2015.3>
+- Sena (2014) Hypoxia regulates alternative splicing of HIF and non-HIF target genes. *Mol Cancer Res*. <https://doi.org/10.1158/1541-7786.MCR-14-0149>
+- Shalgi (2014) Widespread inhibition of posttranscriptional splicing shapes the cellular transcriptome following heat shock. *Cell Rep*. <https://doi.org/10.1016/j.celrep.2014.04.044>
+- Singh (2006) Splicing of a critical exon of human Survival Motor Neuron is regulated by a unique silencer element located in the last intron. *Mol Cell Biol*. <https://doi.org/10.1128/MCB.26.4.1333-1346.2006>
+- Slaugenhaupt (2001) Tissue-specific expression of a splicing mutation in the IKBKAP gene causes familial dysautonomia. *Am J Hum Genet*. <https://doi.org/10.1086/318810>
+- Thompson (2020) Viral-induced alternative splicing of host genes promotes influenza replication. *eLife*. <https://doi.org/10.7554/eLife.55500>
+- Treisman (1983) Specific transcription and RNA splicing defects in five cloned beta-thalassaemia genes. *Nature*. <https://doi.org/10.1038/302591a0>
+- Van Booven (2021) Alcohol use disorder causes global changes in splicing in the human brain. *Transl Psychiatry*. <https://doi.org/10.1038/s41398-020-01163-z>
+- Vithana (2001) A human homolog of yeast pre-mRNA splicing gene, PRP31, underlies autosomal dominant retinitis pigmentosa on chromosome 19q13.4 (RP11). *Mol Cell*. <https://doi.org/10.1016/s1097-2765(01)00305-7>
+- Yoshida (2011) Frequent pathway mutations of splicing machinery in myelodysplasia. *Nature*. <https://doi.org/10.1038/nature10496>
+- Zhou (2013) Regulation of splicing by SR proteins and SR protein-specific kinases. *Chromosoma*. <https://doi.org/10.1007/s00412-013-0407-z>

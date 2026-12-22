@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 520" width="1400" height="520" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="520" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">A long CAG repeat can stop exon 1 joining exon 2</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">The short message is called HTT1a. The longer the repeat, the more of it is made.</text>
+<rect x="40" y="118" width="1320" height="170" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="156" font-size="22" fill="#0b6b60" text-anchor="start" font-weight="bold">Usual splicing</text>
+<line x1="270" y1="223" x2="1000" y2="223" stroke="#8a94a3" stroke-width="4"/>
+<rect x="64" y="200" width="206" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="167.0" y="229.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="150" y="236" width="100" height="10" rx="0" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<rect x="700" y="200" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="775.0" y="229.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<rect x="1000" y="200" width="300" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1150.0" y="229.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">exons 3 to 67</text>
+<path d="M270 200 L485.0 166 L700 200" fill="none" stroke="#172640" stroke-width="3"/>
+<path d="M850 200 L925.0 176 L1000 200" fill="none" stroke="#172640" stroke-width="3"/>
+<text x="64" y="275" font-size="18" fill="#44546a" text-anchor="start">Full-length huntingtin protein</text>
+<rect x="40" y="306" width="1320" height="190" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="344" font-size="22" fill="#b3261e" text-anchor="start" font-weight="bold">With a long CAG repeat: some messages stop early</text>
+<rect x="64" y="380" width="206" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="167.0" y="409.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="80" y="416" width="180" height="10" rx="0" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<rect x="270" y="380" width="230" height="46" rx="0" fill="#d9dee6" stroke="none" stroke-width="2"/>
+<text x="385" y="410" font-size="18" fill="#172640" text-anchor="middle" font-weight="bold">start of intron 1</text>
+<line x1="500" y1="366" x2="500" y2="440" stroke="#b3261e" stroke-width="5"/>
+<text x="514" y="398" font-size="18" fill="#b3261e" text-anchor="start" font-weight="bold">message ends here</text>
+<text x="514" y="422" font-size="17" fill="#44546a" text-anchor="start">about 7,300 letters into intron 1</text>
+<rect x="1000" y="380" width="300" height="46" rx="6" fill="none" stroke="#8a94a3" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="1150" y="410" font-size="18" fill="#44546a" text-anchor="middle">exons 2 to 67 missing</text>
+<text x="64" y="470" font-size="18" fill="#44546a" text-anchor="start">A small protein that is highly toxic in mouse models. Orange bar: the CAG repeat.</text>
+</svg>

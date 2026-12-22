@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Prof.&nbsp;Peter Kille">
+<meta name="dcterms.date" content="2026-12-22">
+
+<title>What is splicing? – Differential splicing</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ba3762ecdb901b4f051fa94b656b8c7b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: white;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: white;
+background: darkred;
+      }
+</style>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./1.0_What_is_splicing.html">1. Splicing theory</a></li><li class="breadcrumb-item"><a href="./1.0_What_is_splicing.html">What is splicing?</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./1.0_What_is_splicing.html">1. Splicing theory</a></li><li class="breadcrumb-item"><a href="./1.0_What_is_splicing.html">What is splicing?</a></li></ol></nav>
+      <h1 class="title">What is splicing?</h1>
+            <p class="subtitle lead">How cells cut and join their genetic messages, and the machinery that does it</p>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Prof.&nbsp;Peter Kille </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 22, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Differential splicing</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1. Splicing theory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.0_What_is_splicing.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">What is splicing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.1_What_changes_splicing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What controls and changes splicing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.2_Consequences.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What does a splicing change do?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.3_Splicing_in_HTT.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Splicing in HTT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-is-splicing" id="toc-what-is-splicing" class="nav-link active" data-scroll-target="#what-is-splicing">What is splicing?</a>
+  <ul class="collapse">
+  <li><a href="#from-gene-to-protein" id="toc-from-gene-to-protein" class="nav-link" data-scroll-target="#from-gene-to-protein">From gene to protein</a></li>
+  <li><a href="#donor-and-acceptor-sites" id="toc-donor-and-acceptor-sites" class="nav-link" data-scroll-target="#donor-and-acceptor-sites">Donor and acceptor sites</a></li>
+  <li><a href="#alternative-splicing" id="toc-alternative-splicing" class="nav-link" data-scroll-target="#alternative-splicing">Alternative splicing</a>
+  <ul class="collapse">
+  <li><a href="#how-common-is-it" id="toc-how-common-is-it" class="nav-link" data-scroll-target="#how-common-is-it">How common is it?</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#the-machinery-of-splicing" id="toc-the-machinery-of-splicing" class="nav-link" data-scroll-target="#the-machinery-of-splicing">The machinery of splicing</a>
+  <ul class="collapse">
+  <li><a href="#the-spliceosome" id="toc-the-spliceosome" class="nav-link" data-scroll-target="#the-spliceosome">The spliceosome</a></li>
+  <li><a href="#assembly-step-by-step" id="toc-assembly-step-by-step" class="nav-link" data-scroll-target="#assembly-step-by-step">Assembly, step by step</a></li>
+  <li><a href="#two-chemical-steps" id="toc-two-chemical-steps" class="nav-link" data-scroll-target="#two-chemical-steps">Two chemical steps</a></li>
+  <li><a href="#a-second-rarer-spliceosome" id="toc-a-second-rarer-spliceosome" class="nav-link" data-scroll-target="#a-second-rarer-spliceosome">A second, rarer spliceosome</a></li>
+  <li><a href="#key-points" id="toc-key-points" class="nav-link" data-scroll-target="#key-points">Key points</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
+<section id="what-is-splicing" class="level1">
+<h1>What is splicing?</h1>
+<p>A gene is not read straight through from beginning to end. The first copy a cell makes contains long stretches that have to be cut out before the message makes sense. <strong>Splicing</strong> is that editing step: cutting pieces out of an RNA message and joining the rest together. The same message can often be joined in more than one way, so one gene can give several different products.</p>
+<p>This page assumes <strong>no previous biology</strong>. Every term is explained when it first appears.</p>
+<p>By the end of this session you should be able to:</p>
+<ul>
+<li>explain what splicing is, and why cells need it</li>
+<li>find the <strong>donor site</strong>, <strong>branch point</strong> and <strong>acceptor site</strong> of an intron</li>
+<li>recognise the five basic patterns of <strong>alternative splicing</strong> and their abbreviations (SE, A5SS, A3SS, MXE, RI)</li>
+<li>name the main parts of the <strong>spliceosome</strong> and say what each one does</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How this workshop is organised
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Section 1</strong> covers the theory in four pages: what splicing is, what changes it, what a change does, and how splicing goes wrong in the Huntington’s disease gene, <em>HTT</em>.</p>
+<p><strong>Practical 1</strong> runs a splicing pipeline, nf-core/rnasplice, on RNA sequencing data limited to chromosome 4, where <em>HTT</em> is found. <strong>Practical 2</strong> takes a list of differentially spliced genes from the whole genome and asks what those genes do.</p>
+</div>
+</div>
+<section id="from-gene-to-protein" class="level2">
+<h2 class="anchored" data-anchor-id="from-gene-to-protein">From gene to protein</h2>
+<p><strong>DNA</strong> is the master copy of a cell’s instructions, and a <strong>gene</strong> is a stretch of DNA that carries one set of instructions. Reading a gene that codes for a protein takes three steps:</p>
+<ol type="1">
+<li><strong>Transcription.</strong> The cell copies the gene into <strong>RNA</strong>, a short-lived working copy. This first full-length copy is called <strong>pre-messenger RNA (pre-mRNA)</strong>.</li>
+<li><strong>Splicing.</strong> The pre-mRNA contains pieces that are kept, called <strong>exons</strong>, and pieces that are thrown away, called <strong>introns</strong>. Splicing removes the introns and joins the exons to make the finished <strong>messenger RNA (mRNA)</strong>.</li>
+<li><strong>Translation.</strong> The mRNA is read three letters at a time to build a <strong>protein</strong>. Each group of three letters is a <strong>codon</strong> and stands for one <strong>amino acid</strong>, the building block of proteins.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/gene_to_protein.svg" class="img-fluid figure-img" style="width:100.0%" alt="Three rows. DNA and pre-mRNA each show three exons separated by introns. The mRNA shows the three exons joined with no introns."></p>
+<figcaption>A gene is copied, spliced and then translated. Splicing removes the introns and joins the exons.</figcaption>
+</figure>
+</div>
+<p>In human genes the introns are usually far longer than the exons, so most of the first copy is discarded. Precision matters: cutting even one letter too early or too late shifts the reading of every codon that follows.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Exons are expressed; introns stay in the nucleus.</strong> That is an easy way to remember which is which.</p>
+</div>
+</div>
+<p>Splicing was discovered in 1977 by two groups studying adenovirus, a common cold virus (<a href="https://doi.org/10.1073/pnas.74.8.3171">Berget&nbsp;1977</a>; <a href="https://doi.org/10.1016/0092-8674%2877%2990180-5">Chow&nbsp;1977</a>). The viral RNA matched several separate stretches of the viral DNA, with loops of unmatched DNA in between. The message had been cut and joined.</p>
+</section>
+<section id="donor-and-acceptor-sites" class="level2">
+<h2 class="anchored" data-anchor-id="donor-and-acceptor-sites">Donor and acceptor sites</h2>
+<p>RNA is written in four letters: <strong>A, C, G and U</strong>. It has a direction: the start is the <strong>5′ (“five prime”) end</strong> and the finish is the <strong>3′ (“three prime”) end</strong>. Short patterns of letters tell the cell where to cut.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/splice_signals.svg" class="img-fluid figure-img" style="width:100.0%" alt="An intron between two exons. GU at its start is the donor site. An A near its end is the branch point, followed by a run of C and U letters and then AG, the acceptor site."></p>
+<figcaption>The donor site, the branch point and the acceptor site mark every intron.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>Where it is</th>
+<th>What it looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Donor site</strong> (5′ splice site)</td>
+<td>start of the intron</td>
+<td>almost always begins <code>GU</code></td>
+</tr>
+<tr class="even">
+<td><strong>Branch point</strong></td>
+<td>inside the intron, usually close to its end</td>
+<td>a single <code>A</code> that starts the reaction</td>
+</tr>
+<tr class="odd">
+<td><strong>Polypyrimidine tract</strong></td>
+<td>just before the acceptor</td>
+<td>a run of <code>C</code> and <code>U</code></td>
+</tr>
+<tr class="even">
+<td><strong>Acceptor site</strong> (3′ splice site)</td>
+<td>end of the intron</td>
+<td>almost always <code>AG</code></td>
+</tr>
+</tbody>
+</table>
+<p>A quick way to remember the order: the donor comes first and gives; the acceptor receives.</p>
+<p><code>GU</code> and <code>AG</code> alone are not enough. Those pairs occur by chance all over the genome, so the cell also reads the surrounding letters. Sites that fit the ideal pattern well are called <strong>strong</strong>, and poor matches are called <strong>weak</strong> (splice-site patterns across species: <a href="https://doi.org/10.1093/nar/gkl556">Sheth&nbsp;2006</a>). Weak sites are easier to skip, which is part of what makes alternative splicing possible.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In a genome browser such as IGV you see DNA, where U is written as T, so donors appear as <code>GT</code>. A small number of introns use other pairs, mostly <code>GC</code>–<code>AG</code>, and a few <code>AT</code>–<code>AC</code>. For a gene on the reverse strand everything appears as its reverse complement.</p>
+</div>
+</div>
+</section>
+<section id="alternative-splicing" class="level2">
+<h2 class="anchored" data-anchor-id="alternative-splicing">Alternative splicing</h2>
+<p><strong>Alternative splicing</strong> means joining the exons of the same gene in different ways. The different finished messages from one gene are called <strong>isoforms</strong>. There are five basic patterns:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/five_patterns.svg" class="img-fluid figure-img" style="width:100.0%" alt="Five rows showing skipped exon, alternative donor, alternative acceptor, mutually exclusive exons and retained intron, each with a solid line for one way of joining and a dashed line for the alternative."></p>
+<figcaption>The five basic patterns. Blue exons are always kept; orange pieces are sometimes kept.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Abbreviation</th>
+<th>Name</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>SE</strong></td>
+<td>skipped exon (also <em>cassette exon</em>)</td>
+<td>a whole exon is kept or left out</td>
+</tr>
+<tr class="even">
+<td><strong>A5SS</strong></td>
+<td>alternative 5′ splice site (donor)</td>
+<td>an exon ends earlier or later</td>
+</tr>
+<tr class="odd">
+<td><strong>A3SS</strong></td>
+<td>alternative 3′ splice site (acceptor)</td>
+<td>an exon starts earlier or later</td>
+</tr>
+<tr class="even">
+<td><strong>MXE</strong></td>
+<td>mutually exclusive exons</td>
+<td>one exon or the other is used, not both</td>
+</tr>
+<tr class="odd">
+<td><strong>RI</strong></td>
+<td>retained intron</td>
+<td>an intron is left in the message</td>
+</tr>
+</tbody>
+</table>
+<p>Learn the abbreviations now. Splicing software uses them in its output, and you will meet them in the practical.</p>
+<p>A gene can also start or end its message in different places (alternative promoters and <strong>alternative polyadenylation</strong>). That is related, but it is not splicing in the strict sense.</p>
+<section id="how-common-is-it" class="level3">
+<h3 class="anchored" data-anchor-id="how-common-is-it">How common is it?</h3>
+<ul>
+<li><strong>92–94%</strong> of human genes were estimated to be alternatively spliced in a survey of 15 tissues and cell lines (<a href="https://doi.org/10.1038/nature07509">Wang&nbsp;2008</a>). A second study the same year estimated about <strong>95%</strong> of human genes with more than one exon (<a href="https://doi.org/10.1038/ng.259">Pan&nbsp;2008</a>).</li>
+<li>Most of these choices differ <strong>between tissues</strong>. Differences between people were two to three times less common (<a href="https://doi.org/10.1038/nature07509">Wang&nbsp;2008</a>).</li>
+<li>One fruit fly gene, <em>Dscam</em>, could in principle give more than <strong>38,000</strong> different messages (<a href="https://doi.org/10.1016/s0092-8674%2800%2980878-8">Schmucker&nbsp;2000</a>). That is the number of possible combinations. Far fewer are present in any one cell.</li>
+</ul>
+<p>Keep one question in mind: a message that can be <em>detected</em> is not automatically a message that <em>does</em> something. We return to this in session 1.2.</p>
+<div class="greeting message" style="color: red;">
+<p><strong>Exercise 1: signals and patterns</strong></p>
+<ul>
+<li>An intron begins <code>GUAAGU</code> and ends <code>CUUUUCAG</code>. Which end is the donor and which is the acceptor? How would each look in a genome browser that shows DNA?</li>
+<li>Why is finding every <code>GT</code> in the genome a poor way of finding donor sites?</li>
+<li>An exon has two possible donor sites, 30 letters apart. Which of the five patterns is this, and what is its abbreviation?</li>
+<li>A pipeline produces a results file with <code>RI</code> in its name. What kind of event does it list?</li>
+</ul>
+</div>
+</section>
+</section>
+</section>
+<section id="the-machinery-of-splicing" class="level1">
+<h1>The machinery of splicing</h1>
+<section id="the-spliceosome" class="level2">
+<h2 class="anchored" data-anchor-id="the-spliceosome">The spliceosome</h2>
+<p>Splicing is carried out by the <strong>spliceosome</strong>, one of the most complex machines in the cell. It does not sit in the cell ready made. It is put together afresh on every intron, does one job, and is taken apart again.</p>
+<p>Its core is five units called <strong>snRNPs</strong> (say “snurps”). A snRNP is a <strong>small nuclear RNA</strong> wrapped in proteins. The RNA part recognises the intron by base pairing, the same letter matching that holds DNA together. Many further proteins join and leave as the work proceeds (<a href="https://doi.org/10.1016/j.cell.2009.02.009">Wahl&nbsp;2009</a>; <a href="https://doi.org/10.1146/annurev-biochem-091719-064225">Wilkinson&nbsp;2020</a>).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Unit</th>
+<th>What it does</th>
+<th>Think of it as</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>U1</strong></td>
+<td>finds the donor site (<code>GU</code>) by pairing with it</td>
+<td>the scout at the start</td>
+</tr>
+<tr class="even">
+<td><strong>U2</strong></td>
+<td>pairs around the branch point <code>A</code> and makes it bulge out</td>
+<td>the scout at the far end</td>
+</tr>
+<tr class="odd">
+<td><strong>U4</strong></td>
+<td>holds U6 inactive until everything is in place</td>
+<td>the safety catch</td>
+</tr>
+<tr class="even">
+<td><strong>U5</strong></td>
+<td>holds the two exons side by side</td>
+<td>the clamp</td>
+</tr>
+<tr class="odd">
+<td><strong>U6</strong></td>
+<td>takes over from U1 at the donor and forms the cutting centre with U2</td>
+<td>the blade</td>
+</tr>
+</tbody>
+</table>
+<p>The analogies are memory aids, not literal descriptions. There is no U3 in the list because U3 does a different job, in making ribosomes.</p>
+</section>
+<section id="assembly-step-by-step" class="level2">
+<h2 class="anchored" data-anchor-id="assembly-step-by-step">Assembly, step by step</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/spliceosome_assembly.svg" class="img-fluid figure-img" style="width:100.0%" alt="Five rows. U1 binds the donor; U2 binds the branch point; U4, U5 and U6 arrive; U1 and U4 leave; the exons are joined and the parts are released."></p>
+<figcaption>Parts arrive, rearrange, cut, and then leave to be used again.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>What happens</th>
+<th>Textbook name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Find the ends</td>
+<td>U1 pairs with the donor. The proteins SF1, U2AF2 and U2AF1 recognise the branch point, the run of Cs and Us, and the <code>AG</code></td>
+<td>E (early) complex</td>
+</tr>
+<tr class="even">
+<td>2. Mark the branch point</td>
+<td>U2 replaces SF1 at the branch point</td>
+<td>A complex</td>
+</tr>
+<tr class="odd">
+<td>3. Bring in the rest</td>
+<td>U4, U5 and U6 arrive as a ready-made group, the <em>tri-snRNP</em></td>
+<td>B complex</td>
+</tr>
+<tr class="even">
+<td>4. Switch on</td>
+<td>U1 and U4 leave. U6 pairs with U2 and with the donor</td>
+<td>activated complex</td>
+</tr>
+<tr class="odd">
+<td>5. Cut, join, release</td>
+<td>the two chemical steps happen, the exons leave and the parts are recycled</td>
+<td>C complex and after</td>
+</tr>
+</tbody>
+</table>
+<p>Moving the parts needs energy from <strong>ATP</strong>, the cell’s fuel. A mistake at any step can lead to disease, as you will see in session 1.1.</p>
+</section>
+<section id="two-chemical-steps" class="level2">
+<h2 class="anchored" data-anchor-id="two-chemical-steps">Two chemical steps</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/two_steps.svg" class="img-fluid figure-img" style="width:100.0%" alt="Step 1, the branch point A attacks the donor site. Step 2, the free end of exon 1 attacks the acceptor site. Result, joined exons and an intron released as a lariat."></p>
+<figcaption>Both cuts are made by one part of the RNA attacking another.</figcaption>
+</figure>
+</div>
+<ol type="1">
+<li><strong>Cut at the donor.</strong> The branch point <code>A</code> attacks the first letter of the intron. This cuts exon 1 free and ties the start of the intron to the <code>A</code>, making a loop.</li>
+<li><strong>Cut and join.</strong> The newly freed end of exon 1 attacks the acceptor site. The two exons join and the intron falls away as a loop with a tail, called a <strong>lariat</strong>.</li>
+</ol>
+<p>It is the RNA of U2 and U6, not a protein, that carries out the chemistry, so the spliceosome is an RNA enzyme (<a href="https://doi.org/10.1146/annurev-biochem-091719-064225">Wilkinson&nbsp;2020</a>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Why this matters for your data.</strong> The lariat is normally destroyed quickly, so introns usually have few reads in RNA sequencing data. When you <em>do</em> see reads across an intron, ask why: a retained intron, unfinished pre-mRNA, or DNA contamination.</p>
+</div>
+</div>
+</section>
+<section id="a-second-rarer-spliceosome" class="level2">
+<h2 class="anchored" data-anchor-id="a-second-rarer-spliceosome">A second, rarer spliceosome</h2>
+<p>A few hundred human genes contain an intron that the main spliceosome cannot process. A second machine handles these (<a href="https://doi.org/10.1002/wrna.1141">Turunen&nbsp;2013</a>; <a href="https://doi.org/10.1093/nar/gkl556">Sheth&nbsp;2006</a>).</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Major spliceosome</th>
+<th>Minor spliceosome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Share of introns</td>
+<td>more than 99%</td>
+<td>less than 0.5%</td>
+</tr>
+<tr class="even">
+<td>Units</td>
+<td>U1, U2, U4, U5, U6</td>
+<td>U11, U12, U4atac, U5, U6atac</td>
+</tr>
+<tr class="odd">
+<td>Usual intron ends</td>
+<td><code>GU</code>…<code>AG</code></td>
+<td><code>GU</code>…<code>AG</code> or <code>AU</code>…<code>AC</code></td>
+</tr>
+</tbody>
+</table>
+<p>Only U5 is shared. The minor machine is rare but essential: inherited faults in it cause severe disorders of development.</p>
+<div class="greeting message" style="color: red;">
+<p><strong>Exercise 2: the machinery</strong></p>
+<ul>
+<li>Put these in order: U4 leaves, U1 binds the donor, the exons are joined, U2 binds the branch point, the lariat forms.</li>
+<li>A mutation changes the <code>GU</code> at the start of an intron to <code>AU</code>. Which snRNP is affected first? Suggest two things the cell might do instead.</li>
+<li>What would you expect to happen to a cell if the branch point <code>A</code> of one intron were deleted?</li>
+</ul>
+</div>
+</section>
+<section id="key-points" class="level2">
+<h2 class="anchored" data-anchor-id="key-points">Key points</h2>
+<ul>
+<li>Splicing removes <strong>introns</strong> and joins <strong>exons</strong> to turn pre-mRNA into mRNA.</li>
+<li>Each intron is marked by a <strong>donor site</strong> (<code>GU</code>), a <strong>branch point</strong> (<code>A</code>) and an <strong>acceptor site</strong> (<code>AG</code>).</li>
+<li><strong>Alternative splicing</strong> lets one gene give several isoforms, through five basic patterns: SE, A5SS, A3SS, MXE and RI.</li>
+<li>The <strong>spliceosome</strong> is five snRNPs plus many proteins, rebuilt on every intron. U1 finds the donor, U2 the branch point, and U2 with U6 forms the cutting centre.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Links go to the DOI of each paper.</p>
+<ul>
+<li>Berget (1977) Spliced segments at the 5’ terminus of adenovirus 2 late mRNA. <em>PNAS</em>. <a href="https://doi.org/10.1073/pnas.74.8.3171" class="uri">https://doi.org/10.1073/pnas.74.8.3171</a></li>
+<li>Chow (1977) An amazing sequence arrangement at the 5’ ends of adenovirus 2 messenger RNA. <em>Cell</em>. <a href="https://doi.org/10.1016/0092-8674(77)90180-5" class="uri">https://doi.org/10.1016/0092-8674(77)90180-5</a></li>
+<li>Pan (2008) Deep surveying of alternative splicing complexity in the human transcriptome by high-throughput sequencing. <em>Nat Genet</em>. <a href="https://doi.org/10.1038/ng.259" class="uri">https://doi.org/10.1038/ng.259</a></li>
+<li>Schmucker (2000) Drosophila Dscam is an axon guidance receptor exhibiting extraordinary molecular diversity. <em>Cell</em>. <a href="https://doi.org/10.1016/s0092-8674(00)80878-8" class="uri">https://doi.org/10.1016/s0092-8674(00)80878-8</a></li>
+<li>Sheth (2006) Comprehensive splice-site analysis using comparative genomics. <em>Nucleic Acids Res</em>. <a href="https://doi.org/10.1093/nar/gkl556" class="uri">https://doi.org/10.1093/nar/gkl556</a></li>
+<li>Turunen (2013) The significant other: splicing by the minor spliceosome. <em>WIREs RNA</em>. <a href="https://doi.org/10.1002/wrna.1141" class="uri">https://doi.org/10.1002/wrna.1141</a></li>
+<li>Wahl (2009) The spliceosome: design principles of a dynamic RNP machine. <em>Cell</em>. <a href="https://doi.org/10.1016/j.cell.2009.02.009" class="uri">https://doi.org/10.1016/j.cell.2009.02.009</a></li>
+<li>Wang (2008) Alternative isoform regulation in human tissue transcriptomes. <em>Nature</em>. <a href="https://doi.org/10.1038/nature07509" class="uri">https://doi.org/10.1038/nature07509</a></li>
+<li>Wilkinson (2020) RNA Splicing by the Spliceosome. <em>Annu Rev Biochem</em>. <a href="https://doi.org/10.1146/annurev-biochem-091719-064225" class="uri">https://doi.org/10.1146/annurev-biochem-091719-064225</a></li>
+</ul>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

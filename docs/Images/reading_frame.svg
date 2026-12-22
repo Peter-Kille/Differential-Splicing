@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 660" width="1400" height="660" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="660" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">Skipping an exon can shift the reading frame</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">Orange letters come from exon 2. The ribosome reads three letters (one codon) at a time.</text>
+<rect x="40" y="118" width="1320" height="252" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="155" font-size="22" fill="#0b6b60" text-anchor="start" font-weight="bold">Exon 2 has 6 letters (divides by three)</text>
+<text x="64" y="208" font-size="20" fill="#172640" text-anchor="start" font-weight="bold">Exon 2 kept</text>
+<rect x="290" y="175" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="346" y="210" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">A</tspan><tspan fill="#172640">U</tspan><tspan fill="#172640">G</tspan></text>
+<rect x="410" y="175" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="466" y="210" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">G</tspan><tspan fill="#172640">C</tspan><tspan fill="#172640">U</tspan></text>
+<rect x="530" y="175" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="586" y="210" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#e08a2e">G</tspan><tspan fill="#e08a2e">A</tspan><tspan fill="#e08a2e">A</tspan></text>
+<rect x="650" y="175" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="706" y="210" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#e08a2e">G</tspan><tspan fill="#e08a2e">U</tspan><tspan fill="#e08a2e">C</tspan></text>
+<rect x="770" y="175" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="826" y="210" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">C</tspan><tspan fill="#172640">C</tspan><tspan fill="#172640">A</tspan></text>
+<rect x="890" y="175" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="946" y="210" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">C</tspan><tspan fill="#172640">U</tspan><tspan fill="#172640">G</tspan></text>
+<rect x="1010" y="175" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="1066" y="210" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">A</tspan><tspan fill="#172640">A</tspan><tspan fill="#172640">G</tspan></text>
+<text x="64" y="283" font-size="20" fill="#172640" text-anchor="start" font-weight="bold">Exon 2 skipped</text>
+<rect x="290" y="250" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="346" y="285" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">A</tspan><tspan fill="#172640">U</tspan><tspan fill="#172640">G</tspan></text>
+<rect x="410" y="250" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="466" y="285" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">G</tspan><tspan fill="#172640">C</tspan><tspan fill="#172640">U</tspan></text>
+<rect x="530" y="250" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="586" y="285" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">C</tspan><tspan fill="#172640">C</tspan><tspan fill="#172640">A</tspan></text>
+<rect x="650" y="250" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="706" y="285" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">C</tspan><tspan fill="#172640">U</tspan><tspan fill="#172640">G</tspan></text>
+<rect x="770" y="250" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="826" y="285" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">A</tspan><tspan fill="#172640">A</tspan><tspan fill="#172640">G</tspan></text>
+<text x="64" y="336" font-size="19" fill="#44546a" text-anchor="start">Two codons are lost. Everything after them reads as before: a shorter protein, the rest intact.</text>
+<rect x="40" y="386" width="1320" height="252" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="423" font-size="22" fill="#b3261e" text-anchor="start" font-weight="bold">Exon 2 has 4 letters (does not divide by three)</text>
+<text x="64" y="476" font-size="20" fill="#172640" text-anchor="start" font-weight="bold">Exon 2 kept</text>
+<rect x="290" y="443" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="346" y="478" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">A</tspan><tspan fill="#172640">U</tspan><tspan fill="#172640">G</tspan></text>
+<rect x="410" y="443" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="466" y="478" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">G</tspan><tspan fill="#172640">C</tspan><tspan fill="#172640">U</tspan></text>
+<rect x="530" y="443" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="586" y="478" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#e08a2e">G</tspan><tspan fill="#e08a2e">A</tspan><tspan fill="#e08a2e">A</tspan></text>
+<rect x="650" y="443" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="706" y="478" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#e08a2e">C</tspan><tspan fill="#172640">C</tspan><tspan fill="#172640">A</tspan></text>
+<rect x="770" y="443" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="826" y="478" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">C</tspan><tspan fill="#172640">U</tspan><tspan fill="#172640">G</tspan></text>
+<rect x="890" y="443" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="946" y="478" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">A</tspan><tspan fill="#172640">A</tspan><tspan fill="#172640">G</tspan></text>
+<text x="64" y="551" font-size="20" fill="#172640" text-anchor="start" font-weight="bold">Exon 2 skipped</text>
+<rect x="290" y="518" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="346" y="553" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">A</tspan><tspan fill="#172640">U</tspan><tspan fill="#172640">G</tspan></text>
+<rect x="410" y="518" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="466" y="553" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">G</tspan><tspan fill="#172640">C</tspan><tspan fill="#172640">U</tspan></text>
+<rect x="530" y="518" width="112" height="50" rx="6" fill="#fff" stroke="#b9c4d3" stroke-width="2"/>
+<text x="586" y="553" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#172640">C</tspan><tspan fill="#172640">A</tspan><tspan fill="#172640">C</tspan></text>
+<rect x="650" y="518" width="112" height="50" rx="6" fill="#fff" stroke="#b3261e" stroke-width="3"/>
+<text x="706" y="553" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="3"><tspan fill="#b3261e">U</tspan><tspan fill="#b3261e">G</tspan><tspan fill="#b3261e">A</tspan></text>
+<text x="64" y="604" font-size="19" fill="#b3261e" text-anchor="start" font-weight="bold">Every later codon changes, and an early stop signal (UGA) appears.</text>
+</svg>

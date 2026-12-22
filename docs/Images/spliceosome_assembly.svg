@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" width="1400" height="800" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="800" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">The spliceosome assembles step by step</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">It is built afresh on every intron, does one job, then comes apart and is reused.</text>
+<rect x="40" y="120" width="1320" height="120" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="162" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">1. Find the ends</text>
+<text x="64" y="190" font-size="17" fill="#44546a" text-anchor="start">U1 sits on the donor site. Helper</text>
+<text x="64" y="213" font-size="17" fill="#44546a" text-anchor="start">proteins mark the acceptor.</text>
+<line x1="760" y1="182" x2="1170" y2="182" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="159" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="680.0" y="188.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="1170" y="159" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1250.0" y="188.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<circle cx="800" cy="182" r="31" fill="#6b4fa0" stroke="#fff" stroke-width="3"/>
+<text x="800" y="189" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U1</text>
+<rect x="40" y="252" width="1320" height="120" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="294" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">2. Mark the branch point</text>
+<text x="64" y="322" font-size="17" fill="#44546a" text-anchor="start">U2 pairs around the branch</text>
+<text x="64" y="345" font-size="17" fill="#44546a" text-anchor="start">point A.</text>
+<line x1="760" y1="314" x2="1170" y2="314" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="291" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="680.0" y="320.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="1170" y="291" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1250.0" y="320.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<circle cx="800" cy="314" r="31" fill="#6b4fa0" stroke="#fff" stroke-width="3"/>
+<text x="800" y="321" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U1</text>
+<circle cx="1060" cy="314" r="31" fill="#0b6b60" stroke="#fff" stroke-width="3"/>
+<text x="1060" y="321" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U2</text>
+<rect x="40" y="384" width="1320" height="120" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="426" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">3. Bring in the rest</text>
+<text x="64" y="454" font-size="17" fill="#44546a" text-anchor="start">U4, U5 and U6 arrive together</text>
+<text x="64" y="477" font-size="17" fill="#44546a" text-anchor="start">as one unit.</text>
+<line x1="760" y1="446" x2="1170" y2="446" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="423" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="680.0" y="452.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="1170" y="423" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1250.0" y="452.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<circle cx="800" cy="446" r="31" fill="#6b4fa0" stroke="#fff" stroke-width="3"/>
+<text x="800" y="453" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U1</text>
+<circle cx="865" cy="446" r="31" fill="#a3466b" stroke="#fff" stroke-width="3"/>
+<text x="865" y="453" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U4</text>
+<circle cx="930" cy="446" r="31" fill="#b3261e" stroke="#fff" stroke-width="3"/>
+<text x="930" y="453" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U6</text>
+<circle cx="995" cy="446" r="31" fill="#7a6a1f" stroke="#fff" stroke-width="3"/>
+<text x="995" y="453" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U5</text>
+<circle cx="1060" cy="446" r="31" fill="#0b6b60" stroke="#fff" stroke-width="3"/>
+<text x="1060" y="453" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U2</text>
+<rect x="40" y="516" width="1320" height="120" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="558" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">4. Switch on</text>
+<text x="64" y="586" font-size="17" fill="#44546a" text-anchor="start">U1 and U4 leave. U6 pairs with</text>
+<text x="64" y="609" font-size="17" fill="#44546a" text-anchor="start">U2 to form the cutting centre.</text>
+<line x1="760" y1="578" x2="1170" y2="578" stroke="#8a94a3" stroke-width="4"/>
+<rect x="600" y="555" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="680.0" y="584.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="1170" y="555" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1250.0" y="584.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<circle cx="850" cy="578" r="31" fill="#b3261e" stroke="#fff" stroke-width="3"/>
+<text x="850" y="585" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U6</text>
+<circle cx="915" cy="578" r="31" fill="#0b6b60" stroke="#fff" stroke-width="3"/>
+<text x="915" y="585" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U2</text>
+<circle cx="980" cy="578" r="31" fill="#7a6a1f" stroke="#fff" stroke-width="3"/>
+<text x="980" y="585" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">U5</text>
+<rect x="40" y="648" width="1320" height="120" rx="14" fill="#fff" stroke="#d6dde8" stroke-width="2"/>
+<text x="64" y="690" font-size="23" fill="#172640" text-anchor="start" font-weight="bold">5. Cut, join, release</text>
+<text x="64" y="718" font-size="17" fill="#44546a" text-anchor="start">The exons are joined. The parts</text>
+<text x="64" y="741" font-size="17" fill="#44546a" text-anchor="start">are recycled.</text>
+<rect x="600" y="687" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="680.0" y="716.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="762" y="687" width="160" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="842.0" y="716.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<text x="1150" y="679" font-size="17" fill="#44546a" text-anchor="middle">released, to be reused</text>
+<circle cx="1080" cy="728" r="28" fill="#0b6b60" stroke="#fff" stroke-width="3"/>
+<text x="1080" y="735" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold">U2</text>
+<circle cx="1150" cy="728" r="28" fill="#7a6a1f" stroke="#fff" stroke-width="3"/>
+<text x="1150" y="735" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold">U5</text>
+<circle cx="1220" cy="728" r="28" fill="#b3261e" stroke="#fff" stroke-width="3"/>
+<text x="1220" y="735" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold">U6</text>
+</svg>

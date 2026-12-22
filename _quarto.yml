@@ -1,0 +1,24 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Differential splicing"
+  sidebar:
+    style: "docked"
+    search: true
+    contents:
+      - section: "1. Splicing theory"
+        contents:
+          - 1.0_What_is_splicing.qmd
+          - 1.1_What_changes_splicing.qmd
+          - 1.2_Consequences.qmd
+          - 1.3_Splicing_in_HTT.qmd
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+
+editor: visual

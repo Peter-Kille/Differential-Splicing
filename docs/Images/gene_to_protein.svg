@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 560" width="1400" height="560" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="560" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">From gene to protein</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">Splicing is the editing step between copying the gene and building the protein.</text>
+<text x="40" y="162" font-size="25" fill="#172640" text-anchor="start" font-weight="bold">DNA</text>
+<text x="40" y="190" font-size="18" fill="#44546a" text-anchor="start">the stored instructions</text>
+<text x="40" y="302" font-size="25" fill="#172640" text-anchor="start" font-weight="bold">Pre-mRNA</text>
+<text x="40" y="330" font-size="18" fill="#44546a" text-anchor="start">the full-length copy</text>
+<text x="40" y="442" font-size="25" fill="#172640" text-anchor="start" font-weight="bold">mRNA</text>
+<text x="40" y="470" font-size="18" fill="#44546a" text-anchor="start">the edited message</text>
+<line x1="340" y1="163" x2="1330" y2="163" stroke="#8a94a3" stroke-width="4"/>
+<rect x="370" y="140" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="445.0" y="169.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="760" y="140" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="835.0" y="169.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<rect x="1150" y="140" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1225.0" y="169.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 3</text>
+<text x="640" y="154" font-size="18" fill="#44546a" text-anchor="middle">intron</text>
+<text x="1030" y="154" font-size="18" fill="#44546a" text-anchor="middle">intron</text>
+<line x1="340" y1="303" x2="1330" y2="303" stroke="#8a94a3" stroke-width="4"/>
+<rect x="370" y="280" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="445.0" y="309.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="760" y="280" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="835.0" y="309.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<rect x="1150" y="280" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1225.0" y="309.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 3</text>
+<text x="640" y="294" font-size="18" fill="#44546a" text-anchor="middle">intron</text>
+<text x="1030" y="294" font-size="18" fill="#44546a" text-anchor="middle">intron</text>
+<rect x="560" y="420" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="635.0" y="449.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="712" y="420" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="787.0" y="449.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2</text>
+<rect x="864" y="420" width="150" height="46" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="939.0" y="449.84" font-size="19" fill="#fff" text-anchor="middle" font-weight="bold">Exon 3</text>
+<path d="M340 200 L340 246" fill="none" stroke="#44546a" stroke-width="3" marker-end="url(#a44546a)"/>
+<text x="362" y="232" font-size="19" fill="#44546a" text-anchor="start" font-weight="bold">1. Transcription (copying)</text>
+<path d="M340 340 L340 386" fill="none" stroke="#44546a" stroke-width="3" marker-end="url(#a44546a)"/>
+<text x="362" y="372" font-size="19" fill="#44546a" text-anchor="start" font-weight="bold">2. Splicing (cut and join)</text>
+<path d="M340 480 L340 526" fill="none" stroke="#44546a" stroke-width="3" marker-end="url(#a44546a)"/>
+<text x="362" y="512" font-size="19" fill="#44546a" text-anchor="start" font-weight="bold">3. Translation (three letters at a time builds the protein)</text>
+</svg>

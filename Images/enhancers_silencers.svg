@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 440" width="1400" height="440" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="440" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">Helper proteins vote for or against an exon</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">The balance of votes differs between cell types, because each makes a different mix of proteins.</text>
+<line x1="100" y1="265" x2="1300" y2="265" stroke="#8a94a3" stroke-width="4"/>
+<rect x="60" y="235" width="200" height="60" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="160.0" y="272.92" font-size="22" fill="#fff" text-anchor="middle" font-weight="bold">Exon 1</text>
+<rect x="520" y="235" width="360" height="60" rx="6" fill="#e08a2e" stroke="none" stroke-width="2"/>
+<text x="700.0" y="272.2" font-size="20" fill="#fff" text-anchor="middle" font-weight="bold">Exon 2 (weak splice sites)</text>
+<rect x="1140" y="235" width="200" height="60" rx="6" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<text x="1240.0" y="272.92" font-size="22" fill="#fff" text-anchor="middle" font-weight="bold">Exon 3</text>
+<ellipse cx="610" cy="197" rx="80" ry="30" fill="#0b6b60"/>
+<text x="610" y="204" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold">SR protein</text>
+<path d="M610 227 L610 233" fill="none" stroke="#0b6b60" stroke-width="4"/>
+<ellipse cx="790" cy="197" rx="80" ry="30" fill="#0b6b60"/>
+<text x="790" y="204" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold">SR protein</text>
+<path d="M790 227 L790 233" fill="none" stroke="#0b6b60" stroke-width="4"/>
+<ellipse cx="390" cy="197" rx="80" ry="30" fill="#b3261e"/>
+<text x="390" y="204" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold">hnRNP</text>
+<path d="M390 227 L390 259" fill="none" stroke="#b3261e" stroke-width="4"/>
+<ellipse cx="1010" cy="197" rx="80" ry="30" fill="#b3261e"/>
+<text x="1010" y="204" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold">hnRNP</text>
+<path d="M1010 227 L1010 259" fill="none" stroke="#b3261e" stroke-width="4"/>
+<text x="700" y="350" font-size="20" fill="#0b6b60" text-anchor="middle" font-weight="bold">Enhancers attract proteins that recruit the spliceosome: KEEP the exon</text>
+<text x="700" y="390" font-size="20" fill="#b3261e" text-anchor="middle" font-weight="bold">Silencers attract proteins that get in its way: SKIP the exon</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 420" width="1400" height="420" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="a172640" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#172640"/></marker><marker id="ab3261e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="a8a94a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker><marker id="a44546a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44546a"/></marker><marker id="a0b6b60" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6b60"/></marker></defs>
+<rect width="1400" height="420" fill="#f4f7fb"/>
+<text x="40" y="58" font-size="34" fill="#172640" text-anchor="start" font-weight="bold">Where the change lands decides what it does</text>
+<text x="40" y="94" font-size="21" fill="#44546a" text-anchor="start">Only the middle of an mRNA is translated into protein.</text>
+<rect x="60" y="150" width="250" height="60" rx="0" fill="#b9cde6" stroke="none" stroke-width="2"/>
+<rect x="310" y="150" width="700" height="60" rx="0" fill="#2b6cb0" stroke="none" stroke-width="2"/>
+<rect x="1010" y="150" width="330" height="60" rx="0" fill="#b9cde6" stroke="none" stroke-width="2"/>
+<text x="185" y="188" font-size="22" fill="#172640" text-anchor="middle" font-weight="bold">5′ UTR</text>
+<text x="660" y="188" font-size="22" fill="#fff" text-anchor="middle" font-weight="bold">Coding region</text>
+<text x="1175" y="188" font-size="22" fill="#172640" text-anchor="middle" font-weight="bold">3′ UTR</text>
+<text x="310" y="140" font-size="17" fill="#0b6b60" text-anchor="middle" font-weight="bold">start (AUG)</text>
+<text x="1010" y="140" font-size="17" fill="#b3261e" text-anchor="middle" font-weight="bold">stop</text>
+<text x="60" y="265" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">How much protein</text>
+<text x="60" y="300" font-size="18" fill="#44546a" text-anchor="start">Controls how easily</text>
+<text x="60" y="327" font-size="18" fill="#44546a" text-anchor="start">protein production</text>
+<text x="60" y="354" font-size="18" fill="#44546a" text-anchor="start">begins.</text>
+<text x="440" y="265" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">Which protein</text>
+<text x="440" y="300" font-size="18" fill="#44546a" text-anchor="start">Pieces can be added, removed or</text>
+<text x="440" y="327" font-size="18" fill="#44546a" text-anchor="start">swapped. A shift in the reading</text>
+<text x="440" y="354" font-size="18" fill="#44546a" text-anchor="start">frame can wreck the rest.</text>
+<text x="1010" y="265" font-size="22" fill="#172640" text-anchor="start" font-weight="bold">How long and where</text>
+<text x="1010" y="300" font-size="18" fill="#44546a" text-anchor="start">Controls how long the</text>
+<text x="1010" y="327" font-size="18" fill="#44546a" text-anchor="start">message survives and where</text>
+<text x="1010" y="354" font-size="18" fill="#44546a" text-anchor="start">in the cell it goes.</text>
+</svg>
