@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-22">
+<meta name="dcterms.date" content="2026-12-23">
 
 <title>Practical 1: finding splicing changes with nf-core/rnasplice – Differential splicing</title>
 <style>
@@ -156,7 +156,7 @@ background: darkred;
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_rnasplice_practical.html">2. Practical 1: running a splicing pipeline</a></li><li class="breadcrumb-item"><a href="./2.0_rnasplice_practical.html">Practical 1: finding splicing changes with nf-core/rnasplice</a></li></ol></nav>
       <h1 class="title">Practical 1: finding splicing changes with nf-core/rnasplice</h1>
-            <p class="subtitle lead">Pull, test and run a splicing pipeline on Huntington’s disease RNA-seq data from chromosome 4</p>
+            <p class="subtitle lead">Install, test and run a splicing pipeline on Huntington’s disease RNA-seq data from chromosome 4</p>
                       </div>
   </div>
     
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 22, 2026</p>
+        <p class="date">December 23, 2026</p>
       </div>
     </div>
     
@@ -270,14 +270,11 @@ background: darkred;
   <li><a href="#the-experiment" id="toc-the-experiment" class="nav-link" data-scroll-target="#the-experiment">The experiment</a></li>
   <li><a href="#setting-up-on-the-hpc" id="toc-setting-up-on-the-hpc" class="nav-link" data-scroll-target="#setting-up-on-the-hpc">Setting up on the HPC</a>
   <ul class="collapse">
-  <li><a href="#log-in-and-load-the-software" id="toc-log-in-and-load-the-software" class="nav-link" data-scroll-target="#log-in-and-load-the-software">1. Log in and load the software</a></li>
-  <li><a href="#make-a-working-folder" id="toc-make-a-working-folder" class="nav-link" data-scroll-target="#make-a-working-folder">2. Make a working folder</a></li>
-  <li><a href="#pull-down-the-pipeline" id="toc-pull-down-the-pipeline" class="nav-link" data-scroll-target="#pull-down-the-pipeline">3. Pull down the pipeline</a>
-  <ul class="collapse">
-  <li><a href="#option-a-let-nextflow-pull-it" id="toc-option-a-let-nextflow-pull-it" class="nav-link" data-scroll-target="#option-a-let-nextflow-pull-it">Option A: let Nextflow pull it</a></li>
-  <li><a href="#option-b-download-the-code-and-every-container" id="toc-option-b-download-the-code-and-every-container" class="nav-link" data-scroll-target="#option-b-download-the-code-and-every-container">Option B: download the code and every container</a></li>
-  </ul></li>
-  <li><a href="#the-nextflow-config-file-for-gomphus" id="toc-the-nextflow-config-file-for-gomphus" class="nav-link" data-scroll-target="#the-nextflow-config-file-for-gomphus">4. The Nextflow config file for gomphus</a></li>
+  <li><a href="#log-in-and-make-your-splice-folder" id="toc-log-in-and-make-your-splice-folder" class="nav-link" data-scroll-target="#log-in-and-make-your-splice-folder">1. Log in and make your splice folder</a></li>
+  <li><a href="#get-nf-core-tools" id="toc-get-nf-core-tools" class="nav-link" data-scroll-target="#get-nf-core-tools">2. Get nf-core tools</a></li>
+  <li><a href="#download-the-pipeline-and-its-containers" id="toc-download-the-pipeline-and-its-containers" class="nav-link" data-scroll-target="#download-the-pipeline-and-its-containers">3. Download the pipeline and its containers</a></li>
+  <li><a href="#copy-the-script-and-the-config-file" id="toc-copy-the-script-and-the-config-file" class="nav-link" data-scroll-target="#copy-the-script-and-the-config-file">4. Copy the script and the config file</a></li>
+  <li><a href="#what-the-config-file-does" id="toc-what-the-config-file-does" class="nav-link" data-scroll-target="#what-the-config-file-does">5. What the config file does</a></li>
   </ul></li>
   <li><a href="#test-the-pipeline-with-a-slurm-script" id="toc-test-the-pipeline-with-a-slurm-script" class="nav-link" data-scroll-target="#test-the-pipeline-with-a-slurm-script">Test the pipeline with a Slurm script</a>
   <ul class="collapse">
@@ -325,8 +322,8 @@ background: darkred;
 <p>You will use <strong>nf-core/rnasplice</strong>, a Nextflow pipeline that takes raw reads, aligns them and then looks for differential splicing with several methods at once. It works like nf-core/rnaseq, which you ran in <em>Containers, Docker and Nextflow</em>, so most of the commands will be familiar.</p>
 <p>By the end of this session you should be able to:</p>
 <ul>
-<li>pull a fixed release of an nf-core pipeline, and its containers, onto the HPC</li>
-<li>write a Slurm script that tests the pipeline, and restart it with <code>-resume</code></li>
+<li>download a fixed release of an nf-core pipeline, with its containers, onto the HPC</li>
+<li>use a Slurm script to test the pipeline, and restart it with <code>-resume</code></li>
 <li>prepare a samplesheet and a contrast sheet, and run nf-core/rnasplice <strong>2.1.0</strong> on Huntington’s disease data</li>
 <li>read the splicing results, and draw and interpret a sashimi plot</li>
 <li>explain why different splicing methods give different lists of genes</li>
@@ -341,7 +338,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Which HPC?</strong> As before, you use the Biosciences teaching cluster <strong>gomphus</strong> (<code>gomphus-login.bios.cf.ac.uk</code>) and work on scratch, in <code>/mnt/scratch/${USER}</code>.</p>
+<p><strong>Which HPC?</strong> As before, you use the Biosciences teaching cluster <strong>gomphus</strong> (<code>gomphus-login.bios.cf.ac.uk</code>). This time you work in a new folder of your own, <code>/mnt/scratch60/${USER}/splice</code>. Note the <strong>60</strong> in <code>scratch60</code>.</p>
 </div>
 </div>
 </section>
@@ -425,78 +422,121 @@ Note
 </section>
 <section id="setting-up-on-the-hpc" class="level1">
 <h1>Setting up on the HPC</h1>
-<section id="log-in-and-load-the-software" class="level2">
-<h2 class="anchored" data-anchor-id="log-in-and-load-the-software">1. Log in and load the software</h2>
+<section id="log-in-and-make-your-splice-folder" class="level2">
+<h2 class="anchored" data-anchor-id="log-in-and-make-your-splice-folder">1. Log in and make your splice folder</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="op">&lt;</span>username<span class="op">&gt;</span>@gomphus-login.bios.cf.ac.uk</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># interactive session for setting up: do not work on the login node</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">--time</span><span class="op">=</span>04:00:00 <span class="at">--pty</span> bash</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>16G <span class="at">--time</span><span class="op">=</span>08:00:00 <span class="at">--pty</span> bash</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> <span class="at">-version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>nf-core/rnasplice 2.1.0 needs <strong>Nextflow 26.04.0 or newer</strong>. An older version stops at once with an error.</p>
+<p>Everything in this practical is installed, run and saved in this folder.</p>
 </section>
-<section id="make-a-working-folder" class="level2">
-<h2 class="anchored" data-anchor-id="make-a-working-folder">2. Make a working folder</h2>
+<section id="get-nf-core-tools" class="level2">
+<h2 class="anchored" data-anchor-id="get-nf-core-tools">2. Get nf-core tools</h2>
+<p>You will download the pipeline with <strong>nf-core tools</strong>, as you did in <a href="https://peter-kille.github.io/Containers-Docker-and-Nextflow/E3_nextflow_developer.html"><em>Going further: installing nf-core pipelines</em></a>. Create its Python environment once:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">RNASPLICE</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnasplice</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$RNASPLICE</span>/reports <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="va">$RNASPLICE</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># where the container images (.sif files) are kept</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/apptainer_cache</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$NXF_APPTAINER_CACHEDIR</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Python/3.14.2-GCCcore-15.2.0</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv nf-core_env</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> nf-core_env/bin/activate</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--upgrade</span> pip</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--no-cache-dir</span> nf-core</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Already have an <code>nf-core_env</code> from last time?</strong> Use that one, and skip the block above:</p>
+<p><code>source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate</code></p>
+</div>
 </div>
 </section>
-<section id="pull-down-the-pipeline" class="level2">
-<h2 class="anchored" data-anchor-id="pull-down-the-pipeline">3. Pull down the pipeline</h2>
-<p>There are two ways to get an nf-core pipeline. You only need one of them.</p>
-<section id="option-a-let-nextflow-pull-it" class="level3">
-<h3 class="anchored" data-anchor-id="option-a-let-nextflow-pull-it">Option A: let Nextflow pull it</h3>
-<p><code>nextflow pull</code> copies the pipeline code from GitHub into <code>~/.nextflow/assets</code>:</p>
+<section id="download-the-pipeline-and-its-containers" class="level2">
+<h2 class="anchored" data-anchor-id="download-the-pipeline-and-its-containers">3. Download the pipeline and its containers</h2>
+<p>The download needs nf-core tools, <strong>Nextflow</strong> (to find out which containers the pipeline uses) and <strong>Apptainer</strong> (to fetch them):</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> pull nf-core/rnasplice <span class="at">-r</span> 2.1.0</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> info nf-core/rnasplice        <span class="co"># where it is, and which releases exist</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># where downloaded images are kept, and Apptainer's temporary space</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch60/<span class="va">${USER}</span>/splice/apptainer_cache</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">${USER}</span>/apptainer_tmp</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$NXF_APPTAINER_CACHEDIR</span> <span class="va">$APPTAINER_TMPDIR</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># check that all three work before going on</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> <span class="at">--version</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> <span class="at">-version</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>This fetches the <strong>code</strong> only. Nextflow downloads each container the first time a step needs it, so the first run is slow and the compute node must be able to reach the internet. Always give the release with <code>-r 2.1.0</code>, so that everyone runs exactly the same pipeline.</p>
-</section>
-<section id="option-b-download-the-code-and-every-container" class="level3">
-<h3 class="anchored" data-anchor-id="option-b-download-the-code-and-every-container">Option B: download the code and every container</h3>
-<p><code>nf-core pipelines download</code> fetches the code <strong>and</strong> all the containers into one folder. This is how you would prepare a large run, or share one copy with a whole class.</p>
-<p>It uses nf-core tools. If you did not install them in <em>Going further: becoming a Nextflow developer</em>, do it now:</p>
+<p>nf-core/rnasplice 2.1.0 needs <strong>Nextflow 26.04.0 or newer</strong>. If <code>nf-core</code> stops with an error about <code>libpython</code>, run <code>module load Python/3.14.2-GCCcore-15.2.0</code> and try again.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Python/3.14.2-GCCcore-15.2.0</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv nf-core_env</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> nf-core_env/bin/activate</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--upgrade</span> pip</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--no-cache-dir</span> nf-core</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines download nf-core/rnasplice <span class="dt">\</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--revision</span> 2.1.0 <span class="dt">\</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> nf-core-rnasplice_2.1.0 <span class="dt">\</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-system</span> apptainer <span class="dt">\</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-cache-utilisation</span> copy <span class="dt">\</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">--download-configuration</span> yes <span class="dt">\</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">--compress</span> none</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Then download the pipeline:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--revision 2.1.0</code></td>
+<td>the release to download. Always fix it, so that everyone runs exactly the same pipeline</td>
+</tr>
+<tr class="even">
+<td><code>--outdir</code></td>
+<td>the folder to create. Keep this name, because the script and config file look for it</td>
+</tr>
+<tr class="odd">
+<td><code>--container-system apptainer</code></td>
+<td>download every container as an Apptainer image</td>
+</tr>
+<tr class="even">
+<td><code>--container-cache-utilisation copy</code></td>
+<td>keep the images in your cache, and put a copy next to the pipeline</td>
+</tr>
+<tr class="odd">
+<td><code>--download-configuration yes</code></td>
+<td>include the nf-core configuration files, and make the pipeline use the downloaded images</td>
+</tr>
+<tr class="even">
+<td><code>--compress none</code></td>
+<td>leave the result as a folder, ready to run</td>
+</tr>
+</tbody>
+</table>
+<p>The result looks like this:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core/nf-core_env/bin/activate</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">${USER}</span>/apptainer_tmp</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$APPTAINER_TMPDIR</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$RNASPLICE</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines download nf-core/rnasplice <span class="dt">\</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--revision</span> 2.1.0 <span class="dt">\</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> nf-core-rnasplice_2.1.0 <span class="dt">\</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-system</span> apptainer <span class="dt">\</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-cache-utilisation</span> copy <span class="dt">\</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">--download-configuration</span> no <span class="dt">\</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">--compress</span> none <span class="dt">\</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">--parallel-downloads</span> 4</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co"># two small Nextflow plugins the pipeline needs, saved in ~/.nextflow/plugins</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> plugin install nf-schema@2.7.2,nf-core-utils@0.7.0</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> nf-core-rnasplice_2.1.0             <span class="co"># 2_1_0/ is the code, apptainer-images/ the containers</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core-rnasplice_2.1.0/</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> 2_1_0/              <span class="co"># the pipeline code for release 2.1.0</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> apptainer-images/   <span class="co"># the container images</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">└──</span> configs/            <span class="co"># nf-core configuration files</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -508,46 +548,56 @@ Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>In class, use the shared copy.</strong> The pipeline and its containers have been downloaded once for everybody, so nobody has to wait:</p>
-<p><code>/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/2_1_0/</code></p>
-<p>[Peter: please confirm this path, and run Option B there once before the class.]</p>
+<p><strong>Start the download early.</strong> It fetches many containers and can take a long time. If it is interrupted, run the same command again with <code>--force</code> added. Images already in your cache are reused.</p>
+<p>Let it finish before you go on. The pipeline stops at once if the <code>apptainer-images</code> folder is missing.</p>
 </div>
 </div>
 </section>
-</section>
-<section id="the-nextflow-config-file-for-gomphus" class="level2">
-<h2 class="anchored" data-anchor-id="the-nextflow-config-file-for-gomphus">4. The Nextflow config file for gomphus</h2>
-<p>The pipeline runs each step as its <strong>own Slurm job</strong>. A config file tells Nextflow how to submit those jobs and how much each may ask for. Save this as <code>splicing.config</code>:</p>
+<section id="copy-the-script-and-the-config-file" class="level2">
+<h2 class="anchored" data-anchor-id="copy-the-script-and-the-config-file">4. Copy the script and the config file</h2>
+<p>The Slurm script and the Nextflow config file are in the class data folder. Copy both into your splice folder:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> splicing.config: how nf-core/rnasplice runs on gomphus with standard Slurm</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> {</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="ex">enabled</span>    = true</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="ex">autoMounts</span> = true</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> look here first: containers already downloaded for the class</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">libraryDir</span> = <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/apptainer-images'</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> anything missing is downloaded into your own scratch</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">cacheDir</span>   = <span class="st">"/mnt/scratch/</span><span class="va">${System</span><span class="er">.getenv('USER')</span><span class="va">}</span><span class="st">/apptainer_cache"</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> {</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="ex">executor</span> = <span class="st">'slurm'</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="ex">queue</span>    = <span class="st">'epyc'</span>                  // the partition. No node is named: Slurm chooses</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> no single step may ask for more than this</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="ex">resourceLimits</span> = [ cpus: 8, memory: 32.GB, time: 4.h ]</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> what each size of step asks for. After a failure it is tried again with more</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_single'</span> { cpus = 1<span class="kw">;</span> <span class="ex">memory</span> = { 4.GB  <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 1.h <span class="pp">*</span> task.attempt } }</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_low'</span>    { cpus = 2<span class="kw">;</span> <span class="ex">memory</span> = { 4.GB  <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 1.h <span class="pp">*</span> task.attempt } }</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_medium'</span> { cpus = 4<span class="kw">;</span> <span class="ex">memory</span> = { 10.GB <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 1.h <span class="pp">*</span> task.attempt } }</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_high'</span>   { cpus = 8<span class="kw">;</span> <span class="ex">memory</span> = { 16.GB <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 2.h <span class="pp">*</span> task.attempt } }</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="ex">executor</span> {</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="ex">queueSize</span>       = 10               // at most 10 of your jobs in the queue at once</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="ex">submitRateLimit</span> = <span class="st">'30/1min'</span>        // hand Slurm at most 30 new jobs a minute</span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="va">DATA</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="va">${DATA}</span>/splice_gomphus.sh <span class="va">${DATA}</span>/splicing.config .</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>You should now see <code>nf-core-rnasplice_2.1.0</code>, <code>splice_gomphus.sh</code> and <code>splicing.config</code>. Both files use <code>${USER}</code> or its Nextflow equivalent to find <em>your</em> folder, so you do not need to edit them.</p>
+</section>
+<section id="what-the-config-file-does" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-config-file-does">5. What the config file does</h2>
+<p>The pipeline runs each step as its <strong>own Slurm job</strong>. The config file tells Nextflow how to submit those jobs and how much each may ask for. This is <code>splicing.config</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> splicing.config: how nf-core/rnasplice runs on gomphus with standard Slurm</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> {</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="ex">enabled</span>    = true</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="ex">autoMounts</span> = true</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> look here first: the containers you downloaded with the pipeline</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">libraryDir</span> = <span class="st">"/mnt/scratch60/</span><span class="va">${System</span><span class="er">.getenv('USER')</span><span class="va">}</span><span class="st">/splice/nf-core-rnasplice_2.1.0/apptainer-images"</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> anything missing is downloaded here</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">cacheDir</span>   = <span class="st">"/mnt/scratch60/</span><span class="va">${System</span><span class="er">.getenv('USER')</span><span class="va">}</span><span class="st">/splice/apptainer_cache"</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> {</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="ex">executor</span> = <span class="st">'slurm'</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="ex">queue</span>    = <span class="st">'epyc'</span>                  // the partition. No node is named: Slurm chooses</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> no single step may ask for more than this</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="ex">resourceLimits</span> = [ cpus: 8, memory: 32.GB, time: 4.h ]</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> what each size of step asks for. After a failure it is tried again with more</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_single'</span> { cpus = 1<span class="kw">;</span> <span class="ex">memory</span> = { 4.GB  <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 1.h <span class="pp">*</span> task.attempt } }</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_low'</span>    { cpus = 2<span class="kw">;</span> <span class="ex">memory</span> = { 4.GB  <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 1.h <span class="pp">*</span> task.attempt } }</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_medium'</span> { cpus = 4<span class="kw">;</span> <span class="ex">memory</span> = { 10.GB <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 1.h <span class="pp">*</span> task.attempt } }</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_high'</span>   { cpus = 8<span class="kw">;</span> <span class="ex">memory</span> = { 16.GB <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 2.h <span class="pp">*</span> task.attempt } }</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="ex">executor</span> {</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="ex">queueSize</span>       = 10               // at most 10 of your jobs in the queue at once</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="ex">submitRateLimit</span> = <span class="st">'30/1min'</span>        // hand Slurm at most 30 new jobs a minute</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <table class="caption-top table">
 <colgroup>
@@ -563,7 +613,7 @@ Important
 <tbody>
 <tr class="odd">
 <td><code>libraryDir</code>, <code>cacheDir</code></td>
-<td>use the class copy of the containers, and put anything missing in your own scratch. If you used Option A and there is no class copy, delete the <code>libraryDir</code> line</td>
+<td>use the containers you downloaded with the pipeline. Anything missing goes in your <code>apptainer_cache</code> folder. <code>System.getenv('USER')</code> is your username</td>
 </tr>
 <tr class="even">
 <td><code>queue = 'epyc'</code></td>
@@ -607,61 +657,63 @@ Warning
 <p>Always test a pipeline on its own small test data before you give it real data. If the test works, then the software, containers and settings are right, and any later problem is in <em>your</em> files.</p>
 <section id="the-script" class="level2">
 <h2 class="anchored" data-anchor-id="the-script">1. The script</h2>
-<p>Save this as <code>test_rnasplice.sh</code>:</p>
+<p>This is <code>splice_gomphus.sh</code>, the <strong>master script</strong>. It runs Nextflow, and Nextflow submits everything else:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=splice_test</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=epyc           # the requested queue</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1                  # number of nodes to use</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --ntasks-per-node=1</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=2          # this job only runs Nextflow itself</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=8G</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=12:00:00</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=%x_%J.err          # redirect stderr to this file</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=%x_%J.out         # redirect stdout to this file</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">##SBATCH --mail-user=[insert email address]@cardiff.ac.uk   # email address for notifications</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">##SBATCH --mail-type=end                                    # email on job end</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">##SBATCH --mail-type=fail                                   # email on job failure</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Some Usable Environment Variables:"</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"================================="</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"hostname=</span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">"</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_JOB_ID=<span class="va">${SLURM_JOB_ID}</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_NTASKS=<span class="va">${SLURM_NTASKS}</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_CPUS_PER_TASK=<span class="va">${SLURM_CPUS_PER_TASK}</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_MEM_PER_NODE=<span class="va">${SLURM_MEM_PER_NODE}</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- folders: all on scratch, which every node can see ----</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="va">maindir</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnasplice</span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="va">reportdir</span><span class="op">=</span><span class="va">${maindir}</span>/reports</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="va">workdir</span><span class="op">=</span><span class="va">${maindir}</span>/work_test</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="va">pipeline</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/2_1_0/</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="va">run</span><span class="op">=</span><span class="st">"test_</span><span class="va">${SLURM_JOB_ID}</span><span class="st">"</span></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">${reportdir}</span> <span class="va">${workdir}</span></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">${maindir}</span></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- software ----</span></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_OPTS</span><span class="op">=</span><span class="st">"-Xms500M -Xmx4G"</span></span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/apptainer_cache</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">${USER}</span>/apptainer_tmp</span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">${NXF_APPTAINER_CACHEDIR}</span> <span class="va">${APPTAINER_TMPDIR}</span></span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- run ----</span></span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run <span class="va">${pipeline}</span> <span class="dt">\</span></span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> test,apptainer <span class="dt">\</span></span>
-<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> splicing.config <span class="dt">\</span></span>
-<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">-work-dir</span> <span class="va">${workdir}</span> <span class="dt">\</span></span>
-<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-report</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_report.html"</span> <span class="dt">\</span></span>
-<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-timeline</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_timeline.html"</span> <span class="dt">\</span></span>
-<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-trace</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_trace.txt"</span> <span class="dt">\</span></span>
-<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-dag</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_flowchart.html"</span> <span class="dt">\</span></span>
-<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">-resume</span> <span class="dt">\</span></span>
-<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> <span class="va">${maindir}</span>/results_test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># splice_gomphus.sh: test nf-core/rnasplice 2.1.0 on gomphus</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Submit it from your own folder, /mnt/scratch60/${USER}/splice</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=epyc    # the requested queue</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1              # number of nodes to use</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --tasks-per-node=1     #</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=2       #</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=8G       # Nextflow only: each step is its own Slurm job</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=%J.err         # redirect stderr to this file</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=%J.out        # redirect stdout to this file</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">##SBATCH --mail-user=[insert email address]@Cardiff.ac.uk  # email address used for event notification</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">##SBATCH --mail-type=end                                   # email on job end</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">##SBATCH --mail-type=fail                                  # email on job failure</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Some Usable Environment Variables:"</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"================================="</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"hostname=</span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_JOB_ID=<span class="va">${SLURM_JOB_ID}</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_NTASKS=<span class="va">${SLURM_NTASKS}</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_NTASKS_PER_NODE=<span class="va">${SLURM_NTASKS_PER_NODE}</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_CPUS_PER_TASK=<span class="va">${SLURM_CPUS_PER_TASK}</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_JOB_CPUS_PER_NODE=<span class="va">${SLURM_JOB_CPUS_PER_NODE}</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_MEM_PER_CPU=<span class="va">${SLURM_MEM_PER_CPU}</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="co"># the folder you submitted from: /mnt/scratch60/${USER}/splice</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="va">workdir</span><span class="op">=</span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">${workdir}</span>/reports</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="va">reportdir</span><span class="op">=</span><span class="va">${workdir}</span>/reports</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="va">run</span><span class="op">=</span><span class="va">${SLURM_JOB_ID}</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_OPTS</span><span class="op">=</span><span class="st">"-Xms500M -Xmx4G"</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="co"># your own copy of the pipeline and its containers</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="va">pipeline</span><span class="op">=</span>/mnt/scratch60/<span class="va">${USER}</span>/splice/nf-core-rnasplice_2.1.0</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="va">apptainer_cache</span><span class="op">=</span><span class="va">${pipeline}</span>/apptainer-images</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span><span class="va">$apptainer_cache</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_CACHEDIR</span><span class="op">=</span><span class="va">$apptainer_cache</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span><span class="va">$apptainer_cache</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_SINGULARITY_CACHEDIR</span><span class="op">=</span><span class="va">$apptainer_cache</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SINGULARITY_TMPDIR</span><span class="op">=</span><span class="va">$apptainer_cache</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run <span class="va">${pipeline}</span>/2_1_0 <span class="dt">\</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>        <span class="at">-with-report</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_report.html"</span> <span class="dt">\</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>        <span class="at">-with-dag</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_flowchart.html"</span> <span class="dt">\</span></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>        <span class="at">-with-trace</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_tracereport.txt"</span> <span class="dt">\</span></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>        <span class="at">-with-timeline</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_timeline.html"</span> <span class="dt">\</span></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>        <span class="at">-resume</span> <span class="dt">\</span></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>        <span class="at">-c</span> splicing.config <span class="dt">\</span></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>        <span class="at">-profile</span> test,apptainer <span class="dt">\</span></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>        <span class="at">--outdir</span> results_test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>If you used Option A, set <code>pipeline=nf-core/rnasplice</code> and add the line <code>-r 2.1.0 \</code> below <code>nextflow run ${pipeline} \</code>.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -676,19 +728,27 @@ Warning
 <tbody>
 <tr class="odd">
 <td><code>#SBATCH</code> lines</td>
-<td>ask Slurm for a small job that runs Nextflow. A line that starts with <code>##</code> is switched off</td>
+<td>ask Slurm for a small job (2 CPUs, 8 GB) that only runs Nextflow. A line that starts with <code>##</code> is switched off</td>
 </tr>
 <tr class="even">
+<td><code>workdir=$(pwd)</code></td>
+<td>work in the folder you submit from, so always submit from your splice folder</td>
+</tr>
+<tr class="odd">
+<td><code>pipeline</code>, <code>apptainer_cache</code></td>
+<td>your own copy of the pipeline and its containers</td>
+</tr>
+<tr class="even">
+<td><code>NXF_OPTS</code></td>
+<td>lets Nextflow itself use up to 4 GB of memory</td>
+</tr>
+<tr class="odd">
 <td><code>-profile test,apptainer</code></td>
 <td>use the pipeline’s built-in test data (a small piece of the human X chromosome), and run each step in an Apptainer container</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>-c splicing.config</code></td>
 <td>how to submit each step as a Slurm job</td>
-</tr>
-<tr class="even">
-<td><code>-work-dir</code></td>
-<td>where Nextflow keeps the intermediate files that make <code>-resume</code> possible</td>
 </tr>
 <tr class="odd">
 <td><code>-with-report</code>, <code>-with-timeline</code>, <code>-with-trace</code></td>
@@ -700,7 +760,11 @@ Warning
 </tr>
 <tr class="odd">
 <td><code>-resume</code></td>
-<td>reuse every step that has already finished</td>
+<td>reuse every step that has already finished. Nextflow keeps the intermediate files in the folder <code>work</code></td>
+</tr>
+<tr class="even">
+<td><code>--outdir</code></td>
+<td>where the results go. Pipeline settings have two dashes, and Nextflow settings have one</td>
 </tr>
 </tbody>
 </table>
@@ -721,24 +785,27 @@ Note
 <section id="submit-it-and-watch" class="level2">
 <h2 class="anchored" data-anchor-id="submit-it-and-watch">2. Submit it and watch</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnasplice</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> test_rnasplice.sh</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">${USER}</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-f</span> splice_test_<span class="op">&lt;</span>jobid<span class="op">&gt;</span>.out        <span class="co"># Ctrl+C stops watching, not the job</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span>                                   <span class="co"># leave the interactive session, if you are still in it</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> splice_gomphus.sh</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">${USER}</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-f</span> <span class="op">&lt;</span>jobid<span class="op">&gt;</span>.out                    <span class="co"># Ctrl+C stops watching, not the job</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>Errors go to <code>&lt;jobid&gt;.err</code>. The test data and two small Nextflow plugins are downloaded from the internet during the first run.</p>
 </section>
 <section id="stop-it-and-resume" class="level2">
 <h2 class="anchored" data-anchor-id="stop-it-and-resume">3. Stop it and resume</h2>
 <p>Now see for yourself what <code>-resume</code> does. While the test is running, once several steps have finished:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">scancel</span> <span class="op">&lt;</span>jobid<span class="op">&gt;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> test_rnasplice.sh               <span class="co"># exactly the same script</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">scancel</span> <span class="op">&lt;</span>jobid<span class="op">&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> splice_gomphus.sh               <span class="co"># exactly the same script</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Nextflow marks the finished steps <code>cached</code> and starts from where it stopped. <code>-resume</code> works only if:</p>
 <ul>
 <li>you run from the <strong>same folder</strong>, because the run history is in the hidden folder <code>.nextflow</code> there</li>
-<li>the <strong>work folder</strong> still exists</li>
+<li>the <strong><code>work</code> folder</strong> still exists</li>
 <li>the step’s inputs, settings and container have <strong>not changed</strong>. If you edit one parameter, only the steps that depend on it run again</li>
 </ul>
 <p>On the very first run there is nothing to resume, and <code>-resume</code> does no harm. That is why it can stay in the script.</p>
@@ -759,7 +826,7 @@ Warning
 <p>Run the test, cancel it part of the way through, and resume it.</p>
 <ul>
 <li>How many steps were cached on the second run?</li>
-<li>Open <code>reports/test_&lt;jobid&gt;_timeline.html</code> (copy it to your computer with <code>scp</code>). Which step took longest? Which steps ran at the same time?</li>
+<li>Open <code>reports/&lt;jobid&gt;_timeline.html</code> (copy it to your computer with <code>scp</code>). Which step took longest? Which steps ran at the same time?</li>
 <li>Open the flowchart. Where does the path split into the different splicing methods?</li>
 <li>How do you know that the test worked? Name two things you would check.</li>
 </ul>
@@ -771,10 +838,10 @@ Warning
 <section id="look-at-the-class-data" class="level2">
 <h2 class="anchored" data-anchor-id="look-at-the-class-data">1. Look at the class data</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">DATA</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> <span class="va">${DATA}</span>/fastq <span class="va">${DATA}</span>/reference</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">zcat</span> <span class="va">${DATA}</span>/fastq/CTRL_rep1_R1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="va">DATA</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> <span class="va">${DATA}</span>/fastq <span class="va">${DATA}</span>/reference</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">zcat</span> <span class="va">${DATA}</span>/fastq/CTRL_rep1_R1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <table class="caption-top table">
 <colgroup>
@@ -808,26 +875,26 @@ Warning
 <h2 class="anchored" data-anchor-id="the-samplesheet">2. The samplesheet</h2>
 <p>rnasplice uses the same samplesheet as rnaseq, with one more column: <strong><code>condition</code></strong>. The pipeline needs it to know which samples to compare.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnasplice</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="va">DATA</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"sample,fastq_1,fastq_2,strandedness,condition"</span> <span class="op">&gt;</span> samplesheet.csv</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> condition <span class="kw">in</span> CTRL HD45Q<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> rep <span class="kw">in</span> 1 2 3<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">s</span><span class="op">=</span><span class="va">${condition}</span>_rep<span class="va">${rep}</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">echo</span> <span class="st">"</span><span class="va">${s}</span><span class="st">,</span><span class="va">${DATA}</span><span class="st">/fastq/</span><span class="va">${s}</span><span class="st">_R1.fastq.gz,</span><span class="va">${DATA}</span><span class="st">/fastq/</span><span class="va">${s}</span><span class="st">_R2.fastq.gz,auto,</span><span class="va">${condition}</span><span class="st">"</span> <span class="op">&gt;&gt;</span> samplesheet.csv</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">done</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> samplesheet.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="va">DATA</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"sample,fastq_1,fastq_2,strandedness,condition"</span> <span class="op">&gt;</span> samplesheet.csv</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> condition <span class="kw">in</span> CTRL HD45Q<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> rep <span class="kw">in</span> 1 2 3<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">s</span><span class="op">=</span><span class="va">${condition}</span>_rep<span class="va">${rep}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">echo</span> <span class="st">"</span><span class="va">${s}</span><span class="st">,</span><span class="va">${DATA}</span><span class="st">/fastq/</span><span class="va">${s}</span><span class="st">_R1.fastq.gz,</span><span class="va">${DATA}</span><span class="st">/fastq/</span><span class="va">${s}</span><span class="st">_R2.fastq.gz,auto,</span><span class="va">${condition}</span><span class="st">"</span> <span class="op">&gt;&gt;</span> samplesheet.csv</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">done</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> samplesheet.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="the-contrast-sheet" class="level2">
 <h2 class="anchored" data-anchor-id="the-contrast-sheet">3. The contrast sheet</h2>
 <p>This is new. It tells the pipeline which condition to compare with which:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"id,variable,reference,target"</span> <span class="op">&gt;</span> contrasts.csv</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"HD45Q_vs_CTRL,condition,CTRL,HD45Q"</span> <span class="op">&gt;&gt;</span> contrasts.csv</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> contrasts.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"id,variable,reference,target"</span> <span class="op">&gt;</span> contrasts.csv</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"HD45Q_vs_CTRL,condition,CTRL,HD45Q"</span> <span class="op">&gt;&gt;</span> contrasts.csv</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> contrasts.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>reference</code> is the baseline and <code>target</code> is the group you are interested in. A <strong>positive</strong> change always means <em>more in HD45Q</em>.</p>
 </section>
@@ -835,25 +902,25 @@ Warning
 <h2 class="anchored" data-anchor-id="the-parameters">4. The parameters</h2>
 <p>Save this as <code>params.yaml</code>. Replace <code>&lt;username&gt;</code> with your own username, because a YAML file does not understand <code>${USER}</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">input:</span> <span class="st">'/mnt/scratch/&lt;username&gt;/rnasplice/samplesheet.csv'</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">contrasts:</span> <span class="st">'/mnt/scratch/&lt;username&gt;/rnasplice/contrasts.csv'</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">outdir:</span> <span class="st">'/mnt/scratch/&lt;username&gt;/rnasplice/results_chr4'</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">fasta:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.fa.gz'</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">gtf:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.gencode.v27.gtf.gz'</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">gencode:</span> true</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co"># LeafCutter is off by default. It expects 5 samples per group, and we have 3</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="ex">leafcutter:</span> true</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="ex">leafcutter_ds_min_samples_per_intron:</span> 3</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="co"># our control and HD samples are not matched pairs (SUPPA2 assumes they are)</span></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="ex">diffsplice_paired:</span> false</span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co"># use the STAR alignments for every method, so that nothing is run twice</span></span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="ex">pseudo_aligner:</span> <span class="st">''</span></span>
-<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="co"># we will draw sashimi plots ourselves, because the built-in ones are slow</span></span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="ex">sashimi_plot:</span> false</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">input:</span> <span class="st">'/mnt/scratch60/&lt;username&gt;/splice/samplesheet.csv'</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">contrasts:</span> <span class="st">'/mnt/scratch60/&lt;username&gt;/splice/contrasts.csv'</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">outdir:</span> <span class="st">'/mnt/scratch60/&lt;username&gt;/splice/results_chr4'</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">fasta:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.fa.gz'</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">gtf:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.gencode.v27.gtf.gz'</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="ex">gencode:</span> true</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co"># LeafCutter is off by default. It expects 5 samples per group, and we have 3</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="ex">leafcutter:</span> true</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="ex">leafcutter_ds_min_samples_per_intron:</span> 3</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="co"># our control and HD samples are not matched pairs (SUPPA2 assumes they are)</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="ex">diffsplice_paired:</span> false</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="co"># use the STAR alignments for every method, so that nothing is run twice</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="ex">pseudo_aligner:</span> <span class="st">''</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="co"># we will draw sashimi plots ourselves, because the built-in ones are slow</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="ex">sashimi_plot:</span> false</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -914,32 +981,34 @@ Note
 </section>
 <section id="submit-it" class="level2">
 <h2 class="anchored" data-anchor-id="submit-it">5. Submit it</h2>
-<p>Copy your test script and change four things: the job name, the work folder, the run name and the last lines of the command.</p>
+<p>Wait until the test has finished, because two runs cannot share one folder at the same time. Then copy the master script and change the last lines of the <code>nextflow run</code> command:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> test_rnasplice.sh run_rnasplice.sh</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> run_rnasplice.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> splice_gomphus.sh splice_chr4.sh</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> splice_chr4.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>The command should now read:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=splice_chr4</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="va">workdir</span><span class="op">=</span><span class="va">${maindir}</span>/work_chr4</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="va">run</span><span class="op">=</span><span class="st">"chr4_</span><span class="va">${SLURM_JOB_ID}</span><span class="st">"</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run <span class="va">${pipeline}</span> <span class="dt">\</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> apptainer <span class="dt">\</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> splicing.config <span class="dt">\</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">-params-file</span> params.yaml <span class="dt">\</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">-work-dir</span> <span class="va">${workdir}</span> <span class="dt">\</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-report</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_report.html"</span> <span class="dt">\</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-timeline</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_timeline.html"</span> <span class="dt">\</span></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-trace</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_trace.txt"</span> <span class="dt">\</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-dag</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_flowchart.html"</span> <span class="dt">\</span></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">-resume</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run <span class="va">${pipeline}</span>/2_1_0 <span class="dt">\</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">-with-report</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_report.html"</span> <span class="dt">\</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">-with-dag</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_flowchart.html"</span> <span class="dt">\</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">-with-trace</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_tracereport.txt"</span> <span class="dt">\</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">-with-timeline</span> <span class="st">"</span><span class="va">${reportdir}</span><span class="st">/</span><span class="va">${run}</span><span class="st">_timeline.html"</span> <span class="dt">\</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">-resume</span> <span class="dt">\</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">-c</span> splicing.config <span class="dt">\</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">-profile</span> apptainer <span class="dt">\</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">-params-file</span> params.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Check that <code>test</code> is gone from <code>-profile</code>, and that <code>--outdir</code> is gone, because the parameters file now sets it. Then:</p>
+<p>There are two changes:</p>
+<ul>
+<li><code>-profile test,apptainer</code> becomes <code>-profile apptainer</code>, so that the test data are not used</li>
+<li><code>--outdir results_test</code> becomes <code>-params-file params.yaml</code>, because the parameters file now sets the output folder</li>
+</ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_rnasplice.sh</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">${USER}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-A</span> 10 <span class="st">'nextflow run'</span> splice_chr4.sh       <span class="co"># check your changes</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> splice_chr4.sh</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">${USER}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR index, aligning each sample (about 2 minutes each), DEXSeq and IsoformSwitchAnalyzeR. Expect the whole run to take 30 minutes to an hour, depending on how busy the queue is. [Peter: this is an estimate from a run on another computer. Please time it once on gomphus.]</p>
 <p>If it fails, read the end of the <code>.out</code> file, fix the problem and submit the same script again. <code>-resume</code> does the rest.</p>
@@ -950,9 +1019,9 @@ Note
 <section id="find-your-way-around" class="level2">
 <h2 class="anchored" data-anchor-id="find-your-way-around">1. Find your way around</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnasplice/results_chr4</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> star_salmon</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice/results_chr4</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> star_salmon</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <table class="caption-top table">
 <colgroup>
@@ -998,10 +1067,10 @@ Note
 </table>
 <p>Copy the results to your own computer. The BAM files are about 100 MB each:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run on your own computer</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> rnasplice_results <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> rnasplice_results</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="at">-r</span> <span class="st">'&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnasplice/results_chr4/multiqc'</span> .</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="at">-r</span> <span class="st">'&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnasplice/results_chr4/star_salmon'</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run on your own computer</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> rnasplice_results <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> rnasplice_results</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="at">-r</span> <span class="st">'&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch60/&lt;username&gt;/splice/results_chr4/multiqc'</span> .</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="at">-r</span> <span class="st">'&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch60/&lt;username&gt;/splice/results_chr4/star_salmon'</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="greeting message" style="color: red;">
 <p>Open <code>multiqc_report.html</code>.</p>
@@ -1016,25 +1085,25 @@ Note
 <p>Before you look at any gene, check the samples. SUPPA2 calculated the <strong>PSI</strong> (percent spliced in) of about 4,000 events in every sample. A PCA plot places samples with similar splicing close together.</p>
 <p>Open RStudio on your own computer:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ggrepel"</span>))      <span class="co"># once only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ggrepel"</span>))      <span class="co"># once only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggrepel)</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">setwd</span>(<span class="st">"rnasplice_results"</span>)                       <span class="co"># the folder you copied to</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>pca <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/suppa/psi_pca/star_salmon.psi_pca.tsv"</span>)</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>v   <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/suppa/psi_pca/star_salmon.psi_pca_variance.tsv"</span>)</span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>pca <span class="sc">|&gt;</span></span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">condition =</span> <span class="fu">str_remove</span>(sample, <span class="st">"_rep.*"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(PC1, PC2, <span class="at">colour =</span> condition, <span class="at">label =</span> sample)) <span class="sc">+</span></span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text_repel</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">CTRL =</span> <span class="st">"#2a6f97"</span>, <span class="at">HD45Q =</span> <span class="st">"#8b0000"</span>)) <span class="sc">+</span></span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">paste0</span>(<span class="st">"PC1 ("</span>, <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> v<span class="sc">$</span>variance_explained[<span class="dv">1</span>]), <span class="st">"%)"</span>),</span>
-<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="fu">paste0</span>(<span class="st">"PC2 ("</span>, <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> v<span class="sc">$</span>variance_explained[<span class="dv">2</span>]), <span class="st">"%)"</span>)) <span class="sc">+</span></span>
-<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggrepel)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">setwd</span>(<span class="st">"rnasplice_results"</span>)                       <span class="co"># the folder you copied to</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>pca <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/suppa/psi_pca/star_salmon.psi_pca.tsv"</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>v   <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/suppa/psi_pca/star_salmon.psi_pca_variance.tsv"</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>pca <span class="sc">|&gt;</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">condition =</span> <span class="fu">str_remove</span>(sample, <span class="st">"_rep.*"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(PC1, PC2, <span class="at">colour =</span> condition, <span class="at">label =</span> sample)) <span class="sc">+</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text_repel</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">CTRL =</span> <span class="st">"#2a6f97"</span>, <span class="at">HD45Q =</span> <span class="st">"#8b0000"</span>)) <span class="sc">+</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">paste0</span>(<span class="st">"PC1 ("</span>, <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> v<span class="sc">$</span>variance_explained[<span class="dv">1</span>]), <span class="st">"%)"</span>),</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="fu">paste0</span>(<span class="st">"PC2 ("</span>, <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> v<span class="sc">$</span>variance_explained[<span class="dv">2</span>]), <span class="st">"%)"</span>)) <span class="sc">+</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1050,7 +1119,7 @@ Note
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1059,7 +1128,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The samples do <strong>not</strong> separate by condition. The biggest difference in the data (PC1) is between <code>HD45Q_rep1</code> and everything else. The other two HD samples sit among the controls.</p>
 <p>Gene expression says the same: <code>HD45Q_rep1</code> differs from all five other samples. We checked the public record, and the sample is labelled correctly. We do not know the cause. One possibility is that this dish of cells matured into neurons differently.</p>
@@ -1099,26 +1168,26 @@ Note
 </table>
 <p><code>JC</code> files count only reads that cross a junction. <code>JCEC</code> files also count reads inside the exon. We use <code>JC</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>types <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"SE"</span>, <span class="st">"A5SS"</span>, <span class="st">"A3SS"</span>, <span class="st">"MXE"</span>, <span class="st">"RI"</span>)</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>rmats <span class="ot">&lt;-</span> <span class="fu">map</span>(types, <span class="cf">function</span>(type) {</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="fu">paste0</span>(<span class="st">"star_salmon/rmats/HD45Q_vs_CTRL/"</span>, type, <span class="st">".MATS.JC.txt"</span>),</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">name_repair =</span> <span class="st">"unique_quiet"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">type =</span> type) <span class="sc">|&gt;</span></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(type, geneSymbol, chr, strand,</span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">"exonStart_0base"</span>, <span class="st">"exonEnd"</span>)),</span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>                  IJC_SAMPLE_1, SJC_SAMPLE_1, IJC_SAMPLE_2, SJC_SAMPLE_2,</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>                  IncLevel1, IncLevel2, IncLevelDifference, FDR)</span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span> <span class="fu">list_rbind</span>()</span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="co"># keep events that are significant AND change by at least 10 percentage points</span></span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>sig <span class="ot">&lt;-</span> <span class="fu">filter</span>(rmats, FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="fu">abs</span>(IncLevelDifference) <span class="sc">&gt;=</span> <span class="fl">0.1</span>)</span>
-<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(rmats, type)      <span class="co"># events tested</span></span>
-<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(sig, type)        <span class="co"># events that changed</span></span>
-<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(sig<span class="sc">$</span>geneSymbol)</span>
-<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="fu">arrange</span>(sig, FDR) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>types <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"SE"</span>, <span class="st">"A5SS"</span>, <span class="st">"A3SS"</span>, <span class="st">"MXE"</span>, <span class="st">"RI"</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>rmats <span class="ot">&lt;-</span> <span class="fu">map</span>(types, <span class="cf">function</span>(type) {</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="fu">paste0</span>(<span class="st">"star_salmon/rmats/HD45Q_vs_CTRL/"</span>, type, <span class="st">".MATS.JC.txt"</span>),</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">name_repair =</span> <span class="st">"unique_quiet"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">type =</span> type) <span class="sc">|&gt;</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(type, geneSymbol, chr, strand,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">"exonStart_0base"</span>, <span class="st">"exonEnd"</span>)),</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>                  IJC_SAMPLE_1, SJC_SAMPLE_1, IJC_SAMPLE_2, SJC_SAMPLE_2,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>                  IncLevel1, IncLevel2, IncLevelDifference, FDR)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span> <span class="fu">list_rbind</span>()</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="co"># keep events that are significant AND change by at least 10 percentage points</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>sig <span class="ot">&lt;-</span> <span class="fu">filter</span>(rmats, FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="fu">abs</span>(IncLevelDifference) <span class="sc">&gt;=</span> <span class="fl">0.1</span>)</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(rmats, type)      <span class="co"># events tested</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(sig, type)        <span class="co"># events that changed</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(sig<span class="sc">$</span>geneSymbol)</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a><span class="fu">arrange</span>(sig, FDR) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <table class="caption-top table">
 <colgroup>
@@ -1167,7 +1236,7 @@ Note
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1176,7 +1245,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>We found 53 events in 41 genes: 46 skipped exons, 3 A5SS, 3 A3SS, 1 retained intron and no mutually exclusive exons. Skipped exons are also by far the most tested type (4,020 of 5,227 events).</p>
 <p><em>C4orf47</em> has the smallest FDR, but no sample has more than 9 reads. <em>RAPGEF2</em> is the opposite: it has plenty of reads. Its exon is skipped less in all three HD samples, most strongly in <code>HD45Q_rep1</code>.</p>
@@ -1219,7 +1288,7 @@ Note
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1228,7 +1297,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1337,14 +1406,14 @@ Note
 </table>
 <p>Now collect the genes from three of the tables and compare them:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>dexseq <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/dexseq_exon/results/HD45Q_vs_CTRL.dexseq.gene_qvalues.annotated.tsv"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>edger <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/edger/HD45Q_vs_CTRL.edger.diffsplice.simes.annotated.tsv"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(sig<span class="sc">$</span>geneSymbol, dexseq<span class="sc">$</span>gene_name)</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(sig<span class="sc">$</span>geneSymbol, edger<span class="sc">$</span>gene_name)</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(dexseq<span class="sc">$</span>gene_name, edger<span class="sc">$</span>gene_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>dexseq <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/dexseq_exon/results/HD45Q_vs_CTRL.dexseq.gene_qvalues.annotated.tsv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>edger <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/edger/HD45Q_vs_CTRL.edger.diffsplice.simes.annotated.tsv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(sig<span class="sc">$</span>geneSymbol, dexseq<span class="sc">$</span>gene_name)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(sig<span class="sc">$</span>geneSymbol, edger<span class="sc">$</span>gene_name)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(dexseq<span class="sc">$</span>gene_name, edger<span class="sc">$</span>gene_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="greeting message" style="color: red;">
 <ul>
@@ -1352,48 +1421,6 @@ Note
 <li>How many genes do two methods share? Is that more or less than you expected?</li>
 <li>Look back at the table of methods in the last section. Why would methods that ask <em>different questions</em> find different genes?</li>
 <li>You can follow up only three genes in the lab. How would you choose them?</li>
-</ul>
-</div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer (open after you have tried it)
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Across all seven methods, 98 different genes were called. Only 15 were found by more than one method, two by three methods (<em>RAPGEF2</em> and <em>TBC1D1</em>), and none by four or more.</p>
-<p>That does not mean that the methods are broken. rMATS counts reads at known events, LeafCutter compares junctions, DEXSeq and edgeR compare exons, and the others work from estimated transcript amounts. We also have few replicates, a modest number of reads and one odd sample, so many real changes are missed, and a different set is missed each time.</p>
-<p>Genes found by more than one method, with many reads and with replicates that agree, are the best to follow up.</p>
-</div>
-</div>
-</div>
-</section>
-<section id="going-further-leave-one-sample-out" class="level2">
-<h2 class="anchored" data-anchor-id="going-further-leave-one-sample-out">6. Going further: leave one sample out</h2>
-<p>What happens without the unusual sample? This is also a good test of <code>-resume</code>.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnasplice</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-v</span> HD45Q_rep1 samplesheet.csv <span class="op">&gt;</span> samplesheet_no_rep1.csv</span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="at">-e</span> <span class="st">'s/samplesheet.csv/samplesheet_no_rep1.csv/'</span> <span class="dt">\</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">-e</span> <span class="st">'s/results_chr4/results_no_rep1/'</span> <span class="dt">\</span></span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-e</span> <span class="st">'s/per_intron: 3/per_intron: 2/'</span> params.yaml <span class="op">&gt;</span> params_no_rep1.yaml</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"leafcutter_ds_min_samples_per_group: 2"</span> <span class="op">&gt;&gt;</span> params_no_rep1.yaml</span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/params.yaml/params_no_rep1.yaml/'</span> run_rnasplice.sh <span class="op">&gt;</span> run_no_rep1.sh</span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_no_rep1.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div class="greeting message" style="color: red;">
-<ul>
-<li>How many steps were cached, and which had to run again? Why those?</li>
-<li>How many rMATS events are significant now? Did you expect more or fewer after <em>removing</em> data?</li>
-<li>Is <em>FSTL5</em> still significant?</li>
-<li>Is it honest to remove a sample? What would you have to write in your methods section?</li>
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -1408,6 +1435,48 @@ Note
 </div>
 <div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<p>Across all seven methods, 98 different genes were called. Only 15 were found by more than one method, two by three methods (<em>RAPGEF2</em> and <em>TBC1D1</em>), and none by four or more.</p>
+<p>That does not mean that the methods are broken. rMATS counts reads at known events, LeafCutter compares junctions, DEXSeq and edgeR compare exons, and the others work from estimated transcript amounts. We also have few replicates, a modest number of reads and one odd sample, so many real changes are missed, and a different set is missed each time.</p>
+<p>Genes found by more than one method, with many reads and with replicates that agree, are the best to follow up.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="going-further-leave-one-sample-out" class="level2">
+<h2 class="anchored" data-anchor-id="going-further-leave-one-sample-out">6. Going further: leave one sample out</h2>
+<p>What happens without the unusual sample? This is also a good test of <code>-resume</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-v</span> HD45Q_rep1 samplesheet.csv <span class="op">&gt;</span> samplesheet_no_rep1.csv</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="at">-e</span> <span class="st">'s/samplesheet.csv/samplesheet_no_rep1.csv/'</span> <span class="dt">\</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">-e</span> <span class="st">'s/results_chr4/results_no_rep1/'</span> <span class="dt">\</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-e</span> <span class="st">'s/per_intron: 3/per_intron: 2/'</span> params.yaml <span class="op">&gt;</span> params_no_rep1.yaml</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"leafcutter_ds_min_samples_per_group: 2"</span> <span class="op">&gt;&gt;</span> params_no_rep1.yaml</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/params.yaml/params_no_rep1.yaml/'</span> splice_chr4.sh <span class="op">&gt;</span> splice_no_rep1.sh</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> splice_no_rep1.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>How many steps were cached, and which had to run again? Why those?</li>
+<li>How many rMATS events are significant now? Did you expect more or fewer after <em>removing</em> data?</li>
+<li>Is <em>FSTL5</em> still significant?</li>
+<li>Is it honest to remove a sample? What would you have to write in your methods section?</li>
+</ul>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer (open after you have tried it)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <p>Trimming and alignment do not depend on the other samples, so they are cached: 101 of our 143 steps. Everything that compares samples runs again.</p>
 <p>rMATS finds <strong>more</strong> events, 88 instead of 53, even though there are fewer samples. The odd sample added so much variation to the HD group that it hid other changes. Do not read too much into the new list, though, because it rests on only two HD samples. <em>FSTL5</em> is still significant.</p>
 <p>Removing a sample is acceptable only if you have a reason that does not depend on liking the new result, and if you report it. The best answer would be to repeat the experiment with more replicates.</p>
@@ -1418,17 +1487,18 @@ Note
 </section>
 <section id="tidy-up" class="level1">
 <h1>Tidy up</h1>
-<p>The work folder holds a copy of every intermediate file. When you are sure that you have finished, and only then, delete it. After that <code>-resume</code> cannot work.</p>
+<p>The <code>work</code> folder holds a copy of every intermediate file. When you are sure that you have finished, and only then, delete it. After that <code>-resume</code> cannot work.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnasplice</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-sh</span> work_test work_chr4</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> work_test work_chr4</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-sh</span> work apptainer_cache nf-core-rnasplice_2.1.0</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> work</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p><code>apptainer_cache</code> holds a second copy of the container images. Once the pipeline has run, you can delete that folder too.</p>
 </section>
 <section id="summary" class="level1">
 <h1>Summary</h1>
 <ul>
-<li><code>nextflow pull</code> or <code>nf-core pipelines download</code> gets the pipeline. Always fix the release (<code>-r 2.1.0</code>).</li>
+<li><code>nf-core pipelines download</code> gets the pipeline and its containers. Always fix the release (<code>--revision 2.1.0</code>).</li>
 <li>Test first with <code>-profile test</code>. Then change only the inputs.</li>
 <li>One small Slurm job runs Nextflow, and Nextflow submits every step as its own job. <code>-resume</code> reuses finished steps if you keep the work folder.</li>
 <li>Check the <strong>samples</strong> before you look at the genes. One unusual replicate can create, or hide, splicing changes.</li>

@@ -3,7 +3,7 @@ title-block-style: default
 title-block-banner: darkred
 title-block-banner-color: white
 title: "Practical 1: finding splicing changes with nf-core/rnasplice"
-subtitle: "Pull, test and run a splicing pipeline on Huntington's disease RNA-seq data from chromosome 4"
+subtitle: "Install, test and run a splicing pipeline on Huntington's disease RNA-seq data from chromosome 4"
 author: "Prof. Peter Kille"
 date: today
 affiliation: "Cardiff University"
@@ -23,14 +23,14 @@ You will use **nf-core/rnasplice**, a Nextflow pipeline that takes raw reads, al
 
 By the end of this session you should be able to:
 
-- pull a fixed release of an nf-core pipeline, and its containers, onto the HPC
-- write a Slurm script that tests the pipeline, and restart it with `-resume`
+- download a fixed release of an nf-core pipeline, with its containers, onto the HPC
+- use a Slurm script to test the pipeline, and restart it with `-resume`
 - prepare a samplesheet and a contrast sheet, and run nf-core/rnasplice **2.1.0** on Huntington's disease data
 - read the splicing results, and draw and interpret a sashimi plot
 - explain why different splicing methods give different lists of genes
 
 ::: callout-note
-**Which HPC?** As before, you use the Biosciences teaching cluster **gomphus** (`gomphus-login.bios.cf.ac.uk`) and work on scratch, in `/mnt/scratch/${USER}`.
+**Which HPC?** As before, you use the Biosciences teaching cluster **gomphus** (`gomphus-login.bios.cf.ac.uk`). This time you work in a new folder of your own, `/mnt/scratch60/${USER}/splice`. Note the **60** in `scratch60`.
 :::
 
 # The experiment
@@ -65,56 +65,27 @@ Before you run anything:
 
 # Setting up on the HPC
 
-## 1. Log in and load the software
+## 1. Log in and make your splice folder
 
 ```{bash}
 ssh <username>@gomphus-login.bios.cf.ac.uk
 
 # interactive session for setting up: do not work on the login node
-srun -p epyc -c 4 --mem=8G --time=04:00:00 --pty bash
+srun -p epyc -c 4 --mem=16G --time=08:00:00 --pty bash
 
-module load Apptainer/1.5.1-GCCcore-14.3.0
-module load Nextflow/26.10.7
-nextflow -version
+mkdir -p /mnt/scratch60/${USER}/splice
+cd /mnt/scratch60/${USER}/splice
 ```
 
-nf-core/rnasplice 2.1.0 needs **Nextflow 26.04.0 or newer**. An older version stops at once with an error.
+Everything in this practical is installed, run and saved in this folder.
 
-## 2. Make a working folder
+## 2. Get nf-core tools
 
-```{bash}
-export RNASPLICE=/mnt/scratch/${USER}/rnasplice
-mkdir -p $RNASPLICE/reports && cd $RNASPLICE
-
-# where the container images (.sif files) are kept
-export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
-mkdir -p $NXF_APPTAINER_CACHEDIR
-```
-
-## 3. Pull down the pipeline
-
-There are two ways to get an nf-core pipeline. You only need one of them.
-
-### Option A: let Nextflow pull it
-
-`nextflow pull` copies the pipeline code from GitHub into `~/.nextflow/assets`:
+You will download the pipeline with **nf-core tools**, as you did in [*Going further: installing nf-core pipelines*](https://peter-kille.github.io/Containers-Docker-and-Nextflow/E3_nextflow_developer.html). Create its Python environment once:
 
 ```{bash}
-nextflow pull nf-core/rnasplice -r 2.1.0
+cd /mnt/scratch60/${USER}/splice
 
-nextflow info nf-core/rnasplice        # where it is, and which releases exist
-```
-
-This fetches the **code** only. Nextflow downloads each container the first time a step needs it, so the first run is slow and the compute node must be able to reach the internet. Always give the release with `-r 2.1.0`, so that everyone runs exactly the same pipeline.
-
-### Option B: download the code and every container
-
-`nf-core pipelines download` fetches the code **and** all the containers into one folder. This is how you would prepare a large run, or share one copy with a whole class.
-
-It uses nf-core tools. If you did not install them in *Going further: becoming a Nextflow developer*, do it now:
-
-```{bash}
-mkdir -p /mnt/scratch/${USER}/nf-core && cd /mnt/scratch/${USER}/nf-core
 module load Python/3.14.2-GCCcore-15.2.0
 python3 -m venv nf-core_env
 source nf-core_env/bin/activate
@@ -122,42 +93,88 @@ pip install --upgrade pip
 pip install --no-cache-dir nf-core
 ```
 
-Then download the pipeline:
+::: callout-tip
+**Already have an `nf-core_env` from last time?** Use that one, and skip the block above:
+
+`source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate`
+:::
+
+## 3. Download the pipeline and its containers
+
+The download needs nf-core tools, **Nextflow** (to find out which containers the pipeline uses) and **Apptainer** (to fetch them):
 
 ```{bash}
-source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
-export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
-mkdir -p $APPTAINER_TMPDIR
+module load Apptainer/1.5.1-GCCcore-14.3.0
+module load Nextflow/26.10.7
 
-cd $RNASPLICE
+# where downloaded images are kept, and Apptainer's temporary space
+export NXF_APPTAINER_CACHEDIR=/mnt/scratch60/${USER}/splice/apptainer_cache
+export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
+mkdir -p $NXF_APPTAINER_CACHEDIR $APPTAINER_TMPDIR
+
+# check that all three work before going on
+nf-core --version
+nextflow -version
+apptainer --version
+```
+
+nf-core/rnasplice 2.1.0 needs **Nextflow 26.04.0 or newer**. If `nf-core` stops with an error about `libpython`, run `module load Python/3.14.2-GCCcore-15.2.0` and try again.
+
+```{bash}
+cd /mnt/scratch60/${USER}/splice
+
 nf-core pipelines download nf-core/rnasplice \
     --revision 2.1.0 \
     --outdir nf-core-rnasplice_2.1.0 \
     --container-system apptainer \
     --container-cache-utilisation copy \
-    --download-configuration no \
-    --compress none \
-    --parallel-downloads 4
+    --download-configuration yes \
+    --compress none
 
 deactivate
+```
 
-# two small Nextflow plugins the pipeline needs, saved in ~/.nextflow/plugins
-nextflow plugin install nf-schema@2.7.2,nf-core-utils@0.7.0
+| Option | Meaning |
+|---|---|
+| `--revision 2.1.0` | the release to download. Always fix it, so that everyone runs exactly the same pipeline |
+| `--outdir` | the folder to create. Keep this name, because the script and config file look for it |
+| `--container-system apptainer` | download every container as an Apptainer image |
+| `--container-cache-utilisation copy` | keep the images in your cache, and put a copy next to the pipeline |
+| `--download-configuration yes` | include the nf-core configuration files, and make the pipeline use the downloaded images |
+| `--compress none` | leave the result as a folder, ready to run |
 
-ls nf-core-rnasplice_2.1.0             # 2_1_0/ is the code, apptainer-images/ the containers
+The result looks like this:
+
+```{bash}
+nf-core-rnasplice_2.1.0/
+├── 2_1_0/              # the pipeline code for release 2.1.0
+├── apptainer-images/   # the container images
+└── configs/            # nf-core configuration files
 ```
 
 ::: callout-important
-**In class, use the shared copy.** The pipeline and its containers have been downloaded once for everybody, so nobody has to wait:
+**Start the download early.** It fetches many containers and can take a long time. If it is interrupted, run the same command again with `--force` added. Images already in your cache are reused.
 
-`/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/2_1_0/`
-
-[Peter: please confirm this path, and run Option B there once before the class.]
+Let it finish before you go on. The pipeline stops at once if the `apptainer-images` folder is missing.
 :::
 
-## 4. The Nextflow config file for gomphus
+## 4. Copy the script and the config file
 
-The pipeline runs each step as its **own Slurm job**. A config file tells Nextflow how to submit those jobs and how much each may ask for. Save this as `splicing.config`:
+The Slurm script and the Nextflow config file are in the class data folder. Copy both into your splice folder:
+
+```{bash}
+cd /mnt/scratch60/${USER}/splice
+DATA=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing
+
+cp ${DATA}/splice_gomphus.sh ${DATA}/splicing.config .
+ls
+```
+
+You should now see `nf-core-rnasplice_2.1.0`, `splice_gomphus.sh` and `splicing.config`. Both files use `${USER}` or its Nextflow equivalent to find *your* folder, so you do not need to edit them.
+
+## 5. What the config file does
+
+The pipeline runs each step as its **own Slurm job**. The config file tells Nextflow how to submit those jobs and how much each may ask for. This is `splicing.config`:
 
 ```{bash}
 // splicing.config: how nf-core/rnasplice runs on gomphus with standard Slurm
@@ -165,10 +182,10 @@ The pipeline runs each step as its **own Slurm job**. A config file tells Nextfl
 apptainer {
     enabled    = true
     autoMounts = true
-    // look here first: containers already downloaded for the class
-    libraryDir = '/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/apptainer-images'
-    // anything missing is downloaded into your own scratch
-    cacheDir   = "/mnt/scratch/${System.getenv('USER')}/apptainer_cache"
+    // look here first: the containers you downloaded with the pipeline
+    libraryDir = "/mnt/scratch60/${System.getenv('USER')}/splice/nf-core-rnasplice_2.1.0/apptainer-images"
+    // anything missing is downloaded here
+    cacheDir   = "/mnt/scratch60/${System.getenv('USER')}/splice/apptainer_cache"
 }
 
 process {
@@ -193,7 +210,7 @@ executor {
 
 | Setting | Why |
 |---|---|
-| `libraryDir`, `cacheDir` | use the class copy of the containers, and put anything missing in your own scratch. If you used Option A and there is no class copy, delete the `libraryDir` line |
+| `libraryDir`, `cacheDir` | use the containers you downloaded with the pipeline. Anything missing goes in your `apptainer_cache` folder. `System.getenv('USER')` is your username |
 | `queue = 'epyc'` | the partition. No node is named, so Slurm can use any free one |
 | `resourceLimits` | a ceiling. The pipeline is written for whole genomes, and some steps would otherwise ask for 72 GB |
 | `withLabel` | every nf-core step carries a size label. We measured this chromosome 4 run: the largest step (STAR) used 6.3 GB, so 16 GB is comfortable |
@@ -210,73 +227,77 @@ Always test a pipeline on its own small test data before you give it real data. 
 
 ## 1. The script
 
-Save this as `test_rnasplice.sh`:
+This is `splice_gomphus.sh`, the **master script**. It runs Nextflow, and Nextflow submits everything else:
 
 ```{bash}
 #!/bin/bash
-#SBATCH --job-name=splice_test
-#SBATCH --partition=epyc           # the requested queue
-#SBATCH --nodes=1                  # number of nodes to use
-#SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=2          # this job only runs Nextflow itself
-#SBATCH --mem=8G
-#SBATCH --time=12:00:00
-#SBATCH --error=%x_%J.err          # redirect stderr to this file
-#SBATCH --output=%x_%J.out         # redirect stdout to this file
-##SBATCH --mail-user=[insert email address]@cardiff.ac.uk   # email address for notifications
-##SBATCH --mail-type=end                                    # email on job end
-##SBATCH --mail-type=fail                                   # email on job failure
+# splice_gomphus.sh: test nf-core/rnasplice 2.1.0 on gomphus
+# Submit it from your own folder, /mnt/scratch60/${USER}/splice
+#SBATCH --partition=epyc    # the requested queue
+#SBATCH --nodes=1              # number of nodes to use
+#SBATCH --tasks-per-node=1     #
+#SBATCH --cpus-per-task=2       #
+#SBATCH --mem=8G       # Nextflow only: each step is its own Slurm job
+#SBATCH --error=%J.err         # redirect stderr to this file
+#SBATCH --output=%J.out        # redirect stdout to this file
+##SBATCH --mail-user=[insert email address]@Cardiff.ac.uk  # email address used for event notification
+##SBATCH --mail-type=end                                   # email on job end
+##SBATCH --mail-type=fail                                  # email on job failure
 
 echo "Some Usable Environment Variables:"
 echo "================================="
 echo "hostname=$(hostname)"
 echo \$SLURM_JOB_ID=${SLURM_JOB_ID}
 echo \$SLURM_NTASKS=${SLURM_NTASKS}
+echo \$SLURM_NTASKS_PER_NODE=${SLURM_NTASKS_PER_NODE}
 echo \$SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK}
-echo \$SLURM_MEM_PER_NODE=${SLURM_MEM_PER_NODE}
+echo \$SLURM_JOB_CPUS_PER_NODE=${SLURM_JOB_CPUS_PER_NODE}
+echo \$SLURM_MEM_PER_CPU=${SLURM_MEM_PER_CPU}
 
-# ---- folders: all on scratch, which every node can see ----
-maindir=/mnt/scratch/${USER}/rnasplice
-reportdir=${maindir}/reports
-workdir=${maindir}/work_test
-pipeline=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/nf-core-rnasplice_2.1.0/2_1_0/
-run="test_${SLURM_JOB_ID}"
-mkdir -p ${reportdir} ${workdir}
-cd ${maindir}
-
-# ---- software ----
-module load Apptainer/1.5.1-GCCcore-14.3.0
+# the folder you submitted from: /mnt/scratch60/${USER}/splice
+workdir=$(pwd)
+mkdir -p ${workdir}/reports
+reportdir=${workdir}/reports
+run=${SLURM_JOB_ID}
 module load Nextflow/26.10.7
+module load Apptainer/1.5.1-GCCcore-14.3.0
 
 export NXF_OPTS="-Xms500M -Xmx4G"
-export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
-export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
-mkdir -p ${NXF_APPTAINER_CACHEDIR} ${APPTAINER_TMPDIR}
 
-# ---- run ----
-nextflow run ${pipeline} \
-    -profile test,apptainer \
-    -c splicing.config \
-    -work-dir ${workdir} \
-    -with-report "${reportdir}/${run}_report.html" \
-    -with-timeline "${reportdir}/${run}_timeline.html" \
-    -with-trace "${reportdir}/${run}_trace.txt" \
-    -with-dag "${reportdir}/${run}_flowchart.html" \
-    -resume \
-    --outdir ${maindir}/results_test
+# your own copy of the pipeline and its containers
+pipeline=/mnt/scratch60/${USER}/splice/nf-core-rnasplice_2.1.0
+apptainer_cache=${pipeline}/apptainer-images
+
+export NXF_APPTAINER_CACHEDIR=$apptainer_cache
+export APPTAINER_CACHEDIR=$apptainer_cache
+export APPTAINER_TMPDIR=$apptainer_cache
+
+export NXF_SINGULARITY_CACHEDIR=$apptainer_cache
+export SINGULARITY_TMPDIR=$apptainer_cache
+
+nextflow run ${pipeline}/2_1_0 \
+        -with-report "${reportdir}/${run}_report.html" \
+        -with-dag "${reportdir}/${run}_flowchart.html" \
+        -with-trace "${reportdir}/${run}_tracereport.txt" \
+        -with-timeline "${reportdir}/${run}_timeline.html" \
+        -resume \
+        -c splicing.config \
+        -profile test,apptainer \
+        --outdir results_test
 ```
-
-If you used Option A, set `pipeline=nf-core/rnasplice` and add the line `-r 2.1.0 \` below `nextflow run ${pipeline} \`.
 
 | Part | What it does |
 |---|---|
-| `#SBATCH` lines | ask Slurm for a small job that runs Nextflow. A line that starts with `##` is switched off |
+| `#SBATCH` lines | ask Slurm for a small job (2 CPUs, 8 GB) that only runs Nextflow. A line that starts with `##` is switched off |
+| `workdir=$(pwd)` | work in the folder you submit from, so always submit from your splice folder |
+| `pipeline`, `apptainer_cache` | your own copy of the pipeline and its containers |
+| `NXF_OPTS` | lets Nextflow itself use up to 4 GB of memory |
 | `-profile test,apptainer` | use the pipeline's built-in test data (a small piece of the human X chromosome), and run each step in an Apptainer container |
 | `-c splicing.config` | how to submit each step as a Slurm job |
-| `-work-dir` | where Nextflow keeps the intermediate files that make `-resume` possible |
 | `-with-report`, `-with-timeline`, `-with-trace` | CPU, memory and time used by every step |
 | `-with-dag` | a flowchart of the steps |
-| `-resume` | reuse every step that has already finished |
+| `-resume` | reuse every step that has already finished. Nextflow keeps the intermediate files in the folder `work` |
+| `--outdir` | where the results go. Pipeline settings have two dashes, and Nextflow settings have one |
 
 ::: callout-note
 **Why scratch and not `/tmp`?** Each compute node has its own `/tmp`, which the other nodes cannot see. Your steps run as separate jobs on different nodes, so the work folder and the container images must be on shared storage. `/tmp` is only safe for the work folder if the whole pipeline runs inside one job on one node, for example when you have been given a dedicated node.
@@ -285,12 +306,16 @@ If you used Option A, set `pipeline=nf-core/rnasplice` and add the line `-r 2.1.
 ## 2. Submit it and watch
 
 ```{bash}
-cd /mnt/scratch/${USER}/rnasplice
-sbatch test_rnasplice.sh
+exit                                   # leave the interactive session, if you are still in it
+
+cd /mnt/scratch60/${USER}/splice
+sbatch splice_gomphus.sh
 
 squeue -u ${USER}
-tail -f splice_test_<jobid>.out        # Ctrl+C stops watching, not the job
+tail -f <jobid>.out                    # Ctrl+C stops watching, not the job
 ```
+
+Errors go to `<jobid>.err`. The test data and two small Nextflow plugins are downloaded from the internet during the first run.
 
 ## 3. Stop it and resume
 
@@ -298,13 +323,13 @@ Now see for yourself what `-resume` does. While the test is running, once severa
 
 ```{bash}
 scancel <jobid>
-sbatch test_rnasplice.sh               # exactly the same script
+sbatch splice_gomphus.sh               # exactly the same script
 ```
 
 Nextflow marks the finished steps `cached` and starts from where it stopped. `-resume` works only if:
 
 - you run from the **same folder**, because the run history is in the hidden folder `.nextflow` there
-- the **work folder** still exists
+- the **`work` folder** still exists
 - the step's inputs, settings and container have **not changed**. If you edit one parameter, only the steps that depend on it run again
 
 On the very first run there is nothing to resume, and `-resume` does no harm. That is why it can stay in the script.
@@ -317,7 +342,7 @@ If Nextflow says it is **unable to acquire lock on session**, the earlier run is
 Run the test, cancel it part of the way through, and resume it.
 
 - How many steps were cached on the second run?
-- Open `reports/test_<jobid>_timeline.html` (copy it to your computer with `scp`). Which step took longest? Which steps ran at the same time?
+- Open `reports/<jobid>_timeline.html` (copy it to your computer with `scp`). Which step took longest? Which steps ran at the same time?
 - Open the flowchart. Where does the path split into the different splicing methods?
 - How do you know that the test worked? Name two things you would check.
 :::
@@ -346,7 +371,7 @@ zcat ${DATA}/fastq/CTRL_rep1_R1.fastq.gz | head -4
 rnasplice uses the same samplesheet as rnaseq, with one more column: **`condition`**. The pipeline needs it to know which samples to compare.
 
 ```{bash}
-cd /mnt/scratch/${USER}/rnasplice
+cd /mnt/scratch60/${USER}/splice
 DATA=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing
 
 echo "sample,fastq_1,fastq_2,strandedness,condition" > samplesheet.csv
@@ -376,9 +401,9 @@ cat contrasts.csv
 Save this as `params.yaml`. Replace `<username>` with your own username, because a YAML file does not understand `${USER}`:
 
 ```{bash}
-input: '/mnt/scratch/<username>/rnasplice/samplesheet.csv'
-contrasts: '/mnt/scratch/<username>/rnasplice/contrasts.csv'
-outdir: '/mnt/scratch/<username>/rnasplice/results_chr4'
+input: '/mnt/scratch60/<username>/splice/samplesheet.csv'
+contrasts: '/mnt/scratch60/<username>/splice/contrasts.csv'
+outdir: '/mnt/scratch60/<username>/splice/results_chr4'
 fasta: '/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.fa.gz'
 gtf: '/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.gencode.v27.gtf.gz'
 gencode: true
@@ -415,35 +440,37 @@ What each method looks at:
 
 ## 5. Submit it
 
-Copy your test script and change four things: the job name, the work folder, the run name and the last lines of the command.
+Wait until the test has finished, because two runs cannot share one folder at the same time. Then copy the master script and change the last lines of the `nextflow run` command:
 
 ```{bash}
-cp test_rnasplice.sh run_rnasplice.sh
-nano run_rnasplice.sh
+cd /mnt/scratch60/${USER}/splice
+cp splice_gomphus.sh splice_chr4.sh
+nano splice_chr4.sh
 ```
 
+The command should now read:
+
 ```{bash}
-#SBATCH --job-name=splice_chr4
-
-workdir=${maindir}/work_chr4
-run="chr4_${SLURM_JOB_ID}"
-
-nextflow run ${pipeline} \
-    -profile apptainer \
-    -c splicing.config \
-    -params-file params.yaml \
-    -work-dir ${workdir} \
-    -with-report "${reportdir}/${run}_report.html" \
-    -with-timeline "${reportdir}/${run}_timeline.html" \
-    -with-trace "${reportdir}/${run}_trace.txt" \
-    -with-dag "${reportdir}/${run}_flowchart.html" \
-    -resume
+nextflow run ${pipeline}/2_1_0 \
+        -with-report "${reportdir}/${run}_report.html" \
+        -with-dag "${reportdir}/${run}_flowchart.html" \
+        -with-trace "${reportdir}/${run}_tracereport.txt" \
+        -with-timeline "${reportdir}/${run}_timeline.html" \
+        -resume \
+        -c splicing.config \
+        -profile apptainer \
+        -params-file params.yaml
 ```
 
-Check that `test` is gone from `-profile`, and that `--outdir` is gone, because the parameters file now sets it. Then:
+There are two changes:
+
+- `-profile test,apptainer` becomes `-profile apptainer`, so that the test data are not used
+- `--outdir results_test` becomes `-params-file params.yaml`, because the parameters file now sets the output folder
 
 ```{bash}
-sbatch run_rnasplice.sh
+grep -A 10 'nextflow run' splice_chr4.sh       # check your changes
+
+sbatch splice_chr4.sh
 squeue -u ${USER}
 ```
 
@@ -456,7 +483,7 @@ If it fails, read the end of the `.out` file, fix the problem and submit the sam
 ## 1. Find your way around
 
 ```{bash}
-cd /mnt/scratch/${USER}/rnasplice/results_chr4
+cd /mnt/scratch60/${USER}/splice/results_chr4
 ls
 ls star_salmon
 ```
@@ -476,8 +503,8 @@ Copy the results to your own computer. The BAM files are about 100 MB each:
 ```{bash}
 # run on your own computer
 mkdir rnasplice_results && cd rnasplice_results
-scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch/<username>/rnasplice/results_chr4/multiqc' .
-scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch/<username>/rnasplice/results_chr4/star_salmon' .
+scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch60/<username>/splice/results_chr4/multiqc' .
+scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch60/<username>/splice/results_chr4/star_salmon' .
 ```
 
 ::: {.greeting .message style="color: red;"}
@@ -703,7 +730,7 @@ Genes found by more than one method, with many reads and with replicates that ag
 What happens without the unusual sample? This is also a good test of `-resume`.
 
 ```{bash}
-cd /mnt/scratch/${USER}/rnasplice
+cd /mnt/scratch60/${USER}/splice
 grep -v HD45Q_rep1 samplesheet.csv > samplesheet_no_rep1.csv
 
 sed -e 's/samplesheet.csv/samplesheet_no_rep1.csv/' \
@@ -711,8 +738,8 @@ sed -e 's/samplesheet.csv/samplesheet_no_rep1.csv/' \
     -e 's/per_intron: 3/per_intron: 2/' params.yaml > params_no_rep1.yaml
 echo "leafcutter_ds_min_samples_per_group: 2" >> params_no_rep1.yaml
 
-sed 's/params.yaml/params_no_rep1.yaml/' run_rnasplice.sh > run_no_rep1.sh
-sbatch run_no_rep1.sh
+sed 's/params.yaml/params_no_rep1.yaml/' splice_chr4.sh > splice_no_rep1.sh
+sbatch splice_no_rep1.sh
 ```
 
 ::: {.greeting .message style="color: red;"}
@@ -733,17 +760,19 @@ Removing a sample is acceptable only if you have a reason that does not depend o
 
 # Tidy up
 
-The work folder holds a copy of every intermediate file. When you are sure that you have finished, and only then, delete it. After that `-resume` cannot work.
+The `work` folder holds a copy of every intermediate file. When you are sure that you have finished, and only then, delete it. After that `-resume` cannot work.
 
 ```{bash}
-cd /mnt/scratch/${USER}/rnasplice
-du -sh work_test work_chr4
-rm -r work_test work_chr4
+cd /mnt/scratch60/${USER}/splice
+du -sh work apptainer_cache nf-core-rnasplice_2.1.0
+rm -r work
 ```
+
+`apptainer_cache` holds a second copy of the container images. Once the pipeline has run, you can delete that folder too.
 
 # Summary
 
-- `nextflow pull` or `nf-core pipelines download` gets the pipeline. Always fix the release (`-r 2.1.0`).
+- `nf-core pipelines download` gets the pipeline and its containers. Always fix the release (`--revision 2.1.0`).
 - Test first with `-profile test`. Then change only the inputs.
 - One small Slurm job runs Nextflow, and Nextflow submits every step as its own job. `-resume` reuses finished steps if you keep the work folder.
 - Check the **samples** before you look at the genes. One unusual replicate can create, or hide, splicing changes.
