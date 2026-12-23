@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside nf-core/rnasplice</title>
+<meta name="claude:search" content="Interactive tutorial that walks through every step of the nf-core/rnasplice 2.1.0 pipeline for students new to splicing analysis. A clickable metro-style route map with 19 stops; each stop explains what happens, has a small hands-on model with sliders, lists inputs and output files, and asks one question. Settings above the map show which steps run. White page with a dark red banner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1415);--ink:light-dark(#222,#f0e9e9);--soft:light-dark(#5a5355,#bdb2b3);--panel:light-dark(#f7f2f2,#261d1e);--line:light-dark(#d9cfd0,#4a3c3e);--red:#8b0000;--accent:light-dark(#8b0000,#ff9c94);
+--qc:light-dark(#1c8a55,#4cc98a);--deu:light-dark(#d42a3c,#ff6b78);--ev:light-dark(#d98200,#ffb13d);--dtu:light-dark(#2f55d4,#8aa4ff);
+--keep:light-dark(#2b6cb0,#7db4ee);--alt:light-dark(#e07b1a,#ffa24d);--grey:light-dark(#9a9193,#83797b);--good:light-dark(#14683c,#6fdca3);--bad:light-dark(#a3161f,#ff9c94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3","Source Sans Pro",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding-inline:max(4vw,16px)}
+header>*,main>*,footer>*{max-width:1240px;margin-inline:auto}
+header{background:var(--red);color:#fff;padding-block:26px 22px}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin-block:0 8px;text-wrap:balance}
+header p{margin-block:0;font-size:18px;max-width:1240px}
+h2{font-size:clamp(27px,3.2vw,36px);line-height:1.1;margin:0 0 4px}
+h3{font-size:20px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--accent)}
+code,pre{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.88em}
+code{overflow-wrap:anywhere}
+pre{background:var(--panel);padding:12px 14px;overflow-x:auto;margin:0}
+.scroll{overflow-x:auto}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.map{padding-block:18px 8px}
+.map svg{display:block;width:100%;min-width:900px;height:auto}
+.map path{fill:none;stroke-width:5;stroke-linejoin:round}
+.map text{fill:var(--ink);font-size:16px;font-weight:600}
+.map .off{opacity:.3}.map .off path,path.off{stroke-dasharray:4 7}
+.map a circle{fill:var(--bg);stroke:var(--ink);stroke-width:3}
+.map a.seen circle{fill:var(--ink)}
+.map a.now circle{fill:var(--accent);stroke:var(--accent);r:12px}
+.map a.now text{fill:var(--accent);font-weight:700}
+.map a:hover text{text-decoration:underline}
+.set{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;border-block:1px solid var(--line);padding-block:14px}
+.set label{display:grid;font-size:15px;color:var(--soft)}
+.set label.ck{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)}
+select{min-height:44px;font-size:16px;padding:4px 10px;background:var(--bg);border:1px solid var(--grey);border-radius:4px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);margin:0}
+.btn{min-height:44px;padding:6px 16px;border:1px solid var(--grey);background:var(--bg);border-radius:4px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.on,.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+#setmsg{padding-block:10px 0;font-size:16px}#setmsg pre{margin-top:6px}
+.stop{padding-block:30px 10px}
+.stop[hidden]{display:none}.stop:focus{outline:none}
+.tool{color:var(--soft);font-size:17px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,52px);align-items:start}
+.try{background:var(--panel);padding:18px 20px 20px;border-radius:6px}
+.try svg{width:100%;height:auto;display:block}
+.try svg text{fill:var(--ink);font-size:14px}
+.ctl{display:grid;gap:6px 18px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));margin-bottom:14px}
+.ctl label{font-size:15px;display:grid}
+.ctl label b{font-variant-numeric:tabular-nums}
+.ctl label.ck{display:flex;gap:9px;align-items:center;min-height:36px}
+input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
+.verdict{font-weight:600;margin:12px 0 0}
+.note{font-size:15px;color:var(--soft);margin:8px 0 0}
+.seq{font:600 17px/1.7 "Source Code Pro",monospace;overflow-wrap:anywhere;margin:0 0 6px}
+.seq .k{color:var(--keep)}.seq .a{color:var(--alt)}.seq .g{color:var(--grey);text-decoration:line-through}
+.seq .i{color:var(--grey);font-weight:400}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:20px 32px;margin-block:26px;border-top:1px solid var(--line);padding-top:20px}
+.facts ul{margin:0;padding-left:18px}.facts li{margin-bottom:5px}.facts p{margin:0}
+.skip{background:light-dark(#fff0d6,#3f2d10);padding:10px 14px;border-radius:4px;margin-bottom:16px;max-width:none}
+.quiz{border-top:1px solid var(--line);padding-top:20px}
+.opts{display:grid;gap:8px;max-width:820px}
+.opts button{text-align:left;min-height:44px;padding:9px 14px;border:1px solid var(--grey);background:var(--bg);border-radius:4px;cursor:pointer}
+.opts button:hover{border-color:var(--accent)}
+.opts .yes{border:2px solid var(--good)}.opts .no{border:2px solid var(--bad)}
+.fb{min-height:1.6em;margin-top:10px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:22px}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr.out td{color:var(--grey);text-decoration:line-through}
+#finish{border-top:6px solid var(--red);padding-block:30px;margin-top:20px}
+#finish .q{margin-bottom:26px}
+footer{background:var(--panel);padding-block:24px;font-size:15px}
+footer p{max-width:90ch}
+@media(max-width:600px){.try{padding:14px 10px;margin-inline:-6px}.try svg text{font-size:19px}}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media print{.map,.set,.nav,.ctl{display:none}.stop[hidden]{display:block}.try{break-inside:avoid}}
+</style></head><body>
+<header><h1>Inside nf-core/rnasplice</h1>
+<p>Follow your RNA-seq reads through the pipeline, one stop at a time. Click any stop on the map to see what it does and try it yourself.</p>
+<p>The examples and notes use the Huntington’s disease data, which compare <code>HD45Q</code> neurons with <code>CTRL</code>. The buttons under the map show which stops each of your class runs uses.</p></header>
+<main>
+<div class="map scroll" id="map" tabindex="0" role="region" aria-label="Pipeline map, scrolls sideways"></div>
+<p class="note" id="key" style="max-width:none"></p>
+<div class="set">
+<label for="s-aligner">Aligner<select id="s-aligner"><option value="star_salmon">STAR, then Salmon (default)</option><option value="star">STAR only</option><option value="skip">Skip alignment</option></select></label>
+<label for="s-pseudo">Salmon straight from the reads<select id="s-pseudo"><option value="salmon">On (default)</option><option value="">Off</option></select></label>
+<label class="ck" for="s-leafcutter"><input type="checkbox" id="s-leafcutter">LeafCutter</label>
+<label class="ck" for="s-aspli"><input type="checkbox" id="s-aspli">ASpli</label>
+<label class="ck" for="s-sashimi"><input type="checkbox" id="s-sashimi">Sashimi plots</label>
+<label class="ck" for="s-bigwig"><input type="checkbox" id="s-bigwig">bigWig files</label>
+<button class="btn" id="p-class">Huntington’s run</button><button class="btn" id="p-default"><em>C. elegans</em> run (pipeline defaults)</button>
+</div>
+<div id="setmsg" aria-live="polite"></div>
+<div id="stops"></div>
+<section id="finish"><h2>Which method would you use?</h2><p>Each question below describes something a biologist might want to know. Pick the method that answers it most directly.</p><div id="final"></div><p id="score" class="verdict" aria-live="polite"></p><button class="btn" id="reset">Clear my answers and start again</button></section>
+</main>
+<footer><p>Written for nf-core/rnasplice 2.1.0. Checked on 22 December 2026 against the pipeline's source code: the development version then held exactly the same code as release 2.1.0. The numbers in the "Try it" models are invented to show the idea. They are not results from the class data, and the real tools add statistics across replicates.</p>
+<p>More detail: <a href="https://nf-co.re/rnasplice/2.1.0">pipeline page</a>, <a href="https://nf-co.re/rnasplice/2.1.0/docs/usage">usage</a> and <a href="https://nf-co.re/rnasplice/2.1.0/docs/output">output files</a>. Your answers and settings are remembered only in this browser.</p></footer>
+<script>
+{
+// ---------- small helpers for the "Try it" models ----------
+const pc=x=>Math.round(x*100)+'%', sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);
+const rect=(x,y,w,h,f,t='',tf='#fff')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${h}" fill="${f}"/>`+(t?`<text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" style="fill:${tf};font-weight:600">${t}</text>`:'');
+const line=(x1,y1,x2,y2,c='var(--grey)',w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const text=(x,y,t,a='start',s='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="${s}">${t}</text>`;
+const svg=(w,h,b,l)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const K='var(--keep)',A='var(--alt)',G='var(--grey)',OnFill='light-dark(#fff,#1a1415)';
+const box=(x,y,w,h,f,t)=>rect(x,y,w,h,f,t,OnFill);
+const verdict=t=>`<p class="verdict">${t}</p>`;
+// arc over an intron, thickness follows the number of reads
+const arc=(x1,x2,y,h,n,max,c)=>n?`<path d="M${x1} ${y}Q${(x1+x2)/2} ${y-h*2} ${x2} ${y}" fill="none" stroke="${c}" stroke-width="${1+7*n/max}"/><text x="${(x1+x2)/2}" y="${h<30?y-4:y-h-7}" text-anchor="middle" style="font-weight:600">${n}</text>`:'';
+// controls: {k,label,min,max,step,val,fmt} slider, {k,label,opts} choice, {k,label,check} tick box
+function ui(el,id,controls,render){
+  const v={};controls.forEach(c=>v[c.k]=c.val);
+  el.innerHTML='<div class="ctl">'+controls.map(c=>{const i=id+'-'+c.k;
+    if(c.opts)return `<label for="${i}">${c.label}<select id="${i}">${c.opts.map(([a,b])=>`<option value="${a}"${a===c.val?' selected':''}>${b}</option>`).join('')}</select></label>`;
+    if(c.check)return `<label class="ck" for="${i}"><input type="checkbox" id="${i}"${c.val?' checked':''}>${c.label}</label>`;
+    return `<label for="${i}"><span>${c.label}: <b></b></span><input type="range" id="${i}" min="${c.min}" max="${c.max}" step="${c.step||1}" value="${c.val}"></label>`}).join('')+'</div><div class="res" aria-live="polite"></div>';
+  const res=el.querySelector('.res');
+  const draw=()=>{controls.forEach(c=>{const n=el.querySelector('#'+id+'-'+c.k);v[c.k]=c.check?n.checked:c.opts?n.value:+n.value;
+    if(!c.opts&&!c.check){const s=(c.fmt||String)(v[c.k]);n.previousElementSibling.querySelector('b').textContent=s;n.setAttribute('aria-valuetext',s)}});res.innerHTML=render(v)};
+  el.addEventListener('input',draw);draw();
+}
+// grouped bars: groups of [label,a,b]
+function bars(rows,max,la,lb){const W=560,H=210,bw=W/rows.length;
+  return svg(W,H+42,rows.map((r,i)=>{const x=i*bw+bw*.14,w=bw*.34,a=r[1]/max*(H-30),b=r[2]/max*(H-30);
+    return rect(x,H-a,w,a,G)+rect(x+w+3,H-b,w,b,r[3]?A:K)+text(x+w/2,H-a-5,Math.round(r[1]),'middle')+text(x+w*1.5+3,H-b-5,Math.round(r[2]),'middle')+text(x+w,H+18,r[0],'middle')}).join('')+line(0,H,W,H)+text(0,H+38,`Left bar: ${la}. Right bar: ${lb}.`),'Bar chart of read counts per exon')}
+
+const demos={
+inputs:(e,i)=>ui(e,i,[{k:'d',label:'Your contrast sheet says',opts:[['a','reference = CTRL, target = HD45Q'],['b','reference = HD45Q, target = CTRL']],val:'a'}],v=>{
+  const c=.8,h=.5,d=v.d==='a'?h-c:c-h;const row=(y,n,p)=>text(0,y+20,n)+rect(80,y,440*p,30,A)+rect(80+440*p,y,440*(1-p),30,G)+text(530,y+20,pc(p));
+  return svg(580,90,row(4,'CTRL',c)+row(50,'HD45Q',h),'Exon included in 80 percent of messages in control and 50 percent in HD45Q')+
+  `<p class="note">Orange: messages that include the exon.</p>`+verdict(`Change in inclusion = target − reference = ${sg(d)}`)+`<p>${v.d==='a'?'A negative value means the exon is included less in the disease cells.':'The biology is the same, but the sign has flipped. Read this by mistake as "more in disease" and your conclusion is backwards.'}</p>`}),
+
+reference:(e,i)=>ui(e,i,[{k:'t',label:'Transcript in the GTF file',opts:[['a','Transcript A: exons 1, 2, 3'],['b','Transcript B: exons 1, 3']],val:'a'}],v=>{
+  const a=v.t==='a';return `<h3>Genome (FASTA)</h3><p class="seq"><span class="k">ATGGCT</span><span class="i">gtaagt…ttgcag</span><span class="${a?'a':'g'}">GATTAC</span><span class="i">gtgagt…cttcag</span><span class="k">CCGTAA</span></p><h3>Transcript the pipeline writes out</h3><p class="seq"><span class="k">ATGGCT</span>${a?'<span class="a">GATTAC</span>':''}<span class="k">CCGTAA</span></p>`+
+  verdict(`${a?18:12} letters, introns removed`)+`<p class="note">Lower-case letters are introns. Each starts with GT and ends with AG, the donor and acceptor sites (GU and AG in RNA).</p>`}),
+
+fastqc:(e,i)=>ui(e,i,[{k:'l',label:'Which library?',opts:[['g','Library 1'],['f','Library 2'],['a','Library 3']],val:'f'}],v=>{
+  const n=15,q=[...Array(n)].map((_,j)=>v.l==='f'?37-Math.pow(j/14,2.4)*22:36-j*.25+(j?1:0)),ad=j=>v.l==='a'?Math.max(0,(j-6)*5):0;
+  return svg(560,250,q.map((y,j)=>rect(34+j*35,205-y*5,30,y*5,y>=28?'var(--qc)':y>=20?'var(--ev)':'var(--deu)')).join('')+[10,20,30].map(y=>line(30,205-y*5,560,205-y*5,'var(--line)',1)+text(0,210-y*5,y)).join('')+(v.l==='a'?`<path d="M${q.map((_,j)=>`${49+j*35} ${205-ad(j)*4.4}`).join('L')}" fill="none" stroke="var(--ink)" stroke-width="3"/>`+text(400,20,'adapter found (line)'):'')+text(34,232,'read start')+text(558,232,'read end','end')+text(0,14,'Quality'),'Typical base quality along the read')+
+  verdict({g:'Good quality all the way along. Nothing to worry about.',f:'Quality falls towards the end of the reads. This is common, and trimming removes the worst of it.',a:'Quality is fine, but the line shows adapter sequence building up at the read ends. The RNA fragments were shorter than the reads. Trimming will fix this.'}[v.l])}),
+
+trim:(e,i)=>ui(e,i,[{k:'q',label:'Quality cutoff',min:0,max:36,val:20},{k:'a',label:'Read runs into the adapter',check:1,val:true}],v=>{
+  const ins='GCTGAAGCTCATGTTCCAGAAGTTCCTGACTGG',ad='AGATCGGAAGAG',seq=v.a?ins+ad:ins+'CATTGACCTGAA',q=[...seq].map((_,j)=>j<20?37:Math.max(4,Math.round(37-(j-20)*1.35)));
+  let s=0,mx=0,cut=seq.length;for(let j=seq.length-1;j>=0;j--){s+=v.q-q[j];if(s<0)break;if(s>mx){mx=s;cut=j}}
+  const end=v.a?Math.min(cut,ins.length):cut;
+  return `<p class="seq">${[...seq].map((c,j)=>`<span class="${j<end?'k':'g'}">${c}</span>`).join('')}</p>`+svg(560,96,q.map((y,j)=>rect(j*12.4,80-y*2,10,y*2,j<end?K:G)).join('')+text(0,95,'quality of each base, start of the read on the left'),'Quality of each base')+
+  verdict(`Kept: ${end} of ${seq.length} bases.${end<20?' Too short, so Trim Galore throws away the whole read pair.':''}`)+`<p class="note">20 is Trim Galore's normal cutoff: a 1 in 100 chance that the base is wrong.</p>`}),
+
+strand:(e,i)=>ui(e,i,[{k:'f',label:'Fragments in the "forward" direction',min:0,max:100,val:4,fmt:x=>x+'%'}],v=>{
+  const f=v.f/100,r=1-f,c=f>=.8?'forward':r>=.8?'reverse':Math.abs(f-r)<=.1+1e-9?'unstranded':'undetermined';
+  return svg(560,64,box(0,14,560*f,34,A,f>.2?'forward '+pc(f):'')+box(560*f,14,560*r,34,K,r>.2?'reverse '+pc(r):'')+line(448,4,448,58,'var(--ink)',2,'4 4')+line(112,4,112,58,'var(--ink)',2,'4 4'),'Share of fragments in each direction')+verdict('The pipeline calls this library: '+c)+
+  `<p>${{forward:'At least 80% of fragments agree, so the call is clear.',reverse:'At least 80% of fragments agree, so the call is clear. Many common stranded kits give "reverse".',unstranded:'The two directions differ by 10 points or less, so the library kept no strand information.',undetermined:'Neither rule is met. The pipeline prints a warning and treats the sample as unstranded. It can be a sign of leftover genomic DNA, so investigate.'}[c]}</p>`}),
+
+star:(e,i)=>ui(e,i,[{k:'p',label:'Where the read starts in the RNA',min:0,max:350,step:5,val:210,fmt:x=>'base '+(x+1)}],v=>{
+  const L=150,E=300,p=v.p,a=Math.max(0,Math.min(L,E-p)),b=L-a,s=.6,x2=320,sc=.8;
+  let r='';if(a)r+=box(20+p*s,92,a*s,20,A,a>45?a:'');if(b)r+=box(x2+Math.max(0,p-E)*sc,92,b*sc,20,A,b>45?b:'');if(a&&b)r+=line(20+E*s,102,x2,102,A,3,'5 4');
+  return svg(560,130,line(20,45,540,45)+box(20,25,E*s,40,K,'Exon 1')+box(x2,25,200*sc,40,K,'Exon 2')+text(260,38,'intron','middle')+text(260,66,'2,000 bases','middle')+r+text(20,84,'the read'),'A read placed on two exons')+
+  verdict(`Written in the BAM file as ${a&&b?`${a}M2000N${b}M`:'150M'}`)+`<p>${a&&b?`${a} bases match exon 1, the alignment skips 2,000 bases of intron, then ${b} match exon 2. This is a <strong>junction read</strong>: direct proof that the two exons were joined.${Math.min(a,b)<8?' One side is under 8 bases, which is weak evidence. The LeafCutter route ignores junction reads like this one.':''}`:'All 150 bases sit inside one exon. The read tells you the exon is expressed, but nothing about what it was joined to.'}</p>`}),
+
+bam:(e,i)=>ui(e,i,[{k:'p',label:'Share of the reads used',min:5,max:100,step:5,val:50,fmt:x=>x+'%'},{k:'d',label:'Sequencing depth',opts:[['s','Shallow sample'],['d','Deep sample']],val:'s'}],v=>{
+  const k=v.d==='d'?.05:.011,f=x=>(1-Math.exp(-k*x)),X=x=>40+x*5,Y=y=>190-y*165;let pts='';for(let x=0;x<=100;x+=2)pts+=(x?'L':'M')+X(x)+' '+Y(f(x));
+  return svg(560,230,line(40,190,545,190)+line(40,15,40,190)+`<path d="${pts}" fill="none" stroke="var(--qc)" stroke-width="4"/><circle cx="${X(v.p)}" cy="${Y(f(v.p))}" r="8" fill="var(--accent)"/>`+text(40,212,'5% of reads')+text(545,212,'all reads','end')+text(48,16,'known junctions found'),'Junctions found against reads used')+
+  verdict(v.d==='d'?'The curve has gone flat. More sequencing would find few new junctions.':'Still climbing at 100%. Junctions are being missed, so weak splicing changes will be too.')}),
+
+salmon:(e,i)=>ui(e,i,[{k:'n',label:'Rounds of guessing',min:0,max:12,val:0}],v=>{
+  const lA=1200,lB=1000;let a=50,b=50;for(let j=0;j<v.n;j++){const wA=a/lA,wB=b/lB,s=wA/(wA+wB);a=30+60*s;b=10+60*(1-s)}
+  const row=(y,n,x,u,c)=>text(0,y+22,n)+rect(120,y,u*4,32,c)+rect(120+u*4,y,(x-u)*4,32,c+'" opacity=".45')+text(128+x*4,y+22,x.toFixed(1));
+  return `<p>100 reads: 30 can only come from A (they touch exon 2), 10 only from B (they jump from exon 1 to exon 3), and <strong>60 fit both</strong>. How should the 60 be shared?</p>`+svg(560,84,row(4,'Transcript A',a,v.n?30:0,A)+row(46,'Transcript B',b,v.n?10:0,K),'Estimated reads for each transcript')+
+  verdict(v.n===0?'Start: no idea, so split everything equally.':v.n<8?'Each round shares the 60 using the previous answer, then updates it.':'The answer has stopped changing. Salmon reports this.')+`<p class="note">Solid: reads that fit only one transcript. Pale: shared reads. This method is called expectation maximisation.</p>`}),
+
+dexseq:(e,i)=>ui(e,i,[{k:'g',label:'Whole gene in HD45Q',min:.5,max:3,step:.1,val:2,fmt:x=>x.toFixed(1)+' times CTRL'},{k:'x',label:'Exon 3 kept in HD45Q',min:5,max:100,step:5,val:100,fmt:x=>x+'% of messages'}],v=>{
+  const u=v.x/100,rows=[1,2,3,4,5].map(n=>['Bin '+n,100,100*v.g*(n===3?u:1),n===3]);
+  return bars(rows,320,'CTRL','HD45Q')+verdict(u<.75?'Bin 3 behaves differently from the rest of its gene: differential exon usage.':v.g>1.2||v.g<.85?'Every bin moves together. This is a change in gene expression, not in splicing, so DEXSeq does not report it.':'Little has changed.')+(u<.75&&Math.abs(v.g*u-1)<.12?'<p>Look at bin 3: its raw count has hardly changed. You would miss this if you compared that exon on its own.</p>':'')}),
+
+edger:(e,i)=>ui(e,i,[{k:'m',label:'Which edgeR table?',opts:[['x','expression.tsv: each exon on its own'],['u','results.tsv: each exon against its gene']],val:'x'}],v=>{
+  const l=[1,1.1,.9,-.4,1],d=l.map((x,j)=>v.m==='x'?x:x-l.filter((_,k)=>k!==j).reduce((a,b)=>a+b)/4),Y=120,s=60;
+  return svg(560,250,line(0,Y,560,Y)+d.map((x,j)=>{const big=v.m==='x'||j===3;return rect(25+j*110,x>0?Y-x*s:Y,70,Math.abs(x)*s,big?A:G)+text(60+j*110,x>0?Y-x*s-7:Y+Math.abs(x)*s+18,sg(x),'middle')+text(60+j*110,245,'Exon '+(j+1),'middle')}).join('')+text(0,14,'log2 fold change'),'Fold change of five exons')+
+  verdict(v.m==='x'?'All five exons differ between the groups, mostly because the whole gene went up.':'Compared with the rest of the gene, exon 4 stands out. That is the splicing signal.')}),
+
+rmats:(e,i)=>ui(e,i,[{k:'a',label:'CTRL inclusion reads',min:0,max:100,val:80},{k:'b',label:'CTRL skipping reads',min:0,max:100,val:10},{k:'c',label:'HD45Q inclusion reads',min:0,max:100,val:40},{k:'d',label:'HD45Q skipping reads',min:0,max:100,val:20}],v=>{
+  const psi=(I,S)=>I+S?(I/2)/(I/2+S):NaN,P=psi(v.a,v.b),Q=psi(v.c,v.d),n=x=>isNaN(x)?'none (no reads)':x.toFixed(2);
+  return svg(560,118,line(20,70,540,70)+box(20,52,110,36,K,'Exon 1')+box(225,52,110,36,A,'Exon 2')+box(430,52,110,36,K,'Exon 3')+`<path d="M130 52Q177 22 225 52M335 52Q382 22 430 52" fill="none" stroke="${A}" stroke-width="4"/><path d="M130 88Q280 135 430 88" fill="none" stroke="${G}" stroke-width="4"/>`+text(280,24,'inclusion: two junctions','middle')+text(558,114,'skipping: one junction','end'),'Two junctions support inclusion and one supports skipping')+
+  `<p>Inclusion gets two chances to be seen, so its reads are halved: PSI = (inclusion ÷ 2) ÷ (inclusion ÷ 2 + skipping).</p>`+verdict(`PSI: CTRL ${n(P)}, HD45Q ${n(Q)}. ${isNaN(P)||isNaN(Q)?'ΔPSI cannot be worked out.':'ΔPSI = '+sg(Q-P)}`)+
+  (v.a+v.b<10||v.c+v.d<10?'<p>With so few reads, one more read moves PSI a lot. Do not trust an event like this.</p>':'')}),
+
+leafcutter:(e,i)=>ui(e,i,[{k:'a',label:'HD45Q reads, exon 1 to 2',min:0,max:80,val:20},{k:'b',label:'HD45Q reads, exon 2 to 3',min:0,max:80,val:20},{k:'c',label:'HD45Q reads, exon 1 to 3',min:0,max:80,val:60}],v=>{
+  const tr=(y,n,r)=>{const m=80;return text(0,y-55,n,'start','font-weight:600')+line(20,y+12,540,y+12)+box(20,y,90,24,K,'1')+box(235,y,90,24,A,'2')+box(450,y,90,24,K,'3')+arc(110,235,y,24,r[0],m,A)+arc(325,450,y,24,r[1],m,A)+arc(110,450,y,58,r[2],m,G)};
+  const c=[40,40,20],h=[v.a,v.b,v.c],t=h.reduce((a,b)=>a+b),nm=['1 to 2','2 to 3','1 to 3'];
+  return svg(560,290,tr(100,'CTRL',c)+tr(245,'HD45Q',h),'Junction reads in each group')+`<div class="scroll"><table><tr><th>Intron</th><th>CTRL</th><th>HD45Q</th><th>Change</th></tr>${nm.map((n,j)=>`<tr><td>${n}</td><td>${pc(c[j]/100)}</td><td>${t?pc(h[j]/t):'–'}</td><td>${t?sg(h[j]/t-c[j]/100):'–'}</td></tr>`).join('')}</table></div>`+
+  verdict('The three introns share splice sites, so they form one cluster. Raise one and the shares of the others must fall.')}),
+
+aspli:(e,i)=>ui(e,i,[{k:'a',label:'Reads crossing from exon 1 into the intron',min:0,max:60,val:15},{k:'b',label:'Reads crossing from the intron into exon 2',min:0,max:60,val:15},{k:'j',label:'Reads joining exon 1 to exon 2',min:0,max:60,val:30}],v=>{
+  const s=v.a+v.b+2*v.j,p=s?(v.a+v.b)/s:NaN;
+  return svg(560,120,box(20,40,140,36,K,'Exon 1')+rect(160,40,240,36,A+`" opacity="${.12+.88*(p||0)}`)+box(400,40,140,36,K,'Exon 2')+text(280,63,'intron','middle','font-weight:600')+line(120,96,205,96,A,6)+line(355,96,440,96,A,6)+`<path d="M160 40Q280 -25 400 40" fill="none" stroke="${K}" stroke-width="4"/>`+text(162,116,v.a+' reads','middle')+text(398,116,v.b+' reads','middle')+text(280,30,v.j+' reads','middle'),'Reads at the edges of an intron')+
+  verdict(isNaN(p)?'No reads, so nothing can be said.':`Percent intron retention = ${pc(p)}`)+`<p>${v.a+v.b>10&&Math.min(v.a,v.b)*3<Math.max(v.a,v.b)?'The two edges disagree. A truly retained intron should have reads over both, so this may be something else, such as a message that ends early inside the intron.':'Reads over the edges mean that the intron is still there. Joining reads mean that it was removed.'}</p>`}),
+
+dtu:(e,i)=>ui(e,i,[{k:'p',label:'Smallest share worth keeping (min_feature_prop)',min:0,max:.5,step:.05,val:.1,fmt:x=>pc(x)}],v=>{
+  const t={T1:[62,58,65,40,38,35],T2:[25,30,24,44,47,50],T3:[11,12,10,13,9,12],T4:[2,0,3,1,4,2]},sum=[0,1,2,3,4,5].map(j=>Object.values(t).reduce((a,r)=>a+r[j],0));
+  const ok=r=>r.filter(x=>x>=10).length>=2&&r.filter((x,j)=>x/sum[j]>=v.p).length>=2,kept=Object.values(t).filter(ok).length;
+  return `<div class="scroll"><table><tr><th>Transcript</th><th>CTRL counts</th><th>HD45Q counts</th><th>Mean share</th></tr>${Object.entries(t).map(([n,r])=>`<tr class="${ok(r)?'':'out'}"><td>${n}</td><td>${r.slice(0,3).join(', ')}</td><td>${r.slice(3).join(', ')}</td><td>${pc(r.reduce((a,x,j)=>a+x/sum[j],0)/6)}</td></tr>`).join('')}</table></div>`+
+  verdict(`${kept} of 4 transcripts go on to be tested.${kept<2?' A gene with fewer than two transcripts left is dropped, because there is no mix left to compare.':''}`)+`<p class="note">A transcript needs a count of 10 or more in at least 2 samples, and this share or more in at least 2 samples.</p>`}),
+
+isa:(e,i)=>ui(e,i,[{k:'c',label:'Broken transcript in CTRL',min:0,max:100,val:20,fmt:x=>x+'%'},{k:'h',label:'Broken transcript in HD45Q',min:0,max:100,val:55,fmt:x=>x+'%'}],v=>{
+  const d=(v.h-v.c)/100,row=(y,n,p)=>text(0,y+22,n)+rect(80,y,4.6*(100-p),32,K)+rect(80+4.6*(100-p),y,4.6*p,32,A);
+  return svg(560,84,row(4,'CTRL',v.c)+row(46,'HD45Q',v.h),'Share of each transcript')+`<p class="note">Blue: makes the full protein. Orange: has an early stop codon, so the cell is likely to destroy it (nonsense-mediated decay, NMD).</p>`+
+  verdict(`dIF of the broken transcript = ${sg(d)}. ${Math.abs(d)>.1?'Large enough to be a switch.':'Below the 0.1 cutoff, so not a switch.'}`)+`<p>${d>.1?'Consequence: more of the gene\'s RNA is wasted in the disease cells. You could lose protein even if the total RNA of the gene has not changed.':d<-.1?'Consequence: more of the gene\'s RNA makes protein in the disease cells.':'It must also pass the statistical test (FDR below 0.05).'}</p>`}),
+
+suppa:(e,i)=>ui(e,i,[{k:'a',label:'T1, includes exon 2 (TPM)',min:0,max:50,val:30},{k:'b',label:'T2, includes exon 2 (TPM)',min:0,max:50,val:10},{k:'c',label:'T3, skips exon 2 (TPM)',min:0,max:50,val:20}],v=>{
+  const t=v.a+v.b+v.c,p=t?(v.a+v.b)/t:NaN,tr=(y,n,x,inc,ex)=>text(0,y+18,n)+line(50,y+13,440,y+13)+box(50,y,80,26,K,'1')+(inc?box(195,y,80,26,A,'2'):'')+box(340,y,ex?100:80,26,K,'3')+text(470,y+18,x+' TPM');
+  return svg(560,120,tr(4,'T1',v.a,1,1)+tr(46,'T2',v.b,1,0)+tr(88,'T3',v.c,0,0),'Three transcripts and their amounts')+verdict(t?`PSI of exon 2 = (${v.a} + ${v.b}) ÷ ${t} = ${p.toFixed(2)}`:'The gene is not expressed, so there is no PSI.')+`<p>SUPPA2 never looks at the reads. It adds up Salmon's estimates, so it is fast, but it can only see transcripts that are already in the GTF file.</p>`}),
+
+sashimi:(e,i)=>ui(e,i,[{k:'p',label:'Exon 2 included in HD45Q',min:0,max:100,step:5,val:35,fmt:x=>x+'% of messages'}],v=>{
+  const tr=(y,n,p,c)=>{const h=52,inc=Math.round(40*p),sk=Math.round(40*(1-p));return text(0,y-62,n,'start','font-weight:600')+rect(20,y-h,100,h,c)+rect(235,y-h*p,90,h*p,c)+rect(440,y-h,100,h,c)+arc2(120,y-h,235,y-h*p,inc,c)+arc2(325,y-h*p,440,y-h,inc,c)+`<path d="M120 ${y}Q280 ${y+70} 440 ${y}" fill="none" stroke="${c}" stroke-width="${sk?1+sk/8:0}"/>`+(sk?text(280,y+31,sk,'middle','font-weight:600'):'')+line(0,y,560,y)};
+  const arc2=(x1,y1,x2,y2,n,c)=>n?`<path d="M${x1} ${y1}Q${(x1+x2)/2} ${Math.min(y1,y2)-26} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${1+n/8}"/>`+text((x1+x2)/2,Math.min(y1,y2)-18,n,'middle','font-weight:600'):'';
+  return svg(560,330,tr(105,'CTRL',.85,K)+tr(255,'HD45Q',v.p/100,A)+[[20,100],[235,90],[440,100]].map(([x,w])=>rect(x,305,w,14,'var(--ink)')).join('')+line(20,312,540,312,'var(--ink)'),'Sashimi plot of three exons in two groups')+verdict(v.p<70?'Two signs agree: exon 2 has less coverage, and the arc that jumps over it carries more reads.':v.p>=80?'The two groups look alike.':'A small difference. Check that every replicate shows it.')}),
+
+multiqc:(e,i)=>ui(e,i,[['dx','DEXSeq (exons)',1],['ed','edgeR',1],['rm','rMATS',0],['lc','LeafCutter',0],['as','ASpli',0],['dt','DEXSeq DTU',0],['is','IsoformSwitchAnalyzeR',0],['su','SUPPA2',0]].map(([k,label,val])=>({k,label,check:1,val:!!val})),v=>{
+  const g=[['Exon counts',v.dx||v.ed],['Junction reads',v.rm||v.lc],['Transcript amounts',v.dt||v.is||v.su],['ASpli on its own',v.as]],n=g.filter(x=>x[1]).length,m=Object.values(v).filter(Boolean).length;
+  return `<div class="scroll"><table><tr><th>Line of evidence</th><th>Supports the gene?</th></tr>${g.map(x=>`<tr><td>${x[0]}</td><td>${x[1]?'yes':'no'}</td></tr>`).join('')}</table></div>`+verdict(`${m} ${m===1?'method calls':'methods call'} the gene, which makes ${n} independent ${n===1?'line':'lines'} of evidence.`)+`<p>${n>=2?'The gene appears in the Method Agreement table of the report.':'The gene does not appear in the Method Agreement table. It needs at least two lines.'} ${m>n&&n?'Methods that start from the same counts are counted once, because they can share the same mistake.':''}</p>`})
+};
+// ---------- the 19 stops. x,y: place on the map. line: which route it belongs to ----------
+const doi=(t,d)=>`<a href="https://doi.org/${d}">${t}</a>`;
+const stops=[
+{id:'inputs',x:50,y:240,name:'Your sheets',title:'Your sheets are read and checked',tool:'Samplesheet and contrast sheet',
+ text:`<p>You give the pipeline two small tables. The <strong>samplesheet</strong> has one row per sequencing run: the sample name, its two read files, the strandedness and the <strong>condition</strong> the sample belongs to. The <strong>contrast sheet</strong> says which condition to compare with which.</p><p>Everything is checked before any work starts. A misspelt column or a mixed-up condition stops the run at once, which is much better than failing six hours later.</p><p>In the contrast sheet, <code>reference</code> is the baseline and <code>target</code> is the group you are interested in. Every change is reported as target minus reference.</p>`,
+ in:['<code>samplesheet.csv</code>','<code>contrasts.csv</code>'],out:['A checked list of samples, passed to every later step'],
+ cls:'Six samples: three CTRL and three HD45Q. One contrast, <code>HD45Q_vs_CTRL</code>. Strandedness is set to <code>auto</code>.',log:['The checks happen inside Nextflow, so there is no job in the log'],
+ q:['A gene has ΔPSI = −0.30 for an exon in <code>HD45Q_vs_CTRL</code>. What does it mean?',['The exon is included less in HD45Q','The exon is included less in CTRL','The gene is expressed less in HD45Q'],0,'Target minus reference is negative, so the target (HD45Q) has the lower inclusion. PSI says nothing about how much the gene is expressed.']},
+
+{id:'reference',x:140,y:240,name:'Reference',title:'The reference genome is made ready',tool:'gffread, STAR, Salmon, SAMtools',
+ text:`<p>Reads mean nothing until you know where they came from. You supply two files: a <strong>FASTA</strong> file with the letters of the genome, and a <strong>GTF</strong> file that lists where every known gene, transcript and exon starts and ends.</p><p>The pipeline uses them to write out the sequence of every known transcript, with the introns cut out. It then builds an <strong>index</strong> for STAR (of the genome) and one for Salmon (of the transcripts). An index works like the one at the back of a book: it lets the tool jump to the right place without reading everything.</p>`,
+ in:['Genome sequence (<code>.fa</code>)','Gene annotation (<code>.gtf</code>)'],out:['Transcript sequences','STAR index and Salmon index','<code>annotation/</code>: tables of gene and transcript names'],
+ cls:'Only chromosome 4, with GENCODE v27 genes, so the indexes build quickly. For the whole human genome the STAR index needs about 30 GB of memory.',log:['GUNZIP_FASTA','GUNZIP_GTF','MAKE_TRANSCRIPTS_FASTA','STAR_GENOMEGENERATE','SALMON_INDEX','GFFREAD_TX2GENE'],
+ q:['A new exon is missing from the GTF file. Which kind of method can never report it?',['Methods that work from known transcripts, such as SUPPA2','Methods that work from junction reads, such as LeafCutter','Neither: all methods depend on the GTF equally'],0,'Salmon and SUPPA2 only know the transcripts in the GTF. LeafCutter works from junctions found in the reads, so it can see new ones.']},
+
+{id:'fastqc',x:230,y:240,name:'FastQC',title:'Read quality is checked',tool:'cat, then FastQC',
+ text:`<p>If a sample was sequenced more than once, its files are first joined into one.</p><p>FastQC then looks at the raw reads and reports how trustworthy they are. For every position it shows the <strong>quality score</strong>: 20 means a 1 in 100 chance that the letter is wrong, 30 means 1 in 1,000. It also looks for adapters, which are artificial pieces of DNA added in the lab.</p><p>FastQC changes nothing. It only tells you what you have.</p>`,
+ in:['Raw reads (<code>.fastq.gz</code>)'],out:['<code>fastqc/</code>: one report for each read file'],
+ cls:'Runs on all 12 files. Each sample has one pair of files, so nothing needs joining. A few FastQC warnings are normal for RNA-seq.',log:['CAT_FASTQ (only for samples with several runs)','FASTQC'],
+ q:['FastQC reports that quality drops at the ends of the reads. What should you do first?',['Throw the sample away','Carry on: the next step trims poor ends','Lower the quality score needed in FastQC'],1,'A drop at the ends is common, and Trim Galore removes poor bases. Compare the FastQC reports from before and after trimming.']},
+
+{id:'trim',x:320,y:240,name:'Trim Galore',title:'Bad ends and adapters are cut off',tool:'Trim Galore',
+ text:`<p>Two things at the end of a read can harm the alignment: low-quality letters, which may be wrong, and adapter sequence, which is not from the cell at all. Trim Galore finds and removes both. If a read becomes too short, the pair is dropped.</p><p>This matters for splicing. A read that crosses a junction may have only a few letters on the far side. If those letters are wrong, the junction is lost or, worse, a false one is made.</p>`,
+ in:['Raw reads'],out:['Trimmed reads, passed on to the next steps','<code>trimgalore/</code>: a report for each file, and FastQC run again on the trimmed reads'],
+ cls:'Runs with its normal settings. The trimmed reads are not saved unless you set <code>save_trimmed: true</code>.',log:['TRIMGALORE'],
+ q:['Why do reads sometimes contain adapter sequence?',['The sequencer made random errors','The RNA fragment was shorter than the read, so sequencing ran past its end','The adapter is part of the gene'],1,'With 150-base reads, a 100-base fragment leaves 50 bases of adapter on the end.']},
+
+{id:'strand',x:410,y:240,name:'Strandedness',title:'The strand of the library is worked out',tool:'fq and Salmon',
+ text:`<p>DNA has two strands, and genes can lie on either. Some lab kits remember which strand each RNA came from (a <strong>stranded</strong> library) and some do not. If two genes overlap on opposite strands, only a stranded library can tell their reads apart.</p><p>When the samplesheet says <code>auto</code>, the pipeline takes a million read pairs, lets Salmon match them to known transcripts, and counts which way round they lie. Every later counting step uses the answer.</p>`,
+ in:['Trimmed reads from samples set to <code>auto</code>'],out:['A label for each sample: forward, reverse or unstranded'],
+ cls:'Every sample is <code>auto</code>. The library is strand-specific, so expect the same stranded answer for all six samples. If one differs, find out why.',log:['FQ_SUBSAMPLE','SALMON_QUANT (inside INFER_STRANDEDNESS)'],
+ q:['A library is really "reverse", but someone types "forward" in the samplesheet. What happens?',['Nothing, strand is only a label','Most reads are counted against the wrong strand and thrown away','The pipeline always corrects it'],1,'Counting tools ignore reads that seem to come from the wrong strand, so the counts collapse. This is why <code>auto</code> is the safer choice.']},
+
+{id:'star',x:500,y:240,name:'STAR',title:'Reads are placed on the genome',tool:'STAR',
+ text:`<p>STAR finds where each read belongs. This is harder than it sounds, because the introns are gone from the RNA but are still there in the genome. A read that crosses from one exon to the next has to be <strong>split in two</strong> and placed on either side of a gap that may be thousands of letters long. STAR was built to do this.</p><p>The pipeline runs STAR in <strong>two passes</strong>. The first finds junctions, including new ones. The second aligns the reads again with that knowledge, so junctions with little support are found more reliably.</p>`,
+ in:['Trimmed reads','STAR index'],out:['<code>star_salmon/log/*.Log.final.out</code>: how many reads aligned','<code>star_salmon/log/*.SJ.out.tab</code>: every junction found','Alignments to the genome, and to the transcripts for Salmon'],
+ cls:'Aligns to chromosome 4 only. The reads were picked because they align there, so a very high alignment rate is expected. It does not mean the library is unusually good.',log:['STAR_ALIGN'],ref:doi('Dobin et al., STAR','10.1093/bioinformatics/bts635'),
+ q:['In a BAM file, what does <code>90M2000N60M</code> tell you?',['60 bases failed quality control','The read crosses a junction, with a 2,000-base intron between the two parts','The read has 2,000 mismatches'],1,'M is matched and N is skipped. The skipped part is the intron, so this read is direct evidence of splicing.']},
+
+{id:'bam',x:590,y:240,name:'SAMtools, RSeQC',title:'Alignments are sorted and checked',tool:'SAMtools and RSeQC',
+ text:`<p>SAMtools puts the alignments in order along the chromosome and builds an index, so that other tools can jump straight to one gene. It also counts how many reads aligned.</p><p>RSeQC then answers a question that decides how far you can trust a splicing study: <strong>did we sequence enough?</strong> It counts the junctions found with 5% of the reads, 10%, and so on up to all of them. If the curve goes flat, you have found nearly all there is to find.</p>`,
+ in:['STAR alignments'],out:['<code>star_salmon/*_sorted.bam</code> and <code>.bai</code>: open these in IGV','<code>star_salmon/samtools_stats/</code>','<code>star_salmon/rseqc/junction_saturation/</code>'],
+ cls:'You use these BAM files to look at <em>HTT</em> by eye. There are about 1.2 million read pairs per sample, all from chromosome 4.',log:['SAMTOOLS_SORT','SAMTOOLS_INDEX','SAMTOOLS_STATS','RSEQC_JUNCTIONSATURATION'],ref:doi('Wang et al., RSeQC','10.1093/bioinformatics/bts356'),
+ q:['The junction curve is still climbing steeply at 100% of the reads. What does it mean?',['The sample is contaminated','Deeper sequencing would find more junctions, so some changes are being missed','The aligner is broken'],1,'Counting genes can work with modest depth, but splicing rests on the small fraction of reads that cross junctions.']},
+
+{id:'salmon',x:600,y:425,name:'Salmon, tximport',title:'Transcripts are counted',tool:'Salmon, then tximport',
+ text:`<p>The transcripts of one gene share most of their exons, so most reads fit several of them. Salmon works out the most likely amount of each transcript by guessing, sharing out the reads, and improving the guess until it settles.</p><p>By default the pipeline does this <strong>twice</strong>. One route uses STAR's alignments to the transcripts. The other gives the trimmed reads straight to Salmon. Two routes let you see whether an answer depends on how the reads were matched.</p><p><strong>tximport</strong> then gathers all samples into tables of counts and of <strong>TPM</strong> (transcripts per million), which can be compared between samples.</p>`,
+ in:['Trimmed reads and the Salmon index','STAR alignments to the transcripts'],out:['<code>star_salmon/tximport/</code> (the direct route writes to <code>salmon/tximport/</code>)','<code>salmon.merged.transcript_tpm.tsv</code>: the amount of every transcript in every sample'],
+ cls:'We set <code>pseudo_aligner: \'\'</code>, so only the STAR route runs and there is one set of transcript results, in <code>star_salmon/</code>. That saves time.',log:['SALMON_QUANT_STAR','SALMON_QUANT_SALMON (direct route only)','TXIMETA_TXIMPORT'],ref:doi('Patro et al., Salmon','10.1038/nmeth.4197'),
+ q:['Why can Salmon not simply count the reads of each transcript?',['Most reads fit more than one transcript of the same gene','Transcripts are too short','The reads have already been thrown away'],0,'Only reads that touch something unique, such as a junction found in one transcript, can be assigned with certainty. The others are shared out by probability.']},
+
+{id:'dexseq',x:760,y:150,line:'deu',name:'DEXSeq',title:'Does one exon change more than its gene?',tool:'DEXSeq (differential exon usage)',
+ text:`<p>Different transcripts often use exons with slightly different edges. DEXSeq first cuts every gene into <strong>counting bins</strong>, so that each piece is either fully in or fully out of a transcript. It then counts the reads in each bin.</p><p>Next it asks, for each bin: <em>given what the rest of this gene is doing, is this piece used more or less in one condition?</em> If the whole gene doubles, every bin doubles and nothing is reported. If one bin falls behind the others, that is differential exon usage.</p>`,
+ in:['Sorted BAM files','GTF cut into bins'],out:['<code>star_salmon/dexseq_exon/results/HD45Q_vs_CTRL.dexseq.results.tsv</code>: one row per bin','<code>…dexseq.gene_qvalues.tsv</code>: one value per gene','<code>…dexseq.plots.pdf</code>: the top 10 genes'],
+ cls:'On by default. Start with the <code>.annotated.tsv</code> copies, which have gene names added.',log:['DEXSEQ_PREPAREANNOTATION','DEXSEQ_COUNT','DEXSEQ_EXON'],ref:doi('Anders et al., DEXSeq','10.1101/gr.133744.111'),
+ q:['A gene is three times higher in HD45Q and every bin rises three times. What does DEXSeq report?',['Every bin is significant','Nothing: usage has not changed','Only the first bin'],1,'This is differential expression, not splicing. DEXSeq looks for bins that do not follow their gene.']},
+
+{id:'edger',x:850,y:195,line:'deu',name:'edgeR',title:'The same question, asked another way',tool:'featureCounts, then edgeR',
+ text:`<p>featureCounts counts the reads on each exon, and edgeR tests them. The question is the same as DEXSeq's, but the counting and the statistics differ, so it is a useful second opinion.</p><p>Take care here: edgeR writes <strong>several tables</strong>. One tests each exon on its own, so it lights up whenever the whole gene changes. Another compares each exon with the other exons of its gene. For splicing you want the second kind.</p>`,
+ in:['Sorted BAM files','Exons from the GTF'],out:['<code>star_salmon/edger/…diffsplice.results.tsv</code>: exon usage, one row per exon','<code>…diffsplice.simes.tsv</code>: one result per gene, best when only one or two exons change','<code>…diffsplice.gene.tsv</code>: one result per gene, best when many exons change','<code>…diffsplice.expression.tsv</code>: expression of each exon, <strong>not</strong> splicing'],
+ cls:'On by default.',log:['SUBREAD_FLATTENGTF','SUBREAD_FEATURECOUNTS','CSVTK_JOIN','EDGER_DIFFSPLICE'],ref:doi('Robinson et al., edgeR','10.1093/bioinformatics/btp616'),
+ q:['Which edgeR file should you open to look for splicing changes?',['<code>expression.tsv</code>','<code>results.tsv</code> or <code>simes.tsv</code>','Any of them, they hold the same test'],1,'<code>results.tsv</code> compares each exon with its gene, and <code>simes.tsv</code> sums that up per gene. <code>expression.tsv</code> also reacts to plain expression changes.']},
+
+{id:'aspli',x:760,y:240,line:'deu',name:'ASpli',title:'Do exon and junction evidence agree?',tool:'ASpli (off by default)',
+ text:`<p>ASpli cuts genes into bins as DEXSeq does, but it also makes bins for the <strong>introns</strong>, and it counts junctions and the reads that cross exon edges. It then looks for places where the different kinds of evidence point to the same change.</p><p>It is a good choice when you care about <strong>retained introns</strong>, which most other methods see poorly. It is slower and needs a lot of memory, because it loads each BAM file in full.</p>`,
+ in:['Sorted BAM files','GTF'],out:['<code>star_salmon/aspli/HD45Q_vs_CTRL/…integrated_signals.tsv</code>','<code>…_integrated_signals/integratedSignals.html</code>: a table you can click through'],
+ cls:'Off. To add it, put <code>aspli: true</code> in <code>params.yaml</code>.',log:['ASPLI_COUNTS','ASPLI_DU'],ref:doi('Mancini et al., ASpli','10.1093/bioinformatics/btab141'),
+ q:['Which reads show that an intron has been kept?',['Reads that jump from exon 1 to exon 2','Reads that run without a gap from an exon into the intron','Reads that do not align'],1,'A read across the exon-intron edge can only exist if the intron was still there. Reads that jump show that it was removed.']},
+
+{id:'rmats',x:850,y:285,line:'ev',name:'rMATS',title:'Do the classic splicing events change?',tool:'rMATS',
+ text:`<p>rMATS looks for the five patterns you met in the lecture: skipped exon (SE), alternative 5′ and 3′ splice sites (A5SS, A3SS), mutually exclusive exons (MXE) and retained intron (RI). It takes them from the GTF and from new combinations of known splice sites in your reads.</p><p>For each event it counts reads that support <strong>inclusion</strong> and reads that support <strong>skipping</strong>, turns them into PSI, and tests whether PSI differs between the groups.</p><p>The test asks only whether the difference is larger than 0.01%, so a tiny change can be significant. Always filter on the <strong>size</strong> of the change too, for example ΔPSI of at least 0.1.</p>`,
+ in:['Sorted BAM files','GTF'],out:['<code>star_salmon/rmats/HD45Q_vs_CTRL/SE.MATS.JC.txt</code>, and one file for each other event type','Files ending <code>JC</code> count junction reads only. <code>JCEC</code> also counts reads inside the exon'],
+ cls:'On by default. HD45Q is <code>SAMPLE_1</code> and CTRL is <code>SAMPLE_2</code>, so <code>IncLevelDifference</code> is HD45Q minus CTRL.',log:['RMATS_PREP','CREATEBAMLIST','RMATS_POST'],ref:doi('Shen et al., rMATS','10.1073/pnas.1419161111'),
+ q:['An event has FDR = 0.001 and ΔPSI = 0.01. What is the best reading?',['A strong and important change','A real but very small change, probably not worth following up','A mistake in the software'],1,'FDR says how sure we are that there is a difference. ΔPSI says how big it is. You need both.']},
+
+{id:'leafcutter',x:760,y:330,line:'ev',name:'LeafCutter',title:'Which introns are removed, and how often?',tool:'regtools, then LeafCutter (off by default)',
+ text:`<p>LeafCutter turns the question round. Instead of exons, it looks at the <strong>introns that were cut out</strong>, shown by junction reads. Introns that share a splice site compete with each other, so they are grouped into a <strong>cluster</strong>. The test asks whether the shares within a cluster change.</p><p>Because junctions are taken from the reads, LeafCutter can find splicing that nobody has described before. The weak point is that it sees nothing without a junction, so it cannot detect a retained intron directly.</p>`,
+ in:['Junction reads from the BAM files'],out:['<code>star_salmon/leafcutter/HD45Q_vs_CTRL_cluster_significance.txt</code>: is the cluster changing?','<code>…_effect_sizes.txt</code>: how much each intron changes'],
+ cls:'Switched on with <code>leafcutter: true</code>. It normally wants 5 samples per group and we have 3, so the class file lowers <code>leafcutter_ds_min_samples_per_intron</code> to 3. The authors have checked the p-values only down to 4 per group, so treat ours with care.',log:['REGTOOLS_JUNCTIONSEXTRACT_FR, _RF or _XS (it depends on strand)','LEAFCUTTER_CLUSTERREGTOOLS','LEAFCUTTER_DIFFERENTIALSPLICING'],ref:doi('Li et al., LeafCutter','10.1038/s41588-017-0004-9'),
+ q:['What makes LeafCutter good at finding new splicing?',['It uses longer reads','It groups junctions found in the reads and does not need them to be in the GTF','It ignores replicates'],1,'The GTF is used only afterwards, to add gene names to the clusters.']},
+
+{id:'suppa',x:850,y:375,line:'ev',name:'SUPPA2',title:'Events worked out from transcript amounts',tool:'SUPPA2',
+ text:`<p>SUPPA2 reports events like those of rMATS, but gets there by a different road. First it lists all events that the GTF makes possible, and which transcripts include or skip each one. Then it adds up <strong>Salmon's TPM values</strong> to get PSI. No reads are counted again, so it is very fast.</p><p>To judge a change, it compares it with the differences seen between replicates of genes at a similar expression level. It then groups events that change in the same way. It also covers alternative first and last exons (AF, AL).</p>`,
+ in:['Table of transcript TPM','GTF'],out:['<code>star_salmon/suppa/diffsplice/per_local_event/*.dpsi</code>: ΔPSI and p-value for each event','<code>…/per_isoform/*.dpsi</code>: the same for whole transcripts','The same files under <code>salmon/suppa/</code> if the direct Salmon route runs'],
+ cls:'On by default. The pipeline normally treats replicates as matched pairs. Nothing links <code>CTRL_rep1</code> to <code>HD45Q_rep1</code>, so we set <code>diffsplice_paired: false</code>.',log:['SUPPATPM_STAR_SALMON','SUPPA_GENERATEEVENTS_IOE','SUPPA_PSIPEREVENT','SUPPA_DIFFSPLICE','SUPPA_CLUSTEREVENTS'],ref:doi('Trincado et al., SUPPA2','10.1186/s13059-018-1417-1'),
+ q:['SUPPA2 finds an event that rMATS does not. What should you check first?',['Whether the reads show the junctions, for example in a sashimi plot','Whether your computer is fast enough','Nothing, SUPPA2 is always right'],0,'SUPPA2 relies on estimated transcript amounts. Looking at the junction reads tells you whether there is direct evidence.']},
+
+{id:'dtu',x:760,y:420,line:'dtu',name:'DEXSeq DTU',title:'Does the mix of transcripts change?',tool:'DRIMSeq, DEXSeq and stageR (differential transcript usage)',
+ text:`<p>This route compares whole transcripts. Three tools take turns:</p><p><strong>DRIMSeq</strong> removes transcripts that are too rare to test. Fewer hopeless tests means more power for the rest. <strong>DEXSeq</strong> then does what it did for exons, but with each transcript in place of a bin: does this transcript's share of its gene change?</p><p><strong>stageR</strong> tests in two stages. First, which <em>genes</em> change? Then, only within those genes, which <em>transcripts</em>? This keeps false positives under control.</p>`,
+ in:['Salmon counts for each transcript'],out:['<code>star_salmon/dexseq_dtu/results/dexseq/</code>: one row per transcript','<code>star_salmon/dexseq_dtu/results/stager/getAdjustedPValues.HD45Q_vs_CTRL.tsv</code>: the list to use','The same files under <code>salmon/</code> if the direct Salmon route runs'],
+ cls:'On by default. A gene is also kept only if its total count is 10 or more in at least 4 of our 6 samples. For the <em>C. elegans</em> run, the stageR step needs the one-line fix in Practical 1, because worm transcript names have dots inside them.',log:['DRIMSEQ_DMFILTER','DEXSEQ_DTU','STAGER'],ref:doi('Love et al., transcript usage workflow','10.12688/f1000research.15398.3'),
+ q:['Why remove rare transcripts before testing?',['They are always errors','They give unreliable shares and add tests that cannot succeed','DEXSeq can test only two transcripts'],1,'Every extra test makes the multiple-testing correction harsher. Dropping tests with no chance helps the real changes stand out.']},
+
+{id:'isa',x:850,y:465,line:'dtu',name:'IsoformSwitchAnalyzeR',title:'What does the switch do to the protein?',tool:'IsoformSwitchAnalyzeR',
+ text:`<p>The other methods tell you <em>that</em> splicing changes. This one also asks <strong>so what?</strong> It finds genes where one transcript takes over from another. It then compares the two: does the switch keep an intron, change the protein sequence, or create an early stop codon that leads to nonsense-mediated decay (NMD)?</p><p>It measures the <strong>isoform fraction (IF)</strong>, a transcript's share of its gene, and <strong>dIF</strong>, the change in that share. A switch needs dIF above 0.1 and an FDR below 0.05.</p>`,
+ in:['Salmon results','GTF and transcript sequences'],out:['<code>isoformswitchanalyzer/HD45Q_vs_CTRL/results/</code>: a plot for each top gene','<code>isoformswitchanalyzer_isoformfeatures.csv</code>: the full table'],
+ cls:'On by default. It reads the Salmon results from the STAR route. If both routes run, it uses the direct one instead. With so few genes on chromosome 4 it may find few switches, or none.',log:['ISOFORMSWITCHANALYZER'],ref:doi('Vitting-Seerup and Sandelin, IsoformSwitchAnalyzeR','10.1093/bioinformatics/btz247'),
+ q:['The total RNA of a gene is unchanged, but it switches to a transcript marked for NMD. What could happen?',['Less protein','More protein','Nothing, because expression is unchanged'],0,'Transcripts with an early stop are usually destroyed before they make much protein. A normal expression analysis would miss this.']},
+
+{id:'bigwig',x:760,y:60,line:'qc',name:'bigWig files',title:'Coverage files for a genome browser',tool:'BEDTools and bedGraphToBigWig (off by default)',
+ text:`<p>A BAM file holds every read, so it is large. Often you only want to see how <em>high</em> the reads pile up along a gene. A <strong>bigWig</strong> file stores just that height at each position. It is small and opens quickly in a genome browser such as IGV or UCSC.</p><p>The pipeline makes one file for each strand, so genes that overlap on opposite strands can be told apart. A bigWig shows coverage only. To see the junctions you still need the BAM file.</p>`,
+ in:['Sorted BAM files'],out:['<code>star_salmon/bigwig/*.forward.bigWig</code>','<code>star_salmon/bigwig/*.reverse.bigWig</code>'],
+ cls:'Off, because our chromosome 4 BAM files are small enough to open directly. To make them, set <code>skip_bigwig: false</code>.',log:['BEDTOOLS_GENOMECOV_FORWARD','BEDTOOLS_GENOMECOV_REVERSE','UCSC_BEDGRAPHTOBIGWIG'],ref:doi('Kent et al., bigWig','10.1093/bioinformatics/btq351'),
+ q:['You want to see which exons are joined together. Which file do you load in IGV?',['bigWig','BAM','GTF'],1,'Only the BAM file keeps the split reads that show the joins. A bigWig stores heights, and a GTF stores only known genes.']},
+
+{id:'sashimi',x:850,y:105,line:'qc',name:'Sashimi plots',title:'See the splicing for yourself',tool:'MISO sashimi_plot',
+ text:`<p>A sashimi plot shows one gene in every sample. The filled shapes show how many reads cover each exon. The <strong>arcs</strong> show reads that jump from one exon to another, and the number on an arc says how many.</p><p>Statistics give you a list, but your eyes should have the last word. Before you believe a result, check that the arcs change, that every replicate shows it, and that there are enough reads.</p><p>The pipeline draws only the genes you ask for.</p>`,
+ in:['Sorted BAM files','Gene IDs in <code>miso_genes</code>'],out:['<code>misopy/sashimi/*.pdf</code>: one plot per gene'],
+ cls:'Switched off with <code>sashimi_plot: false</code>, because MISO is slow. You draw sashimi plots yourself in IGV from the sorted BAM files. If you use this step elsewhere, change <code>miso_genes</code>, because the default genes are on the human X chromosome.',log:['MISOPY_INDEX','MISOPY_RUN','MISOPY_SETTINGS','MISOPY_SASHIMIPLOT'],ref:doi('Katz et al., MISO','10.1038/nmeth.1528'),
+ q:['One HD45Q replicate shows a skipped exon and the other two do not. What do you conclude?',['The exon is skipped in Huntington\'s disease','The evidence is weak, because replicates should agree','The plot has been drawn wrongly'],1,'One sample may differ for many reasons. A change caused by the condition should appear in all of its replicates.']},
+
+{id:'multiqc',x:1120,y:285,name:'MultiQC',title:'Everything in one report',tool:'MultiQC',
+ text:`<p>By now there are hundreds of files. MultiQC gathers the important numbers into one web page. <strong>Open this first.</strong> Look at the quality sections before the splicing ones, because a bad sample can spoil every result below it.</p><p>The Splicing section counts what each method found, and its <strong>Method Agreement</strong> table lists genes supported by at least two <em>independent</em> kinds of evidence. The counts of different methods cannot be compared directly: one counts exons, another events, another transcripts.</p>`,
+ in:['Reports and result tables from the steps before it'],out:['<code>multiqc/multiqc_report.html</code>: copy it to your own computer and open it'],
+ cls:'Check that all six samples look alike, using the PSI PCA in the SUPPA2 section. Does any sample sit apart from its group? Then look at Design Check, which warns about small groups, and at Method Agreement.',log:['CUSTOM_SPLICINGSUMMARY','MULTIQC'],ref:doi('Ewels et al., MultiQC','10.1093/bioinformatics/btw354'),
+ q:['DEXSeq DTU, IsoformSwitchAnalyzeR and SUPPA2 all call the same gene. How strong is that?',['Three independent findings','One line of evidence, because all three start from Salmon\'s estimates','No evidence at all'],1,'If Salmon is wrong about a gene, all three are wrong together. Support from junction reads or exon counts would add much more.']}
+];
+const finalQ=[
+['Is an unannotated splice site used more in HD45Q neurons?',['LeafCutter','SUPPA2','DEXSeq DTU'],0,'LeafCutter builds its clusters from the junctions in the reads. SUPPA2 and DEXSeq DTU know only the transcripts in the GTF.'],
+['Is exon 7 of my gene skipped more often, and by how much?',['FastQC','rMATS','edgeR expression table'],1,'A skipped exon is a classic event. rMATS gives ΔPSI and an FDR for it.'],
+['Is an intron being kept in the finished message?',['LeafCutter','ASpli','Trim Galore'],1,'ASpli counts reads inside introns and across their edges. LeafCutter sees only introns that were removed. rMATS also has a retained intron table.'],
+['Will the change create an early stop codon and trigger NMD?',['IsoformSwitchAnalyzeR','DEXSeq exon usage','SAMtools'],0,'It predicts the consequences of a switch, including NMD, retained introns and changes to the protein sequence.'],
+['Is any part of the gene used differently, even if I cannot name the event?',['DEXSeq exon usage','STAR','bigWig files'],0,'DEXSeq tests every counting bin against the rest of its gene, whatever kind of event caused the change.']
+];
+// ---------- page logic ----------
+const $=s=>document.querySelector(s),KEY='rnasplice-tutorial-v1';
+const CLASS={aligner:'star_salmon',pseudo:'',leafcutter:true,aspli:false,sashimi:false,bigwig:false},DEF={...CLASS,pseudo:'salmon',leafcutter:false,sashimi:true};
+let st={set:{...CLASS},ans:{},seen:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)st={set:o.set&&'sashimi' in o.set?{...CLASS,...o.set}:{...CLASS},ans:o.ans||{},seen:o.seen||{}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+// the same rules as getInputRoutes() in the pipeline, for a FASTQ samplesheet
+function runs(s){const star=s.aligner!=='skip',viaStar=s.aligner==='star_salmon',direct=s.pseudo==='salmon',any=star||direct,tx=viaStar||direct;
+  return{inputs:any,reference:any,fastqc:any,trim:any,strand:any,star,bam:star,salmon:tx,dexseq:star,edger:star,aspli:star&&s.aspli,rmats:star,leafcutter:star&&s.leafcutter,suppa:tx,dtu:tx,isa:tx,bigwig:star&&s.bigwig,sashimi:star&&s.sashimi,multiqc:any,viaStar,direct}}
+const col={qc:'var(--qc)',deu:'var(--deu)',ev:'var(--ev)',dtu:'var(--dtu)'};
+$('#key').innerHTML=[['deu','exon usage'],['ev','splicing events and junctions'],['dtu','transcript usage'],['qc','quality and pictures']].map(([k,t])=>`<span style="color:${col[k]};font-weight:700">${t}</span>`).join(', ')+'. These match the line colours of the official pipeline map. A faded stop does not run with your settings.';
+let cur='inputs';
+function map(){const r=runs(st.set),P=(d,c,on)=>`<path d="${d}" stroke="${c}" class="${on?'':'off'}" ${on?'':'opacity=".3"'}/>`,I='var(--ink)';let h='';
+  h+=P('M50 240H410',I,r.inputs)+P('M410 240H590',I,r.star)+P('M410 240C410 340 440 425 520 425H600',I,r.direct)+P('M500 240C500 330 520 425 600 425',I,r.viaStar);
+  for(const s of stops)if(s.line){const tx=['suppa','dtu','isa'].includes(s.id),y0=tx?425:240,x0=tx?600:590,c=col[s.line];
+    h+=P(`M${x0} ${y0}H${x0+40}C${x0+90} ${y0} ${x0+60} ${s.y} ${x0+120} ${s.y}H${s.x}`,c,r[s.id]);
+    if(s.line!=='qc')h+=P(`M${s.x} ${s.y}H1040C1085 ${s.y} 1050 285 1090 285H1120`,c,r[s.id])}
+  h+=stops.map(s=>{const trunk=!s.line,x=trunk?s.x:s.x,lab=s.id==='multiqc'?[s.x,s.y+34,'middle']:s.id==='salmon'?[s.x,s.y+34,'middle']:trunk?[s.x,s.y+(['inputs','fastqc','strand','star'].includes(s.id)?-20:34),'middle']:[s.x+14,s.y-10,'start'];
+    return `<a href="#${s.id}" class="${r[s.id]?'':'off'} ${st.seen[s.id]?'seen':''} ${s.id===cur?'now':''}" ${s.id===cur?'aria-current="step"':''}><rect x="${lab[2]==='start'?s.x-14:s.x-44}" y="${s.y-26}" width="${lab[2]==='start'?130:88}" height="${lab[2]==='start'?38:64}" fill="transparent"/><circle cx="${s.x}" cy="${s.y}" r="9"/><text x="${lab[0]}" y="${lab[1]}" text-anchor="${lab[2]}">${s.name}</text></a>`}).join('');
+  $('#map').innerHTML=`<svg viewBox="0 30 1190 455" role="group" aria-label="Map of the pipeline with ${stops.length} stops">${h}</svg>`}
+function settings(){const s=st.set,r=runs(s);$('#s-aligner').value=s.aligner;$('#s-pseudo').value=s.pseudo;for(const k of['leafcutter','aspli','sashimi','bigwig'])$('#s-'+k).checked=s[k];
+  const y=[];if(s.aligner==='star')y.push('aligner: star');if(s.aligner==='skip')y.push('skip_alignment: true');if(!s.pseudo)y.push("pseudo_aligner: ''");if(s.leafcutter)y.push('leafcutter: true');if(s.aspli)y.push('aspli: true');if(!s.sashimi)y.push('sashimi_plot: false');if(s.bigwig)y.push('skip_bigwig: false');
+  const n=stops.filter(x=>r[x.id]).length;let m='';
+  if(!r.inputs)m='<strong>No splicing analysis would run.</strong> You have switched off both STAR and Salmon, so your reads would not be used.';
+  else if(s.aspli&&!r.star)m='<strong>The pipeline would stop with an error.</strong> ASpli needs alignments, and you have skipped STAR.';
+  else m=`<strong>${n} of ${stops.length} stops run.</strong> ${!r.star?'Without STAR there are no alignments, so only the transcript methods are left. ':''}${!r.salmon?'Without Salmon the transcript methods are lost. ':''}${s.aligner==='star_salmon'&&s.pseudo?'Salmon runs twice, once for each route. ':''}`+(y.length?'In <code>params.yaml</code>:':'This needs no extra lines in <code>params.yaml</code>.');
+  $('#setmsg').innerHTML=m+(y.length?`<pre>${y.join('\n')}</pre>`:'');
+  stops.forEach(x=>{$('#stop-'+x.id+' .skip').hidden=!!r[x.id]});map();save()}
+function quiz(el,key,[q,o,right,why]){
+  el.innerHTML=`<h3>${q}</h3><div class="opts">${o.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;
+  const show=()=>{const a=st.ans[key];el.querySelectorAll('button').forEach((b,i)=>b.className=a===i?(i===right?'yes':'no'):'');el.querySelector('.fb').innerHTML=a==null?'':a===right?'<strong>Correct.</strong> '+why:'<strong>Not quite.</strong> Try another answer.'};
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.ans[key]=+b.dataset.i;save();show();score()});show()}
+const total=stops.length+finalQ.length;
+function score(){const n=stops.filter(s=>st.ans[s.id]===s.q[2]).length+finalQ.filter((q,i)=>st.ans['f'+i]===q[2]).length;$('#score').textContent=`${n} of ${total} questions answered correctly.${n===total?' You know this pipeline.':''}`}
+const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+$('#stops').innerHTML=stops.map((s,i)=>`<section class="stop" id="stop-${s.id}" hidden tabindex="-1" aria-label="${s.name}"><h2>${s.title}</h2><p class="tool">Stop ${i+1} of ${stops.length}: ${s.tool}</p><p class="skip" hidden>This stop is skipped with the settings you have chosen above.</p>
+<div class="two"><div>${s.text}${s.ref?`<p class="note">Paper: ${s.ref}</p>`:''}</div>${demos[s.id]?`<div class="try"><h3>Try it</h3><div class="demo"></div></div>`:`<div class="try"><h3>In the Huntington’s run</h3><p>${s.cls}</p></div>`}</div>
+<div class="facts"><div><h3>Goes in</h3>${li(s.in)}</div><div><h3>Comes out</h3>${li(s.out)}</div>${demos[s.id]?`<div><h3>In the Huntington’s run</h3><p>${s.cls}</p></div>`:''}<div><h3>Names in the Nextflow log</h3>${li(s.log.map(x=>/^[A-Z0-9_]+/.test(x)&&!/^The /.test(x)?x.replace(/^[A-Z0-9_]+/,'<code>$&</code>'):x))}</div></div>
+<div class="quiz"></div><div class="nav">${i?`<a class="btn" style="text-decoration:none;color:inherit" href="#${stops[i-1].id}">Back: ${stops[i-1].name}</a>`:'<span></span>'}${i<stops.length-1?`<a class="btn go" style="text-decoration:none" href="#${stops[i+1].id}">Next: ${stops[i+1].name}</a>`:'<a class="btn go" style="text-decoration:none" href="#finish">Next: choose a method</a>'}</div></section>`).join('');
+stops.forEach(s=>{const e=$('#stop-'+s.id);if(demos[s.id])demos[s.id](e.querySelector('.demo'),'d-'+s.id);quiz(e.querySelector('.quiz'),s.id,s.q)});
+$('#final').innerHTML=finalQ.map(()=>'<div class="q"></div>').join('');
+const finals=()=>document.querySelectorAll('#final .q').forEach((e,i)=>{const n=e.cloneNode();e.replaceWith(n);quiz(n,'f'+i,finalQ[i])});finals();
+function go(first){const h=location.hash.slice(1);if(h==='finish'){$('#stop-'+cur).hidden=false;$('#finish').scrollIntoView();return}
+  cur=stops.some(s=>s.id===h)?h:first?'inputs':cur;st.seen[cur]=1;stops.forEach(s=>$('#stop-'+s.id).hidden=s.id!==cur);map();save();
+  if(!first){const e=$('#stop-'+cur);e.focus({preventScroll:true});const t=e.getBoundingClientRect().top;if(t<0||t>innerHeight*.55)e.scrollIntoView({block:'start'})}
+  const m=$('#map'),s=stops.find(x=>x.id===cur);m.scrollLeft=s.x/1190*m.scrollWidth-m.clientWidth/2}
+addEventListener('hashchange',()=>go());
+$('#s-aligner').onchange=e=>{st.set.aligner=e.target.value;settings()};$('#s-pseudo').onchange=e=>{st.set.pseudo=e.target.value;settings()};
+for(const k of['leafcutter','aspli','sashimi','bigwig'])$('#s-'+k).onchange=e=>{st.set[k]=e.target.checked;settings()};
+$('#p-class').onclick=()=>{st.set={...CLASS};settings()};$('#p-default').onclick=()=>{st.set={...DEF};settings()};
+$('#reset').onclick=()=>{st.ans={};st.seen={};save();stops.forEach(s=>{const o=$('#stop-'+s.id+' .quiz'),n=o.cloneNode();o.replaceWith(n);quiz(n,s.id,s.q)});finals();score();location.hash='inputs';map()};
+settings();go(true);score();
+}
+</script></body></html>

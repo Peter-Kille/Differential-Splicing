@@ -1,0 +1,64 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Inside nf-core/rnasplice"
+subtitle: "What the pipeline does, before you run it"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+![](Images/logo.jpg){width="10%"}
+
+# Before you start
+
+In the practical you will run **nf-core/rnasplice**, a Nextflow pipeline that finds differences in splicing between groups of RNA-seq samples. One command starts more than 150 steps, so it helps to know what they do first. This page has three parts: the official instructions, a map of the pipeline, and an interactive tutorial.
+
+# 1. The official instructions
+
+The nf-core community keeps full documentation for every release of the pipeline. We use release **2.1.0**, so make sure that you read the pages for that version:
+
+| Page | Use it to find out |
+|---|---|
+| [Introduction](https://nf-co.re/rnasplice/2.1.0) | what the pipeline does and which tools it uses |
+| [Usage](https://nf-co.re/rnasplice/2.1.0/docs/usage) | how to write the samplesheet and contrast sheet, and how to run it |
+| [Parameters](https://nf-co.re/rnasplice/2.1.0/parameters) | every setting, with its default value |
+| [Output](https://nf-co.re/rnasplice/2.1.0/docs/output) | what each results file contains |
+
+# 2. The pipeline at a glance
+
+Read the map from left to right, like an underground map. Each stop is a tool, and each coloured line is a type of analysis. All the lines start with the same reads and then separate.
+
+[![](Images/nf-core-rnasplice_metro_map.png){fig-alt="Map of the nf-core/rnasplice pipeline. Reads pass through quality control, trimming and alignment, then split into lines for quality control, exon usage, splicing events and transcript usage." width="100%"}](Images/nf-core-rnasplice_metro_map.png){target="_blank"}
+
+*Click the map to enlarge it. Source: [nf-core/rnasplice](https://github.com/nf-core/rnasplice) 2.1.0, © The nf-core/rnasplice team, [MIT License](https://github.com/nf-core/rnasplice/blob/2.1.0/LICENSE), [doi:10.5281/zenodo.8424632](https://doi.org/10.5281/zenodo.8424632). Reduced in size.*
+
+| Line | The question it asks |
+|---|---|
+| **Green:** QC and visualisation | are the data good enough, and what do the reads look like? |
+| **Red:** differential exon usage (DEU) | is one exon used more or less than the rest of its gene? |
+| **Orange:** event-based splicing | does a splicing event, such as a skipped exon, change? |
+| **Blue:** differential transcript usage (DTU) | does the mix of transcripts from a gene change? |
+
+# 3. Explore it step by step
+
+The interactive tutorial takes you through the pipeline one stop at a time. Each of the 19 stops explains what the tool does, what goes in and what comes out, and ends with a question. Many also have a small model that you can change to see what happens.
+
+::: {.callout-tip icon="false"}
+## Interactive tutorial
+
+[**Open the interactive tutorial**](rnasplice_interactive_tutorial.html){target="_blank"} (opens in a new tab)
+:::
+
+Your answers are saved in your own browser, so you can stop and come back later on the same computer.
+
+::: {.greeting .message style="color: red;"}
+Work through the tutorial, then answer these questions:
+
+- Which steps must finish before any of the splicing methods can start?
+- Use the two buttons below the tutorial's map to compare the *C. elegans* run with the Huntington's run. Which stops are switched on in one but not in the other?
+- Which method would you choose to find out whether one particular exon is skipped more often in disease?
+:::
+
+When you are ready, go on to [Practical 1](2.0_rnasplice_practical.qmd) and run the pipeline yourself.

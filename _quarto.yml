@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: docs
+  resources:
+    - rnasplice_interactive_tutorial.html
 
 website:
   title: "Differential splicing"
@@ -16,6 +18,7 @@ website:
           - 1.3_Splicing_in_HTT.qmd
       - section: "2. Practical 1: running a splicing pipeline"
         contents:
+          - 2.0_about_rnasplice.qmd
           - 2.0_rnasplice_practical.qmd
       - section: "3. Practical 2: functional analysis"
         contents:
