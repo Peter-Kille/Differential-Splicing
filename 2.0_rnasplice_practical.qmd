@@ -3,7 +3,7 @@ title-block-style: default
 title-block-banner: darkred
 title-block-banner-color: white
 title: "Practical 1: finding splicing changes with nf-core/rnasplice"
-subtitle: "Install, test and run a splicing pipeline on Huntington's disease RNA-seq data from chromosome 4"
+subtitle: "Install and test a splicing pipeline, then run it on C. elegans and Huntington's disease RNA-seq data"
 author: "Prof. Peter Kille"
 date: today
 affiliation: "Cardiff University"
@@ -25,15 +25,25 @@ By the end of this session you should be able to:
 
 - download a fixed release of an nf-core pipeline, with its containers, onto the HPC
 - use a Slurm script to test the pipeline, and restart it with `-resume`
-- prepare a samplesheet and a contrast sheet, and run nf-core/rnasplice **2.1.0** on Huntington's disease data
+- prepare a samplesheet and a contrast sheet, and run nf-core/rnasplice **2.1.0** on *C. elegans* and Huntington's disease data
 - read the splicing results, and draw and interpret a sashimi plot
 - explain why different splicing methods give different lists of genes
+
+There are three exercises, and you need to finish each one before you start the next:
+
+| Exercise | Data | Purpose |
+|---|---|---|
+| **1. Test** | the pipeline's own small test data | check that everything is installed correctly |
+| **2. *C. elegans*** | worms exposed to cadmium | run the pipeline on a whole, small genome |
+| **3. Huntington's disease** | human neurons, chromosome 4 only | find splicing changes and interpret them |
 
 ::: callout-note
 **Which HPC?** As before, you use the Biosciences teaching cluster **gomphus** (`gomphus-login.bios.cf.ac.uk`). This time you work in a new folder of your own, `/mnt/scratch60/${USER}/splice`. Note the **60** in `scratch60`.
 :::
 
-# The experiment
+# The Huntington's disease experiment
+
+This is the experiment you will study in most detail, in Exercise 3.
 
 Huntington's disease is caused by a stretch of repeated CAG triplets in the first exon of the *HTT* gene, on chromosome 4. Most people have fewer than 36 repeats. People with 40 or more develop the disease.
 
@@ -148,7 +158,7 @@ The result looks like this:
 ```{bash}
 nf-core-rnasplice_2.1.0/
 ├── 2_1_0/              # the pipeline code for release 2.1.0
-├── apptainer-images/   # the container images
+├── apptainer-images/   # the container images, one for each tool
 └── configs/            # nf-core configuration files
 ```
 
@@ -158,21 +168,23 @@ nf-core-rnasplice_2.1.0/
 Let it finish before you go on. The pipeline stops at once if the `apptainer-images` folder is missing.
 :::
 
-## 4. Copy the script and the config file
+# Exercise 1: run the test
 
-The Slurm script and the Nextflow config file are in the class data folder. Copy both into your splice folder:
+Always test a pipeline on its own small test data before you give it real data. If the test works, then the software, containers and settings are right, and any later problem is in *your* files.
+
+## 1. Copy the script and the config file
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-DATA=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing
 
-cp ${DATA}/splice_gomphus.sh ${DATA}/splicing.config .
+cp /mnt/clusters/sponsa/data/classdata/BIT163/splicing/test/splice_gomphus_test.sh .
+cp /mnt/clusters/sponsa/data/classdata/BIT163/splicing/test/splicing.config .
 ls
 ```
 
-You should now see `nf-core-rnasplice_2.1.0`, `splice_gomphus.sh` and `splicing.config`. Both files use `${USER}` or its Nextflow equivalent to find *your* folder, so you do not need to edit them.
+You should now see `nf-core-rnasplice_2.1.0`, `splice_gomphus_test.sh` and `splicing.config`. Both files find *your* folder from your username, so you do not need to edit them.
 
-## 5. What the config file does
+## 2. What the config file does
 
 The pipeline runs each step as its **own Slurm job**. The config file tells Nextflow how to submit those jobs and how much each may ask for. This is `splicing.config`:
 
@@ -213,31 +225,25 @@ executor {
 | `libraryDir`, `cacheDir` | use the containers you downloaded with the pipeline. Anything missing goes in your `apptainer_cache` folder. `System.getenv('USER')` is your username |
 | `queue = 'epyc'` | the partition. No node is named, so Slurm can use any free one |
 | `resourceLimits` | a ceiling. The pipeline is written for whole genomes, and some steps would otherwise ask for 72 GB |
-| `withLabel` | every nf-core step carries a size label. We measured this chromosome 4 run: the largest step (STAR) used 6.3 GB, so 16 GB is comfortable |
+| `withLabel` | every nf-core step carries a size label. In a trial of Exercise 3, the largest step (STAR) used 6.3 GB, so 16 GB is comfortable |
 | `task.attempt` | if a step runs out of memory it is tried once more with double the amount |
 | `queueSize`, `submitRateLimit` | about 160 small jobs per person is a lot for a whole class. These lines keep the queue fair |
 
 ::: callout-warning
-These numbers are for **one chromosome**. For a whole human genome, STAR alone needs about 40 GB, so raise `resourceLimits` and `process_high` first.
+These numbers suit the test data, the small *C. elegans* genome and **one** human chromosome. For a whole human genome, STAR alone needs about 40 GB, so raise `resourceLimits` and `process_high` first.
 :::
 
-# Test the pipeline with a Slurm script
+## 3. What the script does
 
-Always test a pipeline on its own small test data before you give it real data. If the test works, then the software, containers and settings are right, and any later problem is in *your* files.
-
-## 1. The script
-
-This is `splice_gomphus.sh`, the **master script**. It runs Nextflow, and Nextflow submits everything else:
+This is `splice_gomphus_test.sh`, the **master script**. It runs Nextflow, and Nextflow submits everything else:
 
 ```{bash}
 #!/bin/bash
-# splice_gomphus.sh: test nf-core/rnasplice 2.1.0 on gomphus
-# Submit it from your own folder, /mnt/scratch60/${USER}/splice
 #SBATCH --partition=epyc    # the requested queue
 #SBATCH --nodes=1              # number of nodes to use
 #SBATCH --tasks-per-node=1     #
-#SBATCH --cpus-per-task=2       #
-#SBATCH --mem=8G       # Nextflow only: each step is its own Slurm job
+#SBATCH --cpus-per-task=2      #
+#SBATCH --mem=8G     # in megabytes, unless unit explicitly stated
 #SBATCH --error=%J.err         # redirect stderr to this file
 #SBATCH --output=%J.out        # redirect stdout to this file
 ##SBATCH --mail-user=[insert email address]@Cardiff.ac.uk  # email address used for event notification
@@ -254,9 +260,8 @@ echo \$SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK}
 echo \$SLURM_JOB_CPUS_PER_NODE=${SLURM_JOB_CPUS_PER_NODE}
 echo \$SLURM_MEM_PER_CPU=${SLURM_MEM_PER_CPU}
 
-# the folder you submitted from: /mnt/scratch60/${USER}/splice
 workdir=$(pwd)
-mkdir -p ${workdir}/reports
+mkdir -p ${workdir}/reports 
 reportdir=${workdir}/reports
 run=${SLURM_JOB_ID}
 module load Nextflow/26.10.7
@@ -264,9 +269,7 @@ module load Apptainer/1.5.1-GCCcore-14.3.0
 
 export NXF_OPTS="-Xms500M -Xmx4G"
 
-# your own copy of the pipeline and its containers
-pipeline=/mnt/scratch60/${USER}/splice/nf-core-rnasplice_2.1.0
-apptainer_cache=${pipeline}/apptainer-images
+apptainer_cache=/mnt/scratch60/${USER}/splice/nf-core-rnasplice_2.1.0/apptainer-images
 
 export NXF_APPTAINER_CACHEDIR=$apptainer_cache
 export APPTAINER_CACHEDIR=$apptainer_cache
@@ -274,8 +277,9 @@ export APPTAINER_TMPDIR=$apptainer_cache
 
 export NXF_SINGULARITY_CACHEDIR=$apptainer_cache
 export SINGULARITY_TMPDIR=$apptainer_cache
+export SINGULARITY_TMPDIR=$apptainer_cache
 
-nextflow run ${pipeline}/2_1_0 \
+nextflow run /mnt/scratch60/${USER}/splice/nf-core-rnasplice_2.1.0/2_1_0 \
         -with-report "${reportdir}/${run}_report.html" \
         -with-dag "${reportdir}/${run}_flowchart.html" \
         -with-trace "${reportdir}/${run}_tracereport.txt" \
@@ -290,7 +294,7 @@ nextflow run ${pipeline}/2_1_0 \
 |---|---|
 | `#SBATCH` lines | ask Slurm for a small job (2 CPUs, 8 GB) that only runs Nextflow. A line that starts with `##` is switched off |
 | `workdir=$(pwd)` | work in the folder you submit from, so always submit from your splice folder |
-| `pipeline`, `apptainer_cache` | your own copy of the pipeline and its containers |
+| `apptainer_cache` | the folder with your own copy of the containers |
 | `NXF_OPTS` | lets Nextflow itself use up to 4 GB of memory |
 | `-profile test,apptainer` | use the pipeline's built-in test data (a small piece of the human X chromosome), and run each step in an Apptainer container |
 | `-c splicing.config` | how to submit each step as a Slurm job |
@@ -303,13 +307,13 @@ nextflow run ${pipeline}/2_1_0 \
 **Why scratch and not `/tmp`?** Each compute node has its own `/tmp`, which the other nodes cannot see. Your steps run as separate jobs on different nodes, so the work folder and the container images must be on shared storage. `/tmp` is only safe for the work folder if the whole pipeline runs inside one job on one node, for example when you have been given a dedicated node.
 :::
 
-## 2. Submit it and watch
+## 4. Submit it and watch
 
 ```{bash}
 exit                                   # leave the interactive session, if you are still in it
 
 cd /mnt/scratch60/${USER}/splice
-sbatch splice_gomphus.sh
+sbatch splice_gomphus_test.sh
 
 squeue -u ${USER}
 tail -f <jobid>.out                    # Ctrl+C stops watching, not the job
@@ -317,13 +321,13 @@ tail -f <jobid>.out                    # Ctrl+C stops watching, not the job
 
 Errors go to `<jobid>.err`. The test data and two small Nextflow plugins are downloaded from the internet during the first run.
 
-## 3. Stop it and resume
+## 5. Stop it and resume
 
 Now see for yourself what `-resume` does. While the test is running, once several steps have finished:
 
 ```{bash}
 scancel <jobid>
-sbatch splice_gomphus.sh               # exactly the same script
+sbatch splice_gomphus_test.sh               # exactly the same script
 ```
 
 Nextflow marks the finished steps `cached` and starts from where it stopped. `-resume` works only if:
@@ -347,12 +351,147 @@ Run the test, cancel it part of the way through, and resume it.
 - How do you know that the test worked? Name two things you would check.
 :::
 
-# Run the chromosome 4 data
+::: callout-important
+**Do not go on until the test has finished.** The end of `<jobid>.out` should say `Pipeline completed successfully`, and the results are in `results_test`. Two runs cannot share one folder at the same time.
+:::
+
+# Exercise 2: *C. elegans* and cadmium
+
+Now run the pipeline on real data. These are the worm reads you used in *Containers, Docker and Nextflow*. L3 larvae were exposed to cadmium at dose 0 (control) or dose 20 (treatment), with three replicates of each. The question is new: does cadmium change how genes are **spliced**, not only how strongly they are expressed?
+
+## 1. Copy the reads
+
+```{bash}
+cd /mnt/scratch60/${USER}/splice
+mkdir -p rawdata
+
+CLASS=/mnt/clusters/sponsa/data/classdata
+cp ${CLASS}/Session5/RNAseq-Processing/Ce_rawreads/*.fastq.gz rawdata/
+ls -lh rawdata          # 12 files: two for each of the six samples
+```
+
+## 2. Copy the script, the config file and the two sheets
+
+```{bash}
+cd /mnt/scratch60/${USER}/splice
+CE=/mnt/clusters/sponsa/data/classdata/BIT163/splicing/Celegans
+
+cp ${CE}/splice_gomphus_Celegans.sh ${CE}/splicing.config .
+cp ${CE}/samplesheet.csv ${CE}/contrastsheet.csv .
+```
+
+## 3. Put your username in the samplesheet
+
+The samplesheet lists the reads of each sample. It uses the same columns as rnaseq, with one more: **`condition`**, which tells the pipeline which samples to compare.
+
+A CSV file does not understand `${USER}`, so the copy you were given says `<username>` instead. Replace it with your own:
+
+```{bash}
+sed -i "s/<username>/${USER}/g" samplesheet.csv
+cat samplesheet.csv
+
+# all 12 files should be listed, with no "No such file" errors
+tail -n +2 samplesheet.csv | cut -d, -f2,3 | tr ',' '\n' | xargs ls -lh
+```
+
+The contrast sheet says which condition to compare with which. `reference` is the baseline, so a positive change means *more in treatment*:
+
+```{bash}
+cat contrastsheet.csv
+
+id,variable,reference,target
+treatment_control,condition,control,treatment
+```
+
+## 4. Fix the worm transcript names
+
+One step of rnasplice 2.1.0 fails on worm data unless you change a line of the pipeline first. This changes only your own copy:
+
+```{bash}
+cd /mnt/scratch60/${USER}/splice
+cd nf-core-rnasplice_2.1.0/2_1_0/modules/local/stager/templates
+
+sed -i '/^stripVersion/,/^}/s/sub(.*/x/' run_stager.R
+
+# check it
+sed -n '/^stripVersion/,/^}/p' run_stager.R
+
+cd /mnt/scratch60/${USER}/splice        # go back to your splice folder
+```
+
+The function should now contain only `x`:
+
+```{r}
+stripVersion <- function(x) {
+
+    x
+
+}
+```
+
+::: callout-note
+**Why is this needed?** Human transcript names end in a version number, such as `ENST00000373020.9`. The stageR step removes it by cutting each name at the **first dot**. Worm transcript names have dots *inside* them: `Y74C9A.3a.1` and `Y74C9A.2a.1` belong to different genes, but both are cut to `Y74C9A`. The genes get mixed up, and the step stops with `subscript out of bounds`. After the fix, the pipeline keeps the full names.
+
+If you download the pipeline again, you need to repeat the fix.
+:::
+
+## 5. Run it
+
+`splice_gomphus_Celegans.sh` is the same as the test script except for the `nextflow run` command:
+
+```{bash}
+nextflow run /mnt/scratch60/${USER}/splice/nf-core-rnasplice_2.1.0/2_1_0 \
+        -with-report "${reportdir}/${run}_report.html" \
+        -with-dag "${reportdir}/${run}_flowchart.html" \
+        -with-trace "${reportdir}/${run}_tracereport.txt" \
+        -with-timeline "${reportdir}/${run}_timeline.html" \
+        -resume \
+        -c splicing.config \
+        -profile apptainer \
+        --input ${workdir}/samplesheet.csv \
+        --contrasts ${workdir}/contrastsheet.csv \
+        --aligner star_salmon \
+        --fasta /mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa \
+        --gtf /mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.112.gtf \
+        --outdir results_Celegans
+```
+
+| Changed part | Why |
+|---|---|
+| `-profile apptainer` | `test` is gone, so the pipeline uses your data |
+| `--input`, `--contrasts` | your samplesheet and contrast sheet |
+| `--aligner star_salmon` | align with STAR, then count with Salmon |
+| `--fasta`, `--gtf` | the *C. elegans* genome and its genes. These are read from the class folder, so you do not need to copy them |
+| `--outdir results_Celegans` | keep these results apart from the test |
+
+```{bash}
+sbatch splice_gomphus_Celegans.sh
+
+squeue -u ${USER}
+tail -f <jobid>.out
+```
+
+The run has about 170 steps. It took about 15 minutes in our trial, but it will take longer when the whole class is using the queue. If it fails, read the end of `<jobid>.out`, fix the problem and submit the same script again.
+
+You will see warnings that there is no sashimi plot for three genes with names starting `ENSG`. These are the pipeline's default example genes. They are human, so they are not in the worm genome, and you can ignore the warnings.
+
+::: {.greeting .message style="color: red;"}
+When the run has finished:
+
+- Open `results_Celegans/multiqc/multiqc_report.html` (copy it to your computer with `scp`). What percentage of reads aligned in each sample?
+- Look in `results_Celegans/star_salmon/rmats/treatment_control/`. Which types of splicing event does rMATS report? The lecture has a picture of each.
+- By default, SUPPA2 treats replicate 1 of the control and replicate 1 of the treatment as a **matched pair**. Look up `diffsplice_paired` in the [parameter list](https://nf-co.re/rnasplice/2.1.0/parameters). Does that suit this experiment?
+- Why did the naming problem stop the worm run, but not the human test run?
+:::
+
+# Exercise 3: Huntington's disease, chromosome 4
+
+In this exercise you write the samplesheet, contrast sheet and parameters yourself. The new files have `chr4` in their names, so that they do not overwrite your worm files.
 
 ## 1. Look at the class data
 
 ```{bash}
-DATA=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing
+DATA=/mnt/clusters/sponsa/data/classdata/BIT163/splicing
 ls -lh ${DATA}/fastq ${DATA}/reference
 
 zcat ${DATA}/fastq/CTRL_rep1_R1.fastq.gz | head -4
@@ -368,30 +507,30 @@ zcat ${DATA}/fastq/CTRL_rep1_R1.fastq.gz | head -4
 
 ## 2. The samplesheet
 
-rnasplice uses the same samplesheet as rnaseq, with one more column: **`condition`**. The pipeline needs it to know which samples to compare.
+The columns are the same as in Exercise 2. This loop writes one line for each sample:
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-DATA=/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing
+DATA=/mnt/clusters/sponsa/data/classdata/BIT163/splicing
 
-echo "sample,fastq_1,fastq_2,strandedness,condition" > samplesheet.csv
+echo "sample,fastq_1,fastq_2,strandedness,condition" > samplesheet_chr4.csv
 for condition in CTRL HD45Q; do
     for rep in 1 2 3; do
         s=${condition}_rep${rep}
-        echo "${s},${DATA}/fastq/${s}_R1.fastq.gz,${DATA}/fastq/${s}_R2.fastq.gz,auto,${condition}" >> samplesheet.csv
+        echo "${s},${DATA}/fastq/${s}_R1.fastq.gz,${DATA}/fastq/${s}_R2.fastq.gz,auto,${condition}" >> samplesheet_chr4.csv
     done
 done
-cat samplesheet.csv
+cat samplesheet_chr4.csv
 ```
 
 ## 3. The contrast sheet
 
-This is new. It tells the pipeline which condition to compare with which:
+This time we compare the disease cells with the controls:
 
 ```{bash}
-echo "id,variable,reference,target" > contrasts.csv
-echo "HD45Q_vs_CTRL,condition,CTRL,HD45Q" >> contrasts.csv
-cat contrasts.csv
+echo "id,variable,reference,target" > contrasts_chr4.csv
+echo "HD45Q_vs_CTRL,condition,CTRL,HD45Q" >> contrasts_chr4.csv
+cat contrasts_chr4.csv
 ```
 
 `reference` is the baseline and `target` is the group you are interested in. A **positive** change always means *more in HD45Q*.
@@ -401,11 +540,11 @@ cat contrasts.csv
 Save this as `params.yaml`. Replace `<username>` with your own username, because a YAML file does not understand `${USER}`:
 
 ```{bash}
-input: '/mnt/scratch60/<username>/splice/samplesheet.csv'
-contrasts: '/mnt/scratch60/<username>/splice/contrasts.csv'
+input: '/mnt/scratch60/<username>/splice/samplesheet_chr4.csv'
+contrasts: '/mnt/scratch60/<username>/splice/contrasts_chr4.csv'
 outdir: '/mnt/scratch60/<username>/splice/results_chr4'
-fasta: '/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.fa.gz'
-gtf: '/mnt/clusters/sponsa/data/classdata/BIT163/differential_splicing/reference/chr4.gencode.v27.gtf.gz'
+fasta: '/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/chr4.fa.gz'
+gtf: '/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/chr4.gencode.v27.gtf.gz'
 gencode: true
 
 # LeafCutter is off by default. It expects 5 samples per group, and we have 3
@@ -440,18 +579,18 @@ What each method looks at:
 
 ## 5. Submit it
 
-Wait until the test has finished, because two runs cannot share one folder at the same time. Then copy the master script and change the last lines of the `nextflow run` command:
+Wait until the *C. elegans* run has finished. Then copy the test script and change the last lines of the `nextflow run` command:
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-cp splice_gomphus.sh splice_chr4.sh
+cp splice_gomphus_test.sh splice_chr4.sh
 nano splice_chr4.sh
 ```
 
 The command should now read:
 
 ```{bash}
-nextflow run ${pipeline}/2_1_0 \
+nextflow run /mnt/scratch60/${USER}/splice/nf-core-rnasplice_2.1.0/2_1_0 \
         -with-report "${reportdir}/${run}_report.html" \
         -with-dag "${reportdir}/${run}_flowchart.html" \
         -with-trace "${reportdir}/${run}_tracereport.txt" \
@@ -731,9 +870,9 @@ What happens without the unusual sample? This is also a good test of `-resume`.
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-grep -v HD45Q_rep1 samplesheet.csv > samplesheet_no_rep1.csv
+grep -v HD45Q_rep1 samplesheet_chr4.csv > samplesheet_no_rep1.csv
 
-sed -e 's/samplesheet.csv/samplesheet_no_rep1.csv/' \
+sed -e 's/samplesheet_chr4.csv/samplesheet_no_rep1.csv/' \
     -e 's/results_chr4/results_no_rep1/' \
     -e 's/per_intron: 3/per_intron: 2/' params.yaml > params_no_rep1.yaml
 echo "leafcutter_ds_min_samples_per_group: 2" >> params_no_rep1.yaml
@@ -760,12 +899,12 @@ Removing a sample is acceptable only if you have a reason that does not depend o
 
 # Tidy up
 
-The `work` folder holds a copy of every intermediate file. When you are sure that you have finished, and only then, delete it. After that `-resume` cannot work.
+The `work` folder holds a copy of every intermediate file, and `rawdata` is only a copy of the class reads. When you are sure that you have finished, and only then, delete it. After that `-resume` cannot work.
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-du -sh work apptainer_cache nf-core-rnasplice_2.1.0
-rm -r work
+du -sh work rawdata apptainer_cache nf-core-rnasplice_2.1.0
+rm -r work rawdata
 ```
 
 `apptainer_cache` holds a second copy of the container images. Once the pipeline has run, you can delete that folder too.
@@ -774,6 +913,7 @@ rm -r work
 
 - `nf-core pipelines download` gets the pipeline and its containers. Always fix the release (`--revision 2.1.0`).
 - Test first with `-profile test`. Then change only the inputs.
+- A pipeline that works for one species can fail for another. Read the error, and check how your genes and transcripts are named.
 - One small Slurm job runs Nextflow, and Nextflow submits every step as its own job. `-resume` reuses finished steps if you keep the work folder.
 - Check the **samples** before you look at the genes. One unusual replicate can create, or hide, splicing changes.
 - Look at the size of the change, the number of reads and every replicate, not only the FDR.
