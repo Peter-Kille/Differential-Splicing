@@ -35,7 +35,7 @@ There are three exercises, and you need to finish each one before you start the 
 |---|---|---|
 | **1. Test** | the pipeline's own small test data | check that everything is installed correctly |
 | **2. *C. elegans*** | worms exposed to cadmium | run the pipeline on a whole, small genome |
-| **3. Huntington's disease** | human neurons, chromosome 4 only | find splicing changes and interpret them |
+| **3. Huntington's disease** | human brain tissue, chromosome 4 only | find splicing changes and interpret them |
 
 ::: callout-note
 **Which HPC?** As before, you use the Biosciences teaching cluster **gomphus** (`gomphus-login.bios.cf.ac.uk`). This time you work in a new folder of your own, `/mnt/scratch60/${USER}/splice`. Note the **60** in `scratch60`.
@@ -47,28 +47,30 @@ This is the experiment you will study in most detail, in Exercise 3.
 
 Huntington's disease is caused by a stretch of repeated CAG triplets in the first exon of the *HTT* gene, on chromosome 4. Most people have fewer than 36 repeats. People with 40 or more develop the disease.
 
-The data come from Tano *et al.* 2023 ([doi:10.1016/j.ebiom.2023.104720](https://doi.org/10.1016/j.ebiom.2023.104720), GEO accession [GSE217469](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE217469)). The authors edited human embryonic stem cells so that they differ only in the length of the CAG repeat, and then turned them into forebrain neurons. Because the cells share the same genetic background, differences between the groups should come mainly from the repeat.
+The data come from Elorza *et al.* 2021 ([doi:10.1093/brain/awab087](https://doi.org/10.1093/brain/awab087), study accession [PRJEB44140](https://www.ncbi.nlm.nih.gov/bioproject/PRJEB44140)). The authors sequenced RNA from the **striatum**, the part of the brain that Huntington's disease (HD) damages first and most. The tissue was donated after death by three people with HD and three people without it. The study also includes mice, but you will use only the human samples.
 
-| Sample | Condition | CAG repeats | SRA run |
-|---|---|---|---|
-| `CTRL_rep1` | `CTRL` | 30 (normal) | `SRR22220834` |
-| `CTRL_rep2` | `CTRL` | 30 (normal) | `SRR22220833` |
-| `CTRL_rep3` | `CTRL` | 30 (normal) | `SRR22220832` |
-| `HD45Q_rep1` | `HD45Q` | 45 (disease) | `SRR22220831` |
-| `HD45Q_rep2` | `HD45Q` | 45 (disease) | `SRR22220830` |
-| `HD45Q_rep3` | `HD45Q` | 45 (disease) | `SRR22220829` |
+| Sample | Condition | Sex | Age at death | CAG repeats | Run |
+|---|---|---|---|---|---|
+| `CTRL_rep1` | `CTRL` | male | 76 | | `ERR5670940` |
+| `CTRL_rep2` | `CTRL` | male | 55 | | `ERR5670945` |
+| `CTRL_rep3` | `CTRL` | male | 51 | | `ERR5670944` |
+| `HD_rep1` | `HD` | male | 49 | 54 | `ERR5670942` |
+| `HD_rep2` | `HD` | male | 57 | 46 | `ERR5670941` |
+| `HD_rep3` | `HD` | female | 64 | 46 | `ERR5670943` |
 
-The reads are 150 bp, paired-end and strand-specific. The full files hold about 100 million read pairs per sample, which would take many hours to process. You have been given only the reads that come from **chromosome 4**.
+The reads are 101 bp, paired-end and strand-specific. The full files hold 59 to 76 million read pairs per sample, which would take many hours to process. You have been given only the reads that come from **chromosome 4**, about 1.6 to 2 million pairs per sample.
 
 ::: {.callout-note collapse="true"}
 ## How the chromosome 4 reads were chosen
-We took the first 40 million read pairs of each sample and aligned them to the **whole** human genome (GRCh38) with HISAT2. We kept a pair if at least one of its reads aligned to chromosome 4 and nowhere else equally well. Aligning to the whole genome first matters. If you align every read to chromosome 4 alone, reads from similar genes on other chromosomes are forced onto it and create false splicing events. The script is `extract_chr4_reads.sh` in the class data folder.
+We aligned the reads of each sample to the **whole** human genome (GRCh38) with HISAT2. We kept a pair if at least one of its reads aligned to chromosome 4 and nowhere else equally well. Aligning to the whole genome first matters. If you align every read to chromosome 4 alone, reads from similar genes on other chromosomes are forced onto it and create false splicing events. The script is `extract_chr4_reads.sh` in the class data folder.
 :::
 
 ::: {.greeting .message style="color: red;"}
 Before you run anything:
 
-- What is the advantage of using edited cells instead of brain tissue from patients and healthy people? What is the disadvantage?
+- What is the advantage of using brain tissue from people with the disease, instead of cells grown in a dish? What is the disadvantage?
+- By the end of the disease the striatum has lost many of its neurons. How could that change what you measure, even if no single cell changed its splicing?
+- Look at the table of samples. Apart from the disease, how do the two groups differ?
 - Splicing analysis usually needs **paired-end**, **long** and **deep** sequencing, more so than counting genes does. Why?
 - Why is it useful to know which strand each read came from?
 :::
@@ -212,6 +214,9 @@ process {
     withLabel: 'process_low'    { cpus = 2; memory = { 4.GB  * task.attempt }; time = { 1.h * task.attempt } }
     withLabel: 'process_medium' { cpus = 4; memory = { 10.GB * task.attempt }; time = { 1.h * task.attempt } }
     withLabel: 'process_high'   { cpus = 8; memory = { 16.GB * task.attempt }; time = { 2.h * task.attempt } }
+
+    // Salmon needs about 17 GB with the many transcripts in Ensembl 116 (Exercise 3)
+    withName: 'SALMON_QUANT_STAR' { memory = { 24.GB * task.attempt } }
 }
 
 executor {
@@ -225,7 +230,8 @@ executor {
 | `libraryDir`, `cacheDir` | use the containers you downloaded with the pipeline. Anything missing goes in your `apptainer_cache` folder. `System.getenv('USER')` is your username |
 | `queue = 'epyc'` | the partition. No node is named, so Slurm can use any free one |
 | `resourceLimits` | a ceiling. The pipeline is written for whole genomes, and some steps would otherwise ask for 72 GB |
-| `withLabel` | every nf-core step carries a size label. In a trial of Exercise 3, the largest step (STAR) used 6.3 GB, so 16 GB is comfortable |
+| `withLabel` | every nf-core step carries a size label. These amounts suit almost every step |
+| `withName` | one named step can have its own rule. Ensembl 116 lists 26,790 transcripts on chromosome 4 alone, and Salmon needed about 17 GB in our trial of Exercise 3 |
 | `task.attempt` | if a step runs out of memory it is tried once more with double the amount |
 | `queueSize`, `submitRateLimit` | about 160 small jobs per person is a lot for a whole class. These lines keep the queue fair |
 
@@ -500,8 +506,12 @@ zcat ${DATA}/fastq/CTRL_rep1_R1.fastq.gz | head -4
 | File | What it is |
 |---|---|
 | `fastq/*_R1.fastq.gz`, `fastq/*_R2.fastq.gz` | read pairs from chromosome 4, two files per sample |
-| `reference/chr4.fa.gz` | sequence of chromosome 4 (GRCh38) |
-| `reference/chr4.gencode.v27.gtf.gz` | GENCODE v27 genes on chromosome 4 |
+| `reference/Homo_sapiens.GRCh38.dna_sm.chromosome.4.fa.gz` | sequence of chromosome 4 (GRCh38.p14, from Ensembl) |
+| `reference/Homo_sapiens.GRCh38.116.chr4.gtf.gz` | Ensembl release 116 genes on chromosome 4 |
+
+::: callout-note
+**Names must match.** Ensembl calls this chromosome `4`. Other sources, such as UCSC and GENCODE, call it `chr4`. The sequence and the gene file must use the *same* name, or the pipeline finds no genes. That is why both of our files come from Ensembl.
+:::
 
 [Peter: please confirm the class data folder.]
 
@@ -514,7 +524,7 @@ cd /mnt/scratch60/${USER}/splice
 DATA=/mnt/clusters/sponsa/data/classdata/BIT163/splicing
 
 echo "sample,fastq_1,fastq_2,strandedness,condition" > samplesheet_chr4.csv
-for condition in CTRL HD45Q; do
+for condition in CTRL HD; do
     for rep in 1 2 3; do
         s=${condition}_rep${rep}
         echo "${s},${DATA}/fastq/${s}_R1.fastq.gz,${DATA}/fastq/${s}_R2.fastq.gz,auto,${condition}" >> samplesheet_chr4.csv
@@ -525,15 +535,15 @@ cat samplesheet_chr4.csv
 
 ## 3. The contrast sheet
 
-This time we compare the disease cells with the controls:
+This time we compare the HD samples with the controls:
 
 ```{bash}
 echo "id,variable,reference,target" > contrasts_chr4.csv
-echo "HD45Q_vs_CTRL,condition,CTRL,HD45Q" >> contrasts_chr4.csv
+echo "HD_vs_CTRL,condition,CTRL,HD" >> contrasts_chr4.csv
 cat contrasts_chr4.csv
 ```
 
-`reference` is the baseline and `target` is the group you are interested in. A **positive** change always means *more in HD45Q*.
+`reference` is the baseline and `target` is the group you are interested in. A **positive** change always means *more in HD*.
 
 ## 4. The parameters
 
@@ -543,9 +553,11 @@ Save this as `params.yaml`. Replace `<username>` with your own username, because
 input: '/mnt/scratch60/<username>/splice/samplesheet_chr4.csv'
 contrasts: '/mnt/scratch60/<username>/splice/contrasts_chr4.csv'
 outdir: '/mnt/scratch60/<username>/splice/results_chr4'
-fasta: '/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/chr4.fa.gz'
-gtf: '/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/chr4.gencode.v27.gtf.gz'
-gencode: true
+fasta: '/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/Homo_sapiens.GRCh38.dna_sm.chromosome.4.fa.gz'
+gtf: '/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/Homo_sapiens.GRCh38.116.chr4.gtf.gz'
+
+# Ensembl keeps the version number of a transcript in a separate place, so ignore it
+ignore_tx_version: true
 
 # LeafCutter is off by default. It expects 5 samples per group, and we have 3
 leafcutter: true
@@ -562,7 +574,9 @@ sashimi_plot: false
 ```
 
 ::: callout-note
-**Read the defaults.** Two of these lines correct a default that does not suit our experiment. The pipeline would have run without them and given no error. Always read the [parameter list](https://nf-co.re/rnasplice/2.1.0/parameters) and ask whether each default fits *your* design.
+**Read the defaults.** Two of these lines correct a default that does not suit our experiment, `leafcutter_ds_min_samples_per_intron` and `diffsplice_paired`. The pipeline would have run without them and given no error. Always read the [parameter list](https://nf-co.re/rnasplice/2.1.0/parameters) and ask whether each default fits *your* design.
+
+`ignore_tx_version` is different. Without it, IsoformSwitchAnalyzeR stops with an error. One file calls a transcript `ENST00000513952` and the other calls it `ENST00000513952.1`, so it finds no transcript in common.
 
 LeafCutter's authors have checked its p-values only down to **four** samples per group. We have three, so treat its p-values as a guide.
 :::
@@ -613,7 +627,7 @@ sbatch splice_chr4.sh
 squeue -u ${USER}
 ```
 
-The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR index, aligning each sample (about 2 minutes each), DEXSeq and IsoformSwitchAnalyzeR. Expect the whole run to take 30 minutes to an hour, depending on how busy the queue is. [Peter: this is an estimate from a run on another computer. Please time it once on gomphus.]
+The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR and Salmon indexes, aligning each sample and counting its transcripts (about 2 to 3 minutes each), DEXSeq and IsoformSwitchAnalyzeR. Expect the whole run to take about an hour, depending on how busy the queue is. [Peter: this is an estimate from a run on another computer. Please time it once on gomphus.]
 
 If it fails, read the end of the `.out` file, fix the problem and submit the same script again. `-resume` does the rest.
 
@@ -631,13 +645,13 @@ ls star_salmon
 |---|---|
 | `multiqc/multiqc_report.html` | quality summary of all samples. Start here |
 | `star_salmon/*_sorted.bam` | aligned reads, for looking at genes in a genome browser |
-| `star_salmon/rmats/HD45Q_vs_CTRL/` | rMATS results, one table for each type of event |
+| `star_salmon/rmats/HD_vs_CTRL/` | rMATS results, one table for each type of event |
 | `star_salmon/leafcutter/` | LeafCutter junction clusters |
 | `star_salmon/dexseq_exon/results/`, `star_salmon/edger/` | exon usage |
 | `star_salmon/suppa/` | SUPPA2 events, and a PCA of splicing |
 | `star_salmon/dexseq_dtu/`, `isoformswitchanalyzer/` | changes in the mix of transcripts |
 
-Copy the results to your own computer. The BAM files are about 100 MB each:
+Copy the results to your own computer. The BAM files are 200 to 270 MB each:
 
 ```{bash}
 # run on your own computer
@@ -655,7 +669,7 @@ Open `multiqc_report.html`.
 
 ## 2. Do the samples behave? A PCA of splicing
 
-Before you look at any gene, check the samples. SUPPA2 calculated the **PSI** (percent spliced in) of about 4,000 events in every sample. A PCA plot places samples with similar splicing close together.
+Before you look at any gene, check the samples. SUPPA2 calculated the **PSI** (percent spliced in) of thousands of events in every sample, and 15,227 of them could be measured in all six. A PCA plot places samples with similar splicing close together.
 
 Open RStudio on your own computer:
 
@@ -676,7 +690,7 @@ pca |>
   ggplot(aes(PC1, PC2, colour = condition, label = sample)) +
   geom_point(size = 4) +
   geom_text_repel(show.legend = FALSE) +
-  scale_colour_manual(values = c(CTRL = "#2a6f97", HD45Q = "#8b0000")) +
+  scale_colour_manual(values = c(CTRL = "#2a6f97", HD = "#8b0000")) +
   labs(x = paste0("PC1 (", round(100 * v$variance_explained[1]), "%)"),
        y = paste0("PC2 (", round(100 * v$variance_explained[2]), "%)")) +
   theme_minimal()
@@ -686,17 +700,15 @@ pca |>
 
 ::: {.greeting .message style="color: red;"}
 - Do the samples group by condition?
-- Which sample stands out? What could make one replicate so different from the others?
-- What might that sample do to the list of "disease" splicing changes?
+- Are the samples within a group close together? Which group is more spread out?
+- Look back at the sample table. Could something other than the disease explain where a sample sits?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Answer (open after you have tried it)
-The samples do **not** separate by condition. The biggest difference in the data (PC1) is between `HD45Q_rep1` and everything else. The other two HD samples sit among the controls.
+Yes. The biggest difference in the data (PC1, 31%) separates the three controls from the three HD samples, so the disease group has a real effect on splicing.
 
-Gene expression says the same: `HD45Q_rep1` differs from all five other samples. We checked the public record, and the sample is labelled correctly. We do not know the cause. One possibility is that this dish of cells matured into neurons differently.
-
-This is real, published data, and problems like this are common. Remember this sample. You will meet it again.
+The HD samples are more spread out than the controls. `HD_rep1` and `HD_rep3` are far apart on PC2. People differ in age, sex, genetic background and stage of disease, and tissue samples differ in which cells they contain. `HD_rep3` is also the only woman. Samples from people always vary more than dishes of the same cells, and three per group is a small number.
 :::
 
 ## 3. The rMATS results
@@ -716,7 +728,7 @@ rMATS has one table for each type of event you met in the lecture:
 types <- c("SE", "A5SS", "A3SS", "MXE", "RI")
 
 rmats <- map(types, function(type) {
-  read_tsv(paste0("star_salmon/rmats/HD45Q_vs_CTRL/", type, ".MATS.JC.txt"),
+  read_tsv(paste0("star_salmon/rmats/HD_vs_CTRL/", type, ".MATS.JC.txt"),
            name_repair = "unique_quiet", show_col_types = FALSE) |>
     mutate(type = type) |>
     dplyr::select(type, geneSymbol, chr, strand,
@@ -737,27 +749,29 @@ arrange(sig, FDR) |> print(n = 20)
 
 | Column | Meaning |
 |---|---|
-| `SAMPLE_1`, `IncLevel1` | the **target**, HD45Q. The three replicates are separated by commas |
+| `SAMPLE_1`, `IncLevel1` | the **target**, HD. The three replicates are separated by commas |
 | `SAMPLE_2`, `IncLevel2` | the **reference**, CTRL |
 | `IJC`, `SJC` | number of junction reads that **include** or **skip** the exon |
 | `IncLevel` | PSI: the share of transcripts that include the exon, from 0 to 1 |
-| `IncLevelDifference` | HD45Q minus CTRL. Negative means **more skipping in HD45Q** |
+| `IncLevelDifference` | HD minus CTRL. Negative means **more skipping in HD** |
 | `FDR` | p-value corrected for the number of tests |
 
 ::: {.greeting .message style="color: red;"}
-- Which type of event changes most often? How does that compare with how often each type was *tested*?
-- Look at the first five events. How many reads support each one? Would you trust *C4orf47*?
-- Look at *RAPGEF2* replicate by replicate. Does the change appear in all three HD samples?
-- Is *HTT* itself in the list?
+- Which type of event has the most changes? Which type changes most often, compared with how many were *tested*?
+- Count the events for each gene with `count(sig, geneSymbol, sort = TRUE)`. Why might one gene have 20 rows or more?
+- *UCHL1* and *DCLK2* are both near the top. Compare the size of the change in each. Which one matters more?
+- Is *HTT* itself in the list? Look at its reads with `filter(sig, geneSymbol == "HTT")`. Would you believe it?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Answer (open after you have tried it)
-We found 53 events in 41 genes: 46 skipped exons, 3 A5SS, 3 A3SS, 1 retained intron and no mutually exclusive exons. Skipped exons are also by far the most tested type (4,020 of 5,227 events).
+We found 843 events in about 265 genes. Skipped exons are the largest group (490), but they are also the most tested (5,765). Compared with the number tested, retained introns change most often (49 of 381, or 13%).
 
-*C4orf47* has the smallest FDR, but no sample has more than 9 reads. *RAPGEF2* is the opposite: it has plenty of reads. Its exon is skipped less in all three HD samples, most strongly in `HD45Q_rep1`.
+One gene can have many rows because rMATS lists every *combination* of exons that it finds in the annotation. The three *UCHL1* rows near the top describe almost the same exon. So count genes, not rows.
 
-*HTT* has no significant rMATS event. The mutation makes the CAG repeat in exon 1 longer. It does not have to change how the rest of the gene is spliced.
+*UCHL1* has thousands of reads, so a change of only 10 percentage points gets a tiny FDR. In *DCLK2* the change is 63 points. A small FDR means that a change is *reliable*. It does not mean that it is *large*.
+
+*HTT* has one event that passes both cut-offs: an alternative 5′ splice site with an FDR of 0.005 and a change of 10 points. But the longer version rests on 9, 1 and 5 reads in the HD samples, against 0, 1 and 5 in the controls. That is too few to believe without more evidence. The mutation makes the CAG repeat in exon 1 longer. It does not have to change how the rest of the gene is spliced.
 :::
 
 ## 4. Look at the reads: sashimi plots
@@ -768,42 +782,69 @@ A p-value is a summary. Always look at the reads behind it. In a **sashimi plot*
 - each arc is a splice junction, and its number is how many reads cross it
 - an arc that jumps over an exon is made of reads in which that exon was **skipped**
 
-This exon of *FSTL5* is only 27 nucleotides long, a **microexon**. rMATS calls it significant (FDR 0.0002, change −0.59):
+*ATP8A1* encodes an enzyme that moves lipids across cell membranes. rMATS finds that a 45-nucleotide exon is included less in HD (change −0.57):
 
-![A 27-nucleotide exon in FSTL5. The long arc is exon skipping. It appears in all three HD45Q samples and in only one read from the controls.](Images/sashimi_FSTL5.png){width="85%"}
+![A 45-nucleotide exon in ATP8A1. The long arc is exon skipping. In all three HD samples it is much stronger than the two short arcs.](Images/sashimi_ATP8A1.png){width="85%"}
+
+Look at each sample, not only at the group. All three HD samples agree, but `HD_rep3` has only 6 reads here, so it adds little evidence.
 
 Now draw your own with the free desktop program [IGV](https://igv.org/doc/desktop/):
 
 1. Choose the genome **Human (GRCh38/hg38)** in the top left menu.
 2. *File > Load from File*, and pick the six `_sorted.bam` files. Keep the `.bai` files in the same folder.
-3. Type a position in the search box, for example `chr4:42,555,900-42,574,700`, which is part of *ATP8A1*.
+3. Type a position in the search box: `chr4:101,025,900-101,032,400`, which is part of *PPP3CA*. IGV knows that `chr4` and Ensembl's `4` are the same chromosome.
 4. Right-click on a sample's reads and choose **Sashimi Plot**. Select all six samples.
 5. Right-click on the plot to set the minimum junction coverage and hide rare junctions.
 
 ::: {.greeting .message style="color: red;"}
-*ATP8A1* encodes an enzyme that moves lipids across cell membranes. It has a 45-nucleotide exon at `chr4:42,569,161-42,569,205`. The published study lists this gene as mis-spliced in HD neurons.
+*PPP3CA* encodes part of calcineurin, an enzyme that neurons use to respond to calcium. It has a 30-nucleotide exon at `chr4:101,029,166-101,029,195`.
 
-- Count the skipping reads in each of the six samples.
-- If you added the three HD samples together, what would you conclude?
-- What do you conclude when you look at each sample separately?
-- Find this exon in your rMATS table: `filter(rmats, geneSymbol == "ATP8A1", exonStart_0base == 42569160)`. What did rMATS decide? Why?
-- The exons in *ATP8A1* (45 nucleotides) and *FSTL5* (27) both have a length that divides by three. Why does that matter for the protein?
+- Count the skipping reads and the inclusion reads in each of the six samples. Do the replicates agree?
+- Find this exon in your rMATS table: `filter(rmats, geneSymbol == "PPP3CA", exonStart_0base == 101029165)`. What did rMATS decide?
+- Now look at the **scale** on the left of each plot. What happened to the total number of reads in HD?
+- *PPP3CA* is much more active in the main neurons of the striatum than in other cells. Give **two** different explanations for the change in splicing.
+- The exons in *PPP3CA* (30 nucleotides) and *ATP8A1* (45) both have a length that divides by three. Why does that matter for the protein?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Answer (open after you have tried it)
-![The same exon in ATP8A1, one panel for each sample.](Images/sashimi_ATP8A1.png){width="85%"}
+![The 30-nucleotide exon in PPP3CA, one panel for each sample.](Images/sashimi_PPP3CA.png){width="85%"}
 
-Added together, there are 95 skipping reads in HD and 20 in controls, which looks like a strong disease effect. But **76 of the 95 come from `HD45Q_rep1`**. The other two HD samples look like the controls.
+In the controls most reads include the exon. In all three HD samples most reads skip it. rMATS gives an FDR close to zero and a change of −0.62.
 
-rMATS compares the variation *within* each group with the difference *between* groups. Here the replicates disagree, so it gives an FDR of 0.21: not significant. This is why you need replicates, and why you should never show only the pooled reads.
+The scale tells a second story. The controls have thousands of reads and the HD samples a few hundred at most, so there is far less *PPP3CA* message in the HD striatum.
 
-An exon whose length divides by three can be skipped without shifting the reading frame. The protein loses a few amino acids (15 for *ATP8A1*, 9 for *FSTL5*) and the rest stays the same.
+Two explanations fit:
+
+1. The neurons that are left have **changed their splicing**.
+2. The neurons that include this exon have **died**, and most of the remaining message comes from other cells, which always skipped it.
+
+This experiment alone cannot tell them apart, because the RNA of all the cells was mixed together. You will come back to this problem in Practical 2.
+
+An exon whose length divides by three can be skipped without shifting the reading frame. The protein loses a few amino acids (10 for *PPP3CA*, 15 for *ATP8A1*) and the rest stays the same.
+:::
+
+### Two exons that take turns: *GRIA2*
+
+*GRIA2* encodes part of a receptor for glutamate, the main "on" signal in the brain. It has two neighbouring exons called **flop** and **flip**. A normal transcript contains one or the other, so they are **mutually exclusive exons**.
+
+![Flop and flip in GRIA2. From left to right: the exon before, flop, flip, and the exon after.](Images/sashimi_GRIA2.png){width="85%"}
+
+::: {.greeting .message style="color: red;"}
+- Which of the two exons do the controls use more? Which do the HD samples use?
+- rMATS lists this change under `MXE` and also under `SE`. Find both. Why does the same change appear twice?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+The controls use both, with more flop in every sample except that `CTRL_rep2` is close to even. All three HD samples use mostly flip.
+
+If a transcript contains flip, flop is missing, so each exon also looks like a skipped exon. One biological change can fill several rows, in more than one table.
 :::
 
 ### Look inside *HTT*
 
-*HTT* has no significant rMATS event, but the theory page [Splicing in HTT](1.3_Splicing_in_HTT.qmd) described a change that rMATS cannot list: **HTT1a**, a message that stops inside **intron 1** when the CAG repeat is long. You can only look for it by eye.
+The theory page [Splicing in HTT](1.3_Splicing_in_HTT.qmd) described a change that rMATS cannot list: **HTT1a**, a message that stops inside **intron 1** when the CAG repeat is long. You can only look for it by eye.
 
 In IGV, with the six BAM files still open, type `chr4:3,074,000-3,088,000`. *HTT* is on the forward strand, so read it from left to right:
 
@@ -814,11 +855,21 @@ In IGV, with the six BAM files still open, type `chr4:3,074,000-3,088,000`. *HTT
 | where HTT1a is expected to end, about 7,300 letters into the intron | about 3,082,400 |
 | exon 2 | 3,086,939-3,087,022 |
 
+Then look at the other end of the gene, the last exon: `chr4:3,239,500-3,244,000`.
+
 ::: {.greeting .message style="color: red;"}
-- Is there read coverage in intron 1? If so, does it drop near the position where HTT1a should end, or run evenly to exon 2?
-- Even coverage along the whole intron has a different explanation. What is it?
-- Compare the six samples one by one. Is there a consistent difference between CTRL and HD45Q?
-- HTT1a is scarce, and these samples have 45 repeats, which is near the lower end of the disease range. If you see nothing, does that show that HTT1a is not being made?
+- How many reads cover exon 1 and intron 1? How many cover the last exon?
+- These libraries were made by catching the **poly-A tail** at the 3′ end of each message. *HTT* messages are more than 13,000 letters long, and RNA from post-mortem tissue is often broken. How do these facts explain what you see?
+- Can this experiment tell you whether HTT1a is made in these patients?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer (open after you have tried it)
+Exon 1 is covered by about 5 reads or fewer, and intron 1 by almost none, in both groups. The last exon is covered by about 90 to 180.
+
+If a long message is broken, only the piece that still has the tail is caught. So the 3′ end is well covered and the 5′ end is almost empty. This is called **3′ bias**. The authors of the study say the same: they could not study the start of *HTT* with these data.
+
+So seeing no HTT1a here does **not** show that it is absent. The experiment could not have seen it. Always ask whether your data *could* have shown the thing that you did not find.
 :::
 
 ## 5. Do the methods agree?
@@ -827,79 +878,87 @@ This is how many genes each method called in our run:
 
 | Method | Cut-off | Genes |
 |---|---|---|
-| rMATS | FDR < 0.05, change ≥ 0.1 | 41 |
-| DEXSeq (exons) | FDR < 0.05 | 20 |
-| DEXSeq DTU | FDR < 0.05 | 14 |
-| IsoformSwitchAnalyzeR | FDR < 0.05, change > 0.1 | 12 |
-| SUPPA2 (events) | p < 0.05, change ≥ 0.1 | 12 |
-| edgeR (exons, Simes test) | FDR < 0.05 | 6 |
-| LeafCutter | FDR < 0.05, change ≥ 0.1 | 4 |
+| DEXSeq (exons) | FDR < 0.05 | 358 |
+| rMATS | FDR < 0.05, change ≥ 0.1 | 266 |
+| edgeR (exons, Simes test) | FDR < 0.05 | 219 |
+| DEXSeq DTU | FDR < 0.05 | 162 |
+| LeafCutter | FDR < 0.05, change ≥ 0.1 | 154 |
+| IsoformSwitchAnalyzeR | FDR < 0.05, change > 0.1 | 81 |
+| SUPPA2 (events) | p < 0.05, change ≥ 0.1 | 32 |
 
 Now collect the genes from three of the tables and compare them:
 
 ```{r}
-dexseq <- read_tsv("star_salmon/dexseq_exon/results/HD45Q_vs_CTRL.dexseq.gene_qvalues.annotated.tsv") |>
+dexseq <- read_tsv("star_salmon/dexseq_exon/results/HD_vs_CTRL.dexseq.gene_qvalues.annotated.tsv") |>
   filter(padj < 0.05)
-edger <- read_tsv("star_salmon/edger/HD45Q_vs_CTRL.edger.diffsplice.simes.annotated.tsv") |>
+edger <- read_tsv("star_salmon/edger/HD_vs_CTRL.edger.diffsplice.simes.annotated.tsv") |>
   filter(FDR < 0.05)
 
-intersect(sig$geneSymbol, dexseq$gene_name)
-intersect(sig$geneSymbol, edger$gene_name)
-intersect(dexseq$gene_name, edger$gene_name)
+length(intersect(sig$geneSymbol, dexseq$gene_name))
+length(intersect(sig$geneSymbol, edger$gene_name))
+length(intersect(dexseq$gene_name, edger$gene_name))
+
+# genes found by all three
+reduce(list(sig$geneSymbol, dexseq$gene_name, edger$gene_name), intersect)
 ```
 
 ::: {.greeting .message style="color: red;"}
 - Find the **method agreement** table in the MultiQC report and compare it with your own lists. (It has no cut-off on the size of the change, so it is not identical.)
-- How many genes do two methods share? Is that more or less than you expected?
+- What share of the rMATS genes does DEXSeq also find? Is that more or less than you expected?
 - Look back at the table of methods in the last section. Why would methods that ask *different questions* find different genes?
 - You can follow up only three genes in the lab. How would you choose them?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Answer (open after you have tried it)
-Across all seven methods, 98 different genes were called. Only 15 were found by more than one method, two by three methods (*RAPGEF2* and *TBC1D1*), and none by four or more.
+rMATS and DEXSeq share 156 genes, more than half of the rMATS list. Across all seven methods, about 550 genes were called. More than 300 were found by two methods or more, and 127 by at least four.
 
-That does not mean that the methods are broken. rMATS counts reads at known events, LeafCutter compares junctions, DEXSeq and edgeR compare exons, and the others work from estimated transcript amounts. We also have few replicates, a modest number of reads and one odd sample, so many real changes are missed, and a different set is missed each time.
+The rest do not mean that a method is broken. rMATS counts reads at known events, LeafCutter compares junctions, DEXSeq and edgeR compare exons, and the others work from estimated transcript amounts.
 
-Genes found by more than one method, with many reads and with replicates that agree, are the best to follow up.
+You can also compare with the published study, which used every read and different software. It lists 84 genes on chromosome 4 that at least two of its three tools agreed on. Our rMATS run finds **78** of them.
+
+Genes found by more than one method, with a large change, many reads and replicates that agree, are the best to follow up.
 :::
 
 ## 6. Going further: leave one sample out
 
-What happens without the unusual sample? This is also a good test of `-resume`.
+`HD_rep3` comes from the only woman in the study. Does she drive the result? Take her out and see. This is also a good test of `-resume`.
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-grep -v HD45Q_rep1 samplesheet_chr4.csv > samplesheet_no_rep1.csv
+grep -v HD_rep3 samplesheet_chr4.csv > samplesheet_no_rep3.csv
 
-sed -e 's/samplesheet_chr4.csv/samplesheet_no_rep1.csv/' \
-    -e 's/results_chr4/results_no_rep1/' \
-    -e 's/per_intron: 3/per_intron: 2/' params.yaml > params_no_rep1.yaml
-echo "leafcutter_ds_min_samples_per_group: 2" >> params_no_rep1.yaml
+sed -e 's/samplesheet_chr4.csv/samplesheet_no_rep3.csv/' \
+    -e 's/results_chr4/results_no_rep3/' \
+    -e 's/per_intron: 3/per_intron: 2/' params.yaml > params_no_rep3.yaml
+echo "leafcutter_ds_min_samples_per_group: 2" >> params_no_rep3.yaml
 
-sed 's/params.yaml/params_no_rep1.yaml/' splice_chr4.sh > splice_no_rep1.sh
-sbatch splice_no_rep1.sh
+sed 's/params.yaml/params_no_rep3.yaml/' splice_chr4.sh > splice_no_rep3.sh
+sbatch splice_no_rep3.sh
 ```
 
 ::: {.greeting .message style="color: red;"}
 - How many steps were cached, and which had to run again? Why those?
-- How many rMATS events are significant now? Did you expect more or fewer after *removing* data?
-- Is *FSTL5* still significant?
-- Is it honest to remove a sample? What would you have to write in your methods section?
+- How many rMATS events are significant now? How many of the genes are the same as before?
+- Are *PPP3CA* and *ATP8A1* still significant?
+- Does this show that sex has no effect on splicing here? What design would you need to test that?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Answer (open after you have tried it)
-Trimming and alignment do not depend on the other samples, so they are cached: 101 of our 143 steps. Everything that compares samples runs again.
+Trimming, alignment and counting do not depend on the other samples, so they are cached. In our run that was about 100 steps. The steps that compare samples run again.
 
-rMATS finds **more** events, 88 instead of 53, even though there are fewer samples. The odd sample added so much variation to the HD group that it hid other changes. Do not read too much into the new list, though, because it rests on only two HD samples. *FSTL5* is still significant.
+rMATS finds 817 events, close to the 843 with all six samples, and 228 of the 265 genes are the same. *PPP3CA* and *ATP8A1* change by almost the same amount as before. So this one person does not drive the result.
 
-Removing a sample is acceptable only if you have a reason that does not depend on liking the new result, and if you report it. The best answer would be to repeat the experiment with more replicates.
+The weak *HTT* event is gone from the list. Its change is now 8 points instead of 10. A result that depends on a few reads in one person is easily lost.
+
+This does not show that sex has no effect. It shows only that the main result does not depend on this one person. To test sex you would need several women and several men in **both** groups.
 :::
+
 
 # Tidy up
 
-The `work` folder holds a copy of every intermediate file, and `rawdata` is only a copy of the class reads. When you are sure that you have finished, and only then, delete it. After that `-resume` cannot work.
+The `work` folder holds a copy of every intermediate file, about 20 GB after Exercise 3, and `rawdata` is only a copy of the class reads. When you are sure that you have finished, and only then, delete it. After that `-resume` cannot work.
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
@@ -915,15 +974,15 @@ rm -r work rawdata
 - Test first with `-profile test`. Then change only the inputs.
 - A pipeline that works for one species can fail for another. Read the error, and check how your genes and transcripts are named.
 - One small Slurm job runs Nextflow, and Nextflow submits every step as its own job. `-resume` reuses finished steps if you keep the work folder.
-- Check the **samples** before you look at the genes. One unusual replicate can create, or hide, splicing changes.
+- Check the **samples** before you look at the genes. Ask what else differs between your groups, such as sex, age or the mix of cells.
 - Look at the size of the change, the number of reads and every replicate, not only the FDR.
-- Different methods ask different questions, so their lists differ.
+- Different methods ask different questions, so their lists differ. Genes found by several methods are the safest to follow up.
 
 Next you will leave chromosome 4 behind, and ask what the mis-spliced genes across the **whole genome** have in common.
 
 # References
 
-- Tano V. *et al.* (2023) *eBioMedicine* 94:104720. [doi:10.1016/j.ebiom.2023.104720](https://doi.org/10.1016/j.ebiom.2023.104720)
+- Elorza A. *et al.* (2021) Huntington's disease-specific mis-splicing unveils key effector genes and altered splicing factors. *Brain* 144:2009-2023. [doi:10.1093/brain/awab087](https://doi.org/10.1093/brain/awab087)
 - nf-core/rnasplice 2.1.0: [nf-co.re/rnasplice/2.1.0](https://nf-co.re/rnasplice/2.1.0)
 - Ewels P.A. *et al.* (2020) The nf-core framework for community-curated bioinformatics pipelines. *Nature Biotechnology* 38:276-278. [doi:10.1038/s41587-020-0439-x](https://doi.org/10.1038/s41587-020-0439-x)
 - Shen S. *et al.* (2014) rMATS: robust and flexible detection of differential alternative splicing from replicate RNA-Seq data. *PNAS* 111:E5593-E5601. [doi:10.1073/pnas.1419161111](https://doi.org/10.1073/pnas.1419161111)

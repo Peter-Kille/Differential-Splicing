@@ -279,7 +279,7 @@ background: darkred;
   <li><a href="#step-2-what-is-an-over-representation-test" id="toc-step-2-what-is-an-over-representation-test" class="nav-link" data-scroll-target="#step-2-what-is-an-over-representation-test">Step 2: what is an over-representation test?</a></li>
   <li><a href="#step-3-run-the-test" id="toc-step-3-run-the-test" class="nav-link" data-scroll-target="#step-3-run-the-test">Step 3: run the test</a></li>
   <li><a href="#step-4-is-it-random-test-it" id="toc-step-4-is-it-random-test-it" class="nav-link" data-scroll-target="#step-4-is-it-random-test-it">Step 4: is it random? Test it</a></li>
-  <li><a href="#step-5-does-one-sample-drive-the-result" id="toc-step-5-does-one-sample-drive-the-result" class="nav-link" data-scroll-target="#step-5-does-one-sample-drive-the-result">Step 5: does one sample drive the result?</a></li>
+  <li><a href="#step-5-the-mutation-or-the-lost-neurons" id="toc-step-5-the-mutation-or-the-lost-neurons" class="nav-link" data-scroll-target="#step-5-the-mutation-or-the-lost-neurons">Step 5: the mutation, or the lost neurons?</a></li>
   <li><a href="#step-6-compare-with-the-published-analysis" id="toc-step-6-compare-with-the-published-analysis" class="nav-link" data-scroll-target="#step-6-compare-with-the-published-analysis">Step 6: compare with the published analysis</a></li>
   <li><a href="#step-7-from-an-event-to-a-protein" id="toc-step-7-from-an-event-to-a-protein" class="nav-link" data-scroll-target="#step-7-from-an-event-to-a-protein">Step 7: from an event to a protein</a></li>
   <li><a href="#going-further-optional" id="toc-going-further-optional" class="nav-link" data-scroll-target="#going-further-optional">Going further (optional)</a></li>
@@ -300,7 +300,7 @@ background: darkred;
 <h1>From one chromosome to the whole genome</h1>
 <p>In the last session you ran nf-core/rnasplice on reads from chromosome 4 only, so that it would finish in class. That was enough to see splicing change in individual genes. It is not enough to ask the bigger question:</p>
 <blockquote class="blockquote">
-<p><strong>Are the genes whose splicing changes in Huntington’s disease neurons a random collection, or do they share functions?</strong></p>
+<p><strong>Are the genes whose splicing changes in Huntington’s disease brain a random collection, or do they share functions?</strong></p>
 </blockquote>
 <p>To answer that you need every gene, not just the 4% or so that sit on chromosome 4. In this session you start from the genome-wide list of differentially spliced genes for the <em>same</em> six samples and work out what the genes do.</p>
 <p>By the end of this session you should be able to:</p>
@@ -309,13 +309,41 @@ background: darkred;
 <li>run a Gene Ontology (GO) over-representation test in R with <strong>clusterProfiler</strong></li>
 <li>explain why the <strong>background</strong> gene list matters, and show what goes wrong without it</li>
 <li>judge whether splicing changes look random or functionally related, and say how confident you are</li>
+<li>explain why a change seen in diseased tissue may come from lost cells, and use a mouse model to check</li>
 <li>follow one gene from a splicing event to a possible effect on its protein</li>
 </ul>
 </section>
 <section id="the-data" class="level1">
 <h1>The data</h1>
-<p>The list comes from the study that produced your reads: Tano <em>et al.</em> 2023, <em>eBioMedicine</em> 94:104720, <a href="https://doi.org/10.1016/j.ebiom.2023.104720">doi:10.1016/j.ebiom.2023.104720</a>. They compared human forebrain neurons carrying <strong>45 CAG repeats</strong> in <em>HTT</em> (45Q) with control neurons, three replicates of each, using the full depth of sequencing and the whole genome.</p>
-<p>They used <strong>LeafCutter</strong>, which looks at reads that span an exon-exon junction and asks whether the share of reads using each junction differs between conditions. A junction is in the list if its adjusted p-value is below 0.05 and its usage changes by at least 1 percentage point.</p>
+<p>The list comes from the study that produced your reads: Elorza <em>et al.</em> 2021, <em>Brain</em> 144:2009-2023, <a href="https://doi.org/10.1093/brain/awab087">doi:10.1093/brain/awab087</a>. They compared the striatum of three people who died with Huntington’s disease (HD) with the striatum of three controls, using every read and the whole genome.</p>
+<p>They looked for splicing changes with <strong>three tools</strong>, because each tool sees something different:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>A change was called when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>rMATS</strong></td>
+<td>the false discovery rate was below 5%</td>
+</tr>
+<tr class="even">
+<td><strong>vast-tools</strong></td>
+<td>inclusion changed by at least 15 percentage points</td>
+</tr>
+<tr class="odd">
+<td><strong>SANJUAN</strong></td>
+<td>the use of a junction changed, at the tool’s “medium confidence” setting</td>
+</tr>
+</tbody>
+</table>
+<p>They then did the same with a <strong>mouse model</strong> of HD, called R6/1, at 3.5 months of age. These mice already move abnormally, but their striatum has not yet lost neurons. You will need this in step 5.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -329,26 +357,30 @@ background: darkred;
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>HD45Q_vs_CTRL_neuron_DS_genes.tsv</code></td>
-<td>3,937 differentially spliced genes, one row per gene, summarised from the paper’s Supplementary Table S4</td>
+<td><code>HD_vs_CTRL_striatum_DS_genes.tsv</code></td>
+<td>5,568 differentially spliced genes, one row per gene, found by at least one tool</td>
 </tr>
 <tr class="even">
-<td><code>HD45Q_vs_CTRL_neuron_background_genes.tsv</code></td>
-<td>11,225 genes that had enough junction reads in these neurons to be tested at all</td>
+<td><code>HD_vs_CTRL_striatum_background_genes.tsv</code></td>
+<td>12,519 genes that were expressed and spliced in these six samples, so they could have been found</td>
 </tr>
 </tbody>
 </table>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+<span class="screen-reader-only">Note</span>How the files were made
 </div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>How the files were made.</strong> The published table has one row per <em>junction</em>. We kept the junction with the largest change for each gene, and left out junctions that overlap two genes because we cannot say which gene they belong to. The background was built from the authors’ junction counts (<a href="https://github.com/langleylab/Tano_et_al_IsoHD_alt_splicing">GitHub</a>): genes in a cluster of at least two junctions, with at least 20 reads in every one of the six samples, plus any gene in the differentially spliced list.</p>
+<p>We combined the paper’s Supplementary Tables S5, S7, S9 and S11 (human results), S13 (genes shared with the mouse) and S2 (expression). The paper lists 5,801 genes. We have fewer because we left out events that overlap two genes, and because some genes were listed twice, once under an old name and once under a new one.</p>
+<p>The background was built from the reads. We aligned 5 million read pairs from each sample to the whole genome, and kept every gene with at least two reads across its annotated introns in <strong>every</strong> sample. We then added any gene in the differentially spliced list that was missing.</p>
+</div>
 </div>
 </div>
 <p>The columns of the gene list are:</p>
@@ -369,36 +401,36 @@ Note
 <td>gene symbol</td>
 </tr>
 <tr class="even">
-<td><code>max_abs_deltapsi</code></td>
-<td>size of the largest change in junction usage, ignoring direction. 0.10 means 10 percentage points</td>
+<td><code>n_tools</code>, <code>tools</code></td>
+<td>how many of the three tools found the gene, and which</td>
 </tr>
 <tr class="odd">
+<td><code>n_events</code></td>
+<td>how many splicing events changed</td>
+</tr>
+<tr class="even">
 <td><code>deltapsi</code></td>
-<td>the same change with its sign: positive means the junction is used <strong>more</strong> in 45Q neurons</td>
-</tr>
-<tr class="even">
-<td><code>min_padj</code></td>
-<td>smallest adjusted p-value for the gene</td>
+<td>the largest change in inclusion (PSI), as <strong>HD minus control</strong>. 0.10 means 10 percentage points more in HD</td>
 </tr>
 <tr class="odd">
-<td><code>n_junctions</code>, <code>n_clusters</code></td>
-<td>how many junctions, and groups of overlapping junctions, changed</td>
+<td><code>max_abs_deltapsi</code></td>
+<td>the same change, ignoring direction</td>
 </tr>
 <tr class="even">
-<td><code>chr</code>, <code>top_junction_start</code>, <code>top_junction_end</code></td>
-<td>where the most changed junction is (GRCh38)</td>
-</tr>
-<tr class="odd">
 <td><code>top_event_type</code>, <code>event_types</code></td>
-<td>type of event: <code>CassetteExon</code>, <code>A3SS</code>, <code>A5SS</code>, <code>PossibleRI</code> (retained intron), <code>MXE</code>, <code>Mixed</code> (several at once) or <code>Unknown</code></td>
-</tr>
-<tr class="even">
-<td><code>any_novel_junction</code></td>
-<td><code>TRUE</code> if any changed junction is missing from the reference annotation</td>
+<td>type of event: <code>SE</code> (skipped exon), <code>RI</code> (retained intron), <code>A5SS</code>, <code>A3SS</code> (alternative splice sites) or <code>MXE</code> (mutually exclusive exons)</td>
 </tr>
 <tr class="odd">
-<td><code>deltapsi_no_rep1</code></td>
-<td>the change in the same junction when the unusual sample <code>HD45Q_rep1</code> is left out. We added this column (see step 5). <code>NA</code> means too few reads to calculate it</td>
+<td><code>event_GRCh38</code>, <code>event_deltapsi</code></td>
+<td>position of the most changed exon or intron, and its change. <code>NA</code> if only vast-tools found the gene, because it used an older version of the genome</td>
+</tr>
+<tr class="even">
+<td><code>in_mouse_model</code></td>
+<td><code>TRUE</code> if the same gene is also mis-spliced in the R6/1 mouse</td>
+</tr>
+<tr class="odd">
+<td><code>expression_log2FC</code></td>
+<td>change in expression of the whole gene (HD against control), or <code>NA</code> if it was not significant</td>
 </tr>
 </tbody>
 </table>
@@ -422,8 +454,8 @@ Note
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(org.Hs.eg.db)      <span class="co"># which human gene has which GO terms</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(enrichplot)        <span class="co"># plots of the results</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ds <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"HD45Q_vs_CTRL_neuron_DS_genes.tsv"</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>background <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"HD45Q_vs_CTRL_neuron_background_genes.tsv"</span>)<span class="sc">$</span>gene</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ds <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"HD_vs_CTRL_striatum_DS_genes.tsv"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>background <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"HD_vs_CTRL_striatum_background_genes.tsv"</span>)<span class="sc">$</span>gene</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds)</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(background)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -432,36 +464,38 @@ Note
 <section id="step-1-look-at-the-list-before-testing-it" class="level1">
 <h1>Step 1: look at the list before testing it</h1>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># how big are the changes?</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ds, <span class="fu">aes</span>(max_abs_deltapsi)) <span class="sc">+</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.02</span>, <span class="at">boundary =</span> <span class="dv">0</span>, <span class="at">fill =</span> <span class="st">"darkred"</span>, <span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Largest change in junction usage (|deltaPSI|)"</span>, <span class="at">y =</span> <span class="st">"Number of genes"</span>) <span class="sc">+</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># which types of event?</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(ds, top_event_type, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># the strongest changes</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>ds <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(max_abs_deltapsi)) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># how many tools agree on each gene?</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(ds, n_tools)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># how big are the changes?</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ds, <span class="fu">aes</span>(max_abs_deltapsi)) <span class="sc">+</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.05</span>, <span class="at">boundary =</span> <span class="dv">0</span>, <span class="at">fill =</span> <span class="st">"darkred"</span>, <span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Largest change in inclusion (|deltaPSI|)"</span>, <span class="at">y =</span> <span class="st">"Number of genes"</span>) <span class="sc">+</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># which types of event?</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(ds, top_event_type, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co"># the strongest changes</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>ds <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(max_abs_deltapsi)) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Images/fa_deltapsi_histogram.png" class="img-fluid figure-img" style="width:70.0%"></p>
-<figcaption>Most changes are small. The dashed line marks a change of 5 percentage points.</figcaption>
+<figcaption>Size of the largest splicing change in each gene.</figcaption>
 </figure>
 </div>
-<p>A small p-value says a change is unlikely to be chance. It does not say the change is big enough to matter. The authors call a change <strong>robust</strong> at 5 percentage points or more, and we will use the same cut-off:</p>
+<p>More than 5,000 genes is almost half of all the genes we could test. Many of them were found by one tool only. A change that <strong>two or more</strong> independent tools agree on is more likely to be real, so we will work with those:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ds_robust <span class="ot">&lt;-</span> ds <span class="sc">|&gt;</span> <span class="fu">filter</span>(max_abs_deltapsi <span class="sc">&gt;=</span> <span class="fl">0.05</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds_robust)          <span class="co"># 1,864 genes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ds_robust <span class="ot">&lt;-</span> ds <span class="sc">|&gt;</span> <span class="fu">filter</span>(n_tools <span class="sc">&gt;=</span> <span class="dv">2</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds_robust)          <span class="co"># 2,136 genes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="greeting message" style="color: red;">
 <p>Explore the list.</p>
 <ul>
-<li>What fraction of the differentially spliced genes pass the 5 percentage point cut-off? And a 10 point cut-off?</li>
-<li>Which event type is most common? Why might so many be <code>Mixed</code>?</li>
-<li>Find some genes from chromosome 4 with <code>filter(ds, chr == "chr4")</code>. Did you see any of them in your own rnasplice results? Give two reasons why the two lists might differ.</li>
+<li>What fraction of the genes were found by one tool only? Give two reasons why three tools might disagree on the same data.</li>
+<li>Which event type is most common?</li>
+<li>Find the genes on chromosome 4 with <code>filter(ds, str_detect(event_GRCh38, "^4:"))</code>. Did you see any of them in your own rnasplice results?</li>
 <li>Is <em>HTT</em> itself in the list? Is that what you expected?</li>
 </ul>
 </div>
@@ -501,7 +535,7 @@ Note
 </tbody>
 </table>
 <p>An over-representation test asks one simple question for every term: <em>are there more of my genes with this label than I would get by drawing the same number of genes from a hat?</em></p>
-<p>What goes in the hat is the <strong>background</strong>. It should hold every gene that <strong>could</strong> have been in your list. A gene that is not expressed in neurons can never be called differentially spliced in neurons, so it does not belong in the hat.</p>
+<p>What goes in the hat is the <strong>background</strong>. It should hold every gene that <strong>could</strong> have been in your list. A gene that is not expressed in the striatum can never be called differentially spliced there, so it does not belong in the hat.</p>
 <p>Thousands of terms are tested at once, so the p-values are adjusted for multiple testing. Always read <code>p.adjust</code>, not <code>pvalue</code>.</p>
 </section>
 <section id="step-3-run-the-test" class="level1">
@@ -525,7 +559,7 @@ Note
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Images/fa_dotplot_bp.png" class="img-fluid figure-img" style="width:85.0%"></p>
-<figcaption>Biological processes over-represented among robustly mis-spliced genes in 45Q neurons.</figcaption>
+<figcaption>Biological processes over-represented among the 2,136 genes found by at least two tools.</figcaption>
 </figure>
 </div>
 <p>Many GO terms overlap, because small terms sit inside larger ones. <code>simplify()</code> keeps one representative from each group of similar terms:</p>
@@ -542,13 +576,14 @@ Note
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"MF"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">dotplot</span>(go_cc, <span class="at">showCategory =</span> <span class="dv">15</span>)</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(go_mf) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(Description, GeneRatio, BgRatio, p.adjust)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(go_mf) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(Description, GeneRatio, BgRatio, p.adjust) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="greeting message" style="color: red;">
 <p>Read your results.</p>
 <ul>
-<li>Write one sentence that sums up the BP, CC and MF results together. What part of the cell do they point to?</li>
-<li>Huntington’s disease damages neurons, and synapses are affected early. Do your results fit with that? Could there be a less exciting explanation, given that these cells <em>are</em> neurons?</li>
+<li>Write one sentence that sums up the BP, CC and MF results together. Which part of the cell do they point to?</li>
+<li>The p-values are much smaller for MF than for BP. What is the top molecular function? (GTPases such as Rho, Rac and Cdc42 are molecular switches. They control the actin skeleton, and with it the shape of dendrites and synapses.)</li>
+<li>Huntington’s disease damages neurons in the striatum. Do your results fit with that? Could there be a less exciting explanation, given what the tissue looks like at the end of the disease?</li>
 <li>For the top BP term, work out <code>GeneRatio</code> and <code>BgRatio</code> as percentages. How many times more common is the term in your list than in the background?</li>
 <li>Which genes drive the top term? Look in the <code>geneID</code> column, or try <code>cnetplot(go_bp_simple, showCategory = 4)</code>.</li>
 </ul>
@@ -557,7 +592,7 @@ Note
 <section id="step-4-is-it-random-test-it" class="level1">
 <h1>Step 4: is it random? Test it</h1>
 <p>You have just claimed that the mis-spliced genes are functionally related. A good way to check a claim like that is to see what the method does with genes that you <em>know</em> are random.</p>
-<p>Draw 1,864 genes at random from the background and test them in exactly the same way:</p>
+<p>Draw 2,136 genes at random from the background and test them in exactly the same way:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>random_genes <span class="ot">&lt;-</span> <span class="fu">sample</span>(background, <span class="fu">nrow</span>(ds_robust))</span>
@@ -577,10 +612,10 @@ Note
 <p>Compare the two random tests.</p>
 <ul>
 <li>How many terms are enriched in random genes with the correct background, and how many without it?</li>
-<li>What are the top terms when the background is missing? Is “RNA splicing” anywhere in the list? Imagine you had seen that result for your <em>real</em> list. What would you have written in your report?</li>
-<li>Explain in your own words why a random set of neuron genes looks “enriched” when it is compared with the whole genome.</li>
-<li>Repeat the random draw with a different <code>set.seed()</code>. Do you get the same answer?</li>
-<li>So, is mis-splicing in these neurons random or functionally related? What is your evidence?</li>
+<li>What are the top terms when the background is missing? Are any of them about synapses? Imagine you had seen that result for your <em>real</em> list. What would you have written in your report?</li>
+<li>Explain in your own words why a random set of genes from brain tissue looks “enriched” when it is compared with the whole genome.</li>
+<li>Repeat the random draw with a different <code>set.seed()</code>. Do you get the same answer? Does “RNA splicing” ever appear?</li>
+<li>So, is mis-splicing in the HD striatum random or functionally related? What is your evidence?</li>
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -595,9 +630,14 @@ Note
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>With the correct background and <code>set.seed(1)</code>, the random genes give <strong>no</strong> enriched terms, while the real list gives 39. That supports the idea that the mis-spliced genes are functionally related.</p>
-<p>Without the background, the same random genes give about <strong>120</strong> “significant” terms, such as cell cycle regulation and DNA repair. None of them means anything. We repeated the draw with ten different seeds:</p>
+<p>With the correct background and <code>set.seed(1)</code>, the random genes give <strong>no</strong> enriched terms, while the real list gives 27. That supports the idea that the mis-spliced genes are functionally related.</p>
+<p>Without the background, the same random genes give <strong>37</strong> “significant” terms. Several are about synapses, such as presynaptic endocytosis and synaptic vesicle recycling. None of them means anything. We repeated the draw with ten different seeds:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th></th>
@@ -614,16 +654,16 @@ Note
 <tr class="even">
 <td>Number of terms per draw</td>
 <td>0</td>
-<td>8 to 126</td>
+<td>20 to 57</td>
 </tr>
 <tr class="odd">
-<td>Draws in which <strong>RNA splicing</strong> was “enriched”</td>
+<td>Draws in which a term about <strong>RNA splicing</strong> was “enriched”</td>
 <td>0 of 10</td>
-<td>7 of 10</td>
+<td>5 of 10</td>
 </tr>
 </tbody>
 </table>
-<p>The last row is the dangerous one. In a splicing study, “RNA splicing is enriched” looks like a wonderful result, and here it came from genes drawn out of a hat. It happens because genes that are expressed, and that have several junctions with plenty of reads, are not a fair sample of the genome.</p>
+<p>In a study of splicing in brain, “synapse” and “RNA splicing” both look like wonderful results, and here they came from genes drawn out of a hat. It happens because the genes that are expressed in brain, and that have introns, are not a fair sample of the genome.</p>
 <p>Your exact numbers may differ slightly with other versions of the annotation packages.</p>
 </div>
 </div>
@@ -638,42 +678,44 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>A second trap: genes with many exons.</strong> A gene with 40 junctions has more chances to show a change than a gene with 4, and many neuronal genes are long with many exons. In this dataset the mis-spliced genes had a median of 17 tested junctions, against 11 for the rest. We checked whether this explains the result by adding the number of junctions and the number of junction reads to a logistic regression. The terms for neuron projection and synapse organization held up fully. The small GTPase terms became weaker but were still clear (odds ratio 2.4 before and 1.9 after). A correct background is essential, but it does not remove every bias.</p>
+<p><strong>A second trap: genes with many exons.</strong> A gene with 40 introns has more chances to show a change than a gene with 4, and a gene with many reads is easier to test. In this dataset the 2,136 genes had a median of 40 annotated introns, against 28 for the rest, and about twice as many reads. We checked whether this explains the result by adding both numbers to a logistic regression. The terms became weaker but were still clear. For GTPase regulators the odds ratio fell from 2.0 to 1.6, and for the postsynaptic density from 2.0 to 1.7. A correct background is essential, but it does not remove every bias.</p>
 </div>
 </div>
 </section>
-<section id="step-5-does-one-sample-drive-the-result" class="level1">
-<h1>Step 5: does one sample drive the result?</h1>
-<p>In practical 1, <code>HD45Q_rep1</code> sat far away from the other five samples. The published analysis included it, so your list may partly describe <em>one unusual sample</em> instead of Huntington’s disease.</p>
-<p>We went back to the authors’ junction counts for the whole genome. <code>HD45Q_rep1</code> stands apart there too, from all eight other neuron samples. We then recalculated the change in each gene’s top junction without it. That is the column <code>deltapsi_no_rep1</code>.</p>
+<section id="step-5-the-mutation-or-the-lost-neurons" class="level1">
+<h1>Step 5: the mutation, or the lost neurons?</h1>
+<p>There is a bigger problem with this list, and no p-value will warn you about it.</p>
+<p>By the end of the disease, the HD striatum has lost many of its neurons and gained reactive glia. The control striatum has not. Different cell types splice the same gene in different ways. So if a tube of control tissue is mostly neurons and a tube of HD tissue is mostly glia, thousands of exons will <em>appear</em> to change, even if <strong>no cell</strong> changed its splicing.</p>
+<p>The authors expected this. Their answer was the R6/1 mouse, which carries the HD mutation but still has its neurons at 3.5 months. A gene that is mis-spliced in <strong>both</strong> is more likely to be affected by the mutation itself.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ds_robust, <span class="fu">aes</span>(deltapsi, deltapsi_no_rep1)) <span class="sc">+</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>, <span class="at">colour =</span> <span class="st">"darkred"</span>) <span class="sc">+</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Published change (all samples)"</span>, <span class="at">y =</span> <span class="st">"Change without HD45Q_rep1"</span>) <span class="sc">+</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ds_mouse <span class="ot">&lt;-</span> ds <span class="sc">|&gt;</span> <span class="fu">filter</span>(in_mouse_model)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds_mouse)           <span class="co"># 1,010 genes changed in human and mouse</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>ds_human <span class="ot">&lt;-</span> ds_robust <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span>in_mouse_model)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds_human)           <span class="co"># 1,641 genes with a clear change in human only</span></span>
 <span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co"># keep genes that still change, in the same direction</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>ds_stable <span class="ot">&lt;-</span> ds_robust <span class="sc">|&gt;</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">sign</span>(deltapsi_no_rep1) <span class="sc">==</span> <span class="fu">sign</span>(deltapsi), <span class="fu">abs</span>(deltapsi_no_rep1) <span class="sc">&gt;=</span> <span class="fl">0.05</span>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ds_stable)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>mf_mouse <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(ds_mouse<span class="sc">$</span>gene, <span class="at">universe =</span> background, <span class="at">OrgDb =</span> org.Hs.eg.db,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>                     <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"MF"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>mf_human <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(ds_human<span class="sc">$</span>gene, <span class="at">universe =</span> background, <span class="at">OrgDb =</span> org.Hs.eg.db,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"MF"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
 <span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>go_stable <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(ds_stable<span class="sc">$</span>gene, <span class="at">universe =</span> background, <span class="at">OrgDb =</span> org.Hs.eg.db,</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>                      <span class="at">keyType =</span> <span class="st">"SYMBOL"</span>, <span class="at">ont =</span> <span class="st">"BP"</span>, <span class="at">pvalueCutoff =</span> <span class="fl">0.05</span>)</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(go_stable) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(Description, GeneRatio, p.adjust)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">as.data.frame</span>(mf_mouse))</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">as.data.frame</span>(mf_human))</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(mf_mouse) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(Description, GeneRatio, BgRatio, p.adjust) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/fa_without_rep1.png" class="img-fluid figure-img" style="width:65.0%"></p>
-<figcaption>Each point is a gene. Points on the dashed line change by the same amount with and without HD45Q_rep1. Points near zero on the vertical axis change only because of that sample.</figcaption>
+<p><img src="Images/fa_human_mouse.png" class="img-fluid figure-img" style="width:90.0%"></p>
+<figcaption>Share of each gene list with six of the GO terms you found.</figcaption>
 </figure>
 </div>
 <div class="greeting message" style="color: red;">
 <ul>
-<li>How many of the 1,864 genes still change by at least 5 percentage points?</li>
-<li>Which of your GO terms are still there? Which have gone?</li>
-<li>A shorter gene list has less statistical power. How could you tell whether a term disappeared because it was false, or because the list is now shorter?</li>
-<li>Has your answer to “random or functionally related?” changed?</li>
+<li>How many terms are enriched in each of the two lists? Which list is longer?</li>
+<li>The longer list has more statistical power. Does that make the result more or less surprising?</li>
+<li>What fraction of the 5,568 human genes are also changed in the mouse? What might explain the others?</li>
+<li>Has your answer to “random or functionally related?” changed? Has your answer to “caused by the mutation?”</li>
+<li><code>mean(!is.na(ds$expression_log2FC))</code> gives the fraction of genes whose expression also changes. Why can a change in cell types alter expression and splicing at the same time?</li>
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -688,23 +730,24 @@ Note
 </div>
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Only 788 genes are left, fewer than half. Many of the largest changes in the list come mostly from one sample.</p>
-<p>The main theme survives. Nine terms are still enriched, led by cell projection assembly and organization, and small GTPase signalling is still among them. The synapse terms are no longer significant. To see whether that is just because the list is shorter, we drew five random subsets of 790 genes from the full list of 1,864. They gave only 0 to 9 terms each, so losing terms is what you should expect from a shorter list.</p>
-<p>So the statement about the <strong>group</strong> of genes is fairly safe. A statement about any <strong>single</strong> gene is not, until you have looked at the replicates one by one.</p>
+<p>The 1,010 genes changed in both species give <strong>23</strong> molecular function terms, led by GTPase regulator activity, actin binding and calmodulin binding. The 1,641 genes changed only in the human tissue give <strong>none</strong>, although the list is longer.</p>
+<p>Could any 1,010 genes from the list do the same? We drew five random sets of 1,010 from the 5,568 genes. None gave a single molecular function term.</p>
+<p>So most of the functional signal comes from the genes that are also mis-spliced in a brain that has <strong>not</strong> lost its neurons. That is better evidence for an effect of the mutation than the human list alone.</p>
+<p>It is not proof. The match is by <strong>gene</strong>, not by exon, so the mouse and the human may change different exons of the same gene. The genes missing from the mouse list are not all false either. Some may appear only late in the disease, or only in people. And the mouse makes a short, very toxic piece of the HTT protein, which is not the same as the human disease.</p>
 </div>
 </div>
 </div>
 </section>
 <section id="step-6-compare-with-the-published-analysis" class="level1">
 <h1>Step 6: compare with the published analysis</h1>
-<p>The authors ran a similar test. For their neurons, the most enriched process was <strong>regulation of GTPase activity</strong>, and terms for neuron projection and axon development were also significant. They combined the 45Q and 81Q comparisons and chose event types differently, so an exact match is not expected.</p>
-<p>GTPases such as Rho, Rac and Cdc42 are molecular switches that control the actin skeleton, and with it the growth of axons, dendrites and synapses. This ties several of your terms together.</p>
+<p>The authors found that 1,014 genes were mis-spliced in both species. That is 17.5% of the human list, but 46.2% of the mouse list, far more than chance would give. They did not test GO terms in the way you did. They compared the shared genes with sets of genes linked to <strong>diseases</strong>, and found a strong link to disorders of the basal ganglia and movement, including Huntington’s disease itself.</p>
+<p>They also asked <em>which splicing factors</em> might be responsible. They looked for binding motifs next to the changed exons, and then measured the proteins. Several were reduced in HD striatum or in the mice, among them TIA1, U2AF2 and members of the RBFOX and ELAVL families. Several RBFOX and ELAVL proteins are found mainly in neurons, where they control splicing.</p>
 <div class="greeting message" style="color: red;">
 <p>Be a critical reader.</p>
 <ul>
-<li>The title of the paper says that mis-splicing “implicates RNA processing” in Huntington’s disease. Search your BP results for terms with “splicing” or “RNA”: <code>as.data.frame(go_bp) |&gt; filter(str_detect(Description, "RNA|splic"))</code>. Do you find them in neurons? In which of the three cell stages does the paper report mRNA processing most strongly?</li>
-<li>The authors found <strong>more</strong> mis-splicing with 45 repeats than with 81 repeats in neurons, although longer repeats cause earlier disease. Suggest a biological reason and a technical reason. (Step 5 may help with the technical one.)</li>
-<li>The study has three replicates, all made from one original embryonic stem cell line (H9). What does that let you conclude, and what does it not?</li>
+<li>Neurons make most of the RBFOX and ELAVL protein in the brain. If these proteins fall in human HD striatum, what are the two possible explanations? Which of the two does the mouse result help to rule out?</li>
+<li>There are three people in each group. The controls are all men, and one of the three people with HD is a woman. Ages run from 49 to 76. What does this let you conclude, and what does it not?</li>
+<li>If you had money for one more experiment to separate “lost neurons” from “changed splicing”, what would you do? (Think about single cells, sorted nuclei, or neurons grown from stem cells.)</li>
 </ul>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
@@ -717,7 +760,7 @@ Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Beware of spreadsheets.</strong> In the published Excel table, eight genes in this comparison had turned into dates: <em>MARCH1</em> had become <code>2001-03-01</code>, and <em>SEPT9</em> had become <code>2009-09-01</code>. We restored the names by matching the junction coordinates to the authors’ original text files. The same happened to a <code>GeneRatio</code> of 10/2047 in their enrichment table, which now reads <code>2047-10-01</code>. This problem is so common that the genes have since been renamed (<em>MARCHF1</em>, <em>SEPTIN9</em>). Read and write tables from R as plain text (<code>.tsv</code> or <code>.csv</code>), and do not pass results through Excel on the way to an analysis.</p>
+<p><strong>Beware of spreadsheets.</strong> In the published Excel tables, several gene names had turned into dates: <em>SEPT11</em> had become <code>2011-09-01</code>, and <em>SEPT2</em> had become <code>2002-09-01</code>. We restored the names before making your files. This problem is so common that the genes have since been renamed (<em>SEPTIN11</em>, <em>SEPTIN2</em>). Read and write tables from R as plain text (<code>.tsv</code> or <code>.csv</code>), and do not pass results through Excel on the way to an analysis.</p>
 </div>
 </div>
 </section>
@@ -726,82 +769,102 @@ Warning
 <p>Enrichment tells you about a group of genes. To understand what a splicing change <em>does</em>, follow one gene at a time. Pick one of these, or one of your own from chromosome 4:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 11%">
-<col style="width: 13%">
-<col style="width: 43%">
-<col style="width: 15%">
-<col style="width: 15%">
+<col style="width: 9%">
+<col style="width: 5%">
+<col style="width: 52%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Gene</th>
-<th>Chromosome</th>
+<th>Chr.</th>
 <th>What the protein does</th>
-<th>Largest change (deltaPSI)</th>
-<th>Without <code>HD45Q_rep1</code></th>
+<th>Exon length</th>
+<th>Change (HD minus control)</th>
+<th>Also in mouse?</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><em>ANK2</em></td>
+<td><em>GRIA2</em></td>
 <td>4</td>
-<td>links membrane proteins to the cell skeleton in axons</td>
-<td>0.35</td>
-<td>0.08</td>
+<td>part of a glutamate receptor at synapses</td>
+<td>115</td>
+<td>+0.64</td>
+<td>yes</td>
 </tr>
 <tr class="even">
-<td><em>ANK3</em></td>
-<td>10</td>
-<td>organises the start of the axon</td>
-<td>0.46</td>
-<td>0.00</td>
+<td><em>ATP8A1</em></td>
+<td>4</td>
+<td>moves lipids across the cell membrane</td>
+<td>45</td>
+<td>-0.56</td>
+<td>yes</td>
 </tr>
 <tr class="odd">
-<td><em>MACF1</em></td>
-<td>1</td>
-<td>links microtubules and actin</td>
-<td>0.23</td>
-<td>0.00</td>
+<td><em>PPP3CA</em></td>
+<td>4</td>
+<td>calcineurin, a phosphatase switched on by calcium</td>
+<td>30</td>
+<td>-0.60</td>
+<td>yes</td>
 </tr>
 <tr class="even">
-<td><em>PTPRD</em></td>
-<td>9</td>
-<td>receptor that helps to build synapses</td>
-<td>0.24</td>
-<td>0.09</td>
+<td><em>SYNJ1</em></td>
+<td>21</td>
+<td>recycles synaptic vesicles</td>
+<td>39</td>
+<td>-0.78</td>
+<td>yes</td>
 </tr>
 <tr class="odd">
 <td><em>SORBS1</em></td>
 <td>10</td>
-<td>adaptor protein. Also reported as mis-spliced in brain tissue from people with Huntington’s disease</td>
-<td>0.21</td>
-<td>0.15</td>
+<td>adaptor protein linked to the cell skeleton</td>
+<td>102</td>
+<td>-0.71</td>
+<td>yes</td>
 </tr>
 <tr class="even">
 <td><em>CELF2</em></td>
 <td>10</td>
 <td>RNA-binding protein that itself controls splicing</td>
-<td>0.29</td>
-<td>0.18</td>
+<td>42</td>
+<td>-0.74</td>
+<td>no</td>
 </tr>
 </tbody>
 </table>
-<p>Look at the last column before you choose. For <em>ANK3</em> and <em>MACF1</em> the whole change comes from one sample, so they make a good lesson but a poor story about Huntington’s disease.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong><em>GRIA2</em> has a famous pair of exons.</strong> They are called <strong>flip</strong> and <strong>flop</strong>. Each is 115 nucleotides long, and a transcript normally contains one or the other. They change how the receptor closes after glutamate binds, and different types of brain cell prefer different versions (Sommer <em>et al.</em> 1990). The exon in the table is flip. Use this gene to think about step 5 again: is the cell choosing a different exon, or has the tissue lost the cells that preferred flop?</p>
+</div>
+</div>
 <div class="greeting message" style="color: red;">
 <p>For your gene:</p>
 <ol type="1">
-<li>Get its coordinates: <code>filter(ds, gene == "ANK2")</code>. Paste <code>chr:start-end</code> into the <a href="https://genome.ucsc.edu/">UCSC Genome Browser</a> (GRCh38/hg38) or <a href="https://www.ensembl.org/">Ensembl</a>. Which exons does the junction join? Is any exon skipped?</li>
+<li>Get its coordinates: <code>filter(ds, gene == "PPP3CA")</code>. Paste <code>event_GRCh38</code> into the search box of <a href="https://www.ensembl.org/">Ensembl</a> (human, GRCh38). In the <a href="https://genome.ucsc.edu/">UCSC Genome Browser</a> (hg38), add <code>chr</code> in front. Which exon is it, and is it in every transcript?</li>
 <li>Is the affected exon in the 5′ UTR, the coding sequence or the 3′ UTR?</li>
 <li>If it is coding, is its length a multiple of three? If it is not, what happens to the reading frame, and could the transcript be destroyed by nonsense-mediated decay?</li>
 <li>Look the protein up in <a href="https://www.uniprot.org/">UniProt</a> or <a href="https://www.ebi.ac.uk/interpro/">InterPro</a>. Does the exon encode part of a known domain?</li>
-<li>Finish with one sentence: “In 45Q neurons, this gene is spliced so that …, which may …”. What experiment would you do to test it?</li>
+<li>Finish with one sentence: “In the HD striatum, transcripts of this gene more often …, which may …”. What experiment would you do to test it?</li>
 </ol>
 </div>
 </section>
 <section id="going-further-optional" class="level1">
 <h1>Going further (optional)</h1>
 <ul>
-<li><strong>Try other cut-offs.</strong> Repeat step 3 with 0.01 and 0.10. Which conclusions survive? Conclusions that depend on one exact cut-off are weak ones.</li>
+<li><strong>Try other cut-offs.</strong> Repeat step 3 with all 5,568 genes, and then with <code>n_tools == 3</code>. Which conclusions survive? Conclusions that depend on one exact cut-off are weak ones.</li>
 <li><strong>Try another tool.</strong> Paste your gene list into <a href="https://biit.cs.ut.ee/gprofiler/">g:Profiler</a> and set the background under “Advanced options” (custom statistical domain). Do the main findings agree?</li>
 <li><strong>Look at interactions.</strong> Paste the genes from your top term into <a href="https://string-db.org/">STRING</a>. Do the proteins interact with each other?</li>
 </ul>
@@ -809,19 +872,20 @@ Warning
 <section id="summary" class="level1">
 <h1>Summary</h1>
 <ul>
-<li>A differential splicing list needs a cut-off on the <strong>size</strong> of the change as well as on the p-value.</li>
+<li>Different tools give different lists. Genes found by <strong>more than one tool</strong> are a safer starting point.</li>
 <li>An enrichment test is only as good as its <strong>background</strong>. Use the genes that could have been detected, not the whole genome.</li>
 <li>Testing <strong>random genes</strong> the same way is a quick and powerful check on any enrichment result.</li>
-<li>Check whether <strong>one sample</strong> drives your result before you believe it.</li>
-<li>In 45Q neurons, mis-spliced genes are enriched for cell projections and small GTPase signalling, even without the unusual sample. This is evidence that the changes are functionally related, not random.</li>
+<li>In diseased tissue, a splicing change can mean that the <strong>mix of cells</strong> has changed. Look for independent evidence, such as a model without cell loss.</li>
+<li>In the HD striatum, mis-spliced genes are enriched for GTPase regulators, the actin skeleton and synapses. The signal comes mostly from genes that are also mis-spliced in a mouse model with its neurons intact. This is evidence that the changes are functionally related, not random.</li>
 <li>Enrichment shows an association. It does not show that mis-splicing causes disease. For that you have to go from the event, to the protein, to an experiment.</li>
 </ul>
 </section>
 <section id="references" class="level1">
 <h1>References</h1>
 <ul>
-<li>Tano V. <em>et al.</em> (2023) Widespread dysregulation of mRNA splicing implicates RNA processing in the development and progression of Huntington’s disease. <em>eBioMedicine</em> 94:104720. <a href="https://doi.org/10.1016/j.ebiom.2023.104720">doi:10.1016/j.ebiom.2023.104720</a></li>
-<li>Li Y.I. <em>et al.</em> (2018) Annotation-free quantification of RNA splicing using LeafCutter. <em>Nature Genetics</em> 50:151-158. <a href="https://doi.org/10.1038/s41588-017-0004-9">doi:10.1038/s41588-017-0004-9</a></li>
+<li>Elorza A. <em>et al.</em> (2021) Huntington’s disease-specific mis-splicing unveils key effector genes and altered splicing factors. <em>Brain</em> 144:2009-2023. <a href="https://doi.org/10.1093/brain/awab087">doi:10.1093/brain/awab087</a></li>
+<li>Shen S. <em>et al.</em> (2014) rMATS: robust and flexible detection of differential alternative splicing from replicate RNA-Seq data. <em>PNAS</em> 111:E5593-E5601. <a href="https://doi.org/10.1073/pnas.1419161111">doi:10.1073/pnas.1419161111</a></li>
+<li>Sommer B. <em>et al.</em> (1990) Flip and flop: a cell-specific functional switch in glutamate-operated channels of the CNS. <em>Science</em> 249:1580-1585. <a href="https://doi.org/10.1126/science.1699275">doi:10.1126/science.1699275</a></li>
 </ul>
 
 

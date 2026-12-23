@@ -311,6 +311,7 @@ background: darkred;
   <li><a href="#the-rmats-results" id="toc-the-rmats-results" class="nav-link" data-scroll-target="#the-rmats-results">3. The rMATS results</a></li>
   <li><a href="#look-at-the-reads-sashimi-plots" id="toc-look-at-the-reads-sashimi-plots" class="nav-link" data-scroll-target="#look-at-the-reads-sashimi-plots">4. Look at the reads: sashimi plots</a>
   <ul class="collapse">
+  <li><a href="#two-exons-that-take-turns-gria2" id="toc-two-exons-that-take-turns-gria2" class="nav-link" data-scroll-target="#two-exons-that-take-turns-gria2">Two exons that take turns: <em>GRIA2</em></a></li>
   <li><a href="#look-inside-htt" id="toc-look-inside-htt" class="nav-link" data-scroll-target="#look-inside-htt">Look inside <em>HTT</em></a></li>
   </ul></li>
   <li><a href="#do-the-methods-agree" id="toc-do-the-methods-agree" class="nav-link" data-scroll-target="#do-the-methods-agree">5. Do the methods agree?</a></li>
@@ -369,7 +370,7 @@ background: darkred;
 </tr>
 <tr class="odd">
 <td><strong>3. Huntington’s disease</strong></td>
-<td>human neurons, chromosome 4 only</td>
+<td>human brain tissue, chromosome 4 only</td>
 <td>find splicing changes and interpret them</td>
 </tr>
 </tbody>
@@ -392,56 +393,70 @@ Note
 <h1>The Huntington’s disease experiment</h1>
 <p>This is the experiment you will study in most detail, in Exercise 3.</p>
 <p>Huntington’s disease is caused by a stretch of repeated CAG triplets in the first exon of the <em>HTT</em> gene, on chromosome 4. Most people have fewer than 36 repeats. People with 40 or more develop the disease.</p>
-<p>The data come from Tano <em>et al.</em> 2023 (<a href="https://doi.org/10.1016/j.ebiom.2023.104720">doi:10.1016/j.ebiom.2023.104720</a>, GEO accession <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE217469">GSE217469</a>). The authors edited human embryonic stem cells so that they differ only in the length of the CAG repeat, and then turned them into forebrain neurons. Because the cells share the same genetic background, differences between the groups should come mainly from the repeat.</p>
+<p>The data come from Elorza <em>et al.</em> 2021 (<a href="https://doi.org/10.1093/brain/awab087">doi:10.1093/brain/awab087</a>, study accession <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJEB44140">PRJEB44140</a>). The authors sequenced RNA from the <strong>striatum</strong>, the part of the brain that Huntington’s disease (HD) damages first and most. The tissue was donated after death by three people with HD and three people without it. The study also includes mice, but you will use only the human samples.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>Sample</th>
 <th>Condition</th>
+<th>Sex</th>
+<th>Age at death</th>
 <th>CAG repeats</th>
-<th>SRA run</th>
+<th>Run</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>CTRL_rep1</code></td>
 <td><code>CTRL</code></td>
-<td>30 (normal)</td>
-<td><code>SRR22220834</code></td>
+<td>male</td>
+<td>76</td>
+<td></td>
+<td><code>ERR5670940</code></td>
 </tr>
 <tr class="even">
 <td><code>CTRL_rep2</code></td>
 <td><code>CTRL</code></td>
-<td>30 (normal)</td>
-<td><code>SRR22220833</code></td>
+<td>male</td>
+<td>55</td>
+<td></td>
+<td><code>ERR5670945</code></td>
 </tr>
 <tr class="odd">
 <td><code>CTRL_rep3</code></td>
 <td><code>CTRL</code></td>
-<td>30 (normal)</td>
-<td><code>SRR22220832</code></td>
+<td>male</td>
+<td>51</td>
+<td></td>
+<td><code>ERR5670944</code></td>
 </tr>
 <tr class="even">
-<td><code>HD45Q_rep1</code></td>
-<td><code>HD45Q</code></td>
-<td>45 (disease)</td>
-<td><code>SRR22220831</code></td>
+<td><code>HD_rep1</code></td>
+<td><code>HD</code></td>
+<td>male</td>
+<td>49</td>
+<td>54</td>
+<td><code>ERR5670942</code></td>
 </tr>
 <tr class="odd">
-<td><code>HD45Q_rep2</code></td>
-<td><code>HD45Q</code></td>
-<td>45 (disease)</td>
-<td><code>SRR22220830</code></td>
+<td><code>HD_rep2</code></td>
+<td><code>HD</code></td>
+<td>male</td>
+<td>57</td>
+<td>46</td>
+<td><code>ERR5670941</code></td>
 </tr>
 <tr class="even">
-<td><code>HD45Q_rep3</code></td>
-<td><code>HD45Q</code></td>
-<td>45 (disease)</td>
-<td><code>SRR22220829</code></td>
+<td><code>HD_rep3</code></td>
+<td><code>HD</code></td>
+<td>female</td>
+<td>64</td>
+<td>46</td>
+<td><code>ERR5670943</code></td>
 </tr>
 </tbody>
 </table>
-<p>The reads are 150 bp, paired-end and strand-specific. The full files hold about 100 million read pairs per sample, which would take many hours to process. You have been given only the reads that come from <strong>chromosome 4</strong>.</p>
+<p>The reads are 101 bp, paired-end and strand-specific. The full files hold 59 to 76 million read pairs per sample, which would take many hours to process. You have been given only the reads that come from <strong>chromosome 4</strong>, about 1.6 to 2 million pairs per sample.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -454,14 +469,16 @@ Note
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>We took the first 40 million read pairs of each sample and aligned them to the <strong>whole</strong> human genome (GRCh38) with HISAT2. We kept a pair if at least one of its reads aligned to chromosome 4 and nowhere else equally well. Aligning to the whole genome first matters. If you align every read to chromosome 4 alone, reads from similar genes on other chromosomes are forced onto it and create false splicing events. The script is <code>extract_chr4_reads.sh</code> in the class data folder.</p>
+<p>We aligned the reads of each sample to the <strong>whole</strong> human genome (GRCh38) with HISAT2. We kept a pair if at least one of its reads aligned to chromosome 4 and nowhere else equally well. Aligning to the whole genome first matters. If you align every read to chromosome 4 alone, reads from similar genes on other chromosomes are forced onto it and create false splicing events. The script is <code>extract_chr4_reads.sh</code> in the class data folder.</p>
 </div>
 </div>
 </div>
 <div class="greeting message" style="color: red;">
 <p>Before you run anything:</p>
 <ul>
-<li>What is the advantage of using edited cells instead of brain tissue from patients and healthy people? What is the disadvantage?</li>
+<li>What is the advantage of using brain tissue from people with the disease, instead of cells grown in a dish? What is the disadvantage?</li>
+<li>By the end of the disease the striatum has lost many of its neurons. How could that change what you measure, even if no single cell changed its splicing?</li>
+<li>Look at the table of samples. Apart from the disease, how do the two groups differ?</li>
 <li>Splicing analysis usually needs <strong>paired-end</strong>, <strong>long</strong> and <strong>deep</strong> sequencing, more so than counting genes does. Why?</li>
 <li>Why is it useful to know which strand each read came from?</li>
 </ul>
@@ -642,12 +659,15 @@ Important
 <span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_low'</span>    { cpus = 2<span class="kw">;</span> <span class="ex">memory</span> = { 4.GB  <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 1.h <span class="pp">*</span> task.attempt } }</span>
 <span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_medium'</span> { cpus = 4<span class="kw">;</span> <span class="ex">memory</span> = { 10.GB <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 1.h <span class="pp">*</span> task.attempt } }</span>
 <span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withLabel:</span> <span class="st">'process_high'</span>   { cpus = 8<span class="kw">;</span> <span class="ex">memory</span> = { 16.GB <span class="pp">*</span> task.attempt }<span class="kw">;</span> <span class="bu">time</span> = { 2.h <span class="pp">*</span> task.attempt } }</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="ex">executor</span> {</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="ex">queueSize</span>       = 10               // at most 10 of your jobs in the queue at once</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="ex">submitRateLimit</span> = <span class="st">'30/1min'</span>        // hand Slurm at most 30 new jobs a minute</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> Salmon needs about 17 GB with the many transcripts in Ensembl 116 <span class="er">(</span><span class="ex">Exercise</span> 3<span class="kw">)</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="ex">withName:</span> <span class="st">'SALMON_QUANT_STAR'</span> { memory = { 24.GB <span class="pp">*</span> task.attempt } }</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="ex">executor</span> {</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="ex">queueSize</span>       = 10               // at most 10 of your jobs in the queue at once</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="ex">submitRateLimit</span> = <span class="st">'30/1min'</span>        // hand Slurm at most 30 new jobs a minute</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <table class="caption-top table">
 <colgroup>
@@ -675,13 +695,17 @@ Important
 </tr>
 <tr class="even">
 <td><code>withLabel</code></td>
-<td>every nf-core step carries a size label. In a trial of Exercise 3, the largest step (STAR) used 6.3 GB, so 16 GB is comfortable</td>
+<td>every nf-core step carries a size label. These amounts suit almost every step</td>
 </tr>
 <tr class="odd">
+<td><code>withName</code></td>
+<td>one named step can have its own rule. Ensembl 116 lists 26,790 transcripts on chromosome 4 alone, and Salmon needed about 17 GB in our trial of Exercise 3</td>
+</tr>
+<tr class="even">
 <td><code>task.attempt</code></td>
 <td>if a step runs out of memory it is tried once more with double the amount</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>queueSize</code>, <code>submitRateLimit</code></td>
 <td>about 160 small jobs per person is a lot for a whole class. These lines keep the queue fair</td>
 </tr>
@@ -1068,15 +1092,28 @@ Note
 <td>read pairs from chromosome 4, two files per sample</td>
 </tr>
 <tr class="even">
-<td><code>reference/chr4.fa.gz</code></td>
-<td>sequence of chromosome 4 (GRCh38)</td>
+<td><code>reference/Homo_sapiens.GRCh38.dna_sm.chromosome.4.fa.gz</code></td>
+<td>sequence of chromosome 4 (GRCh38.p14, from Ensembl)</td>
 </tr>
 <tr class="odd">
-<td><code>reference/chr4.gencode.v27.gtf.gz</code></td>
-<td>GENCODE v27 genes on chromosome 4</td>
+<td><code>reference/Homo_sapiens.GRCh38.116.chr4.gtf.gz</code></td>
+<td>Ensembl release 116 genes on chromosome 4</td>
 </tr>
 </tbody>
 </table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Names must match.</strong> Ensembl calls this chromosome <code>4</code>. Other sources, such as UCSC and GENCODE, call it <code>chr4</code>. The sequence and the gene file must use the <em>same</em> name, or the pipeline finds no genes. That is why both of our files come from Ensembl.</p>
+</div>
+</div>
 <p>[Peter: please confirm the class data folder.]</p>
 </section>
 <section id="the-samplesheet" class="level2">
@@ -1087,7 +1124,7 @@ Note
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="va">DATA</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/splicing</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"sample,fastq_1,fastq_2,strandedness,condition"</span> <span class="op">&gt;</span> samplesheet_chr4.csv</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> condition <span class="kw">in</span> CTRL HD45Q<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> condition <span class="kw">in</span> CTRL HD<span class="kw">;</span> <span class="cf">do</span></span>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> rep <span class="kw">in</span> 1 2 3<span class="kw">;</span> <span class="cf">do</span></span>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">s</span><span class="op">=</span><span class="va">${condition}</span>_rep<span class="va">${rep}</span></span>
 <span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">echo</span> <span class="st">"</span><span class="va">${s}</span><span class="st">,</span><span class="va">${DATA}</span><span class="st">/fastq/</span><span class="va">${s}</span><span class="st">_R1.fastq.gz,</span><span class="va">${DATA}</span><span class="st">/fastq/</span><span class="va">${s}</span><span class="st">_R2.fastq.gz,auto,</span><span class="va">${condition}</span><span class="st">"</span> <span class="op">&gt;&gt;</span> samplesheet_chr4.csv</span>
@@ -1098,13 +1135,13 @@ Note
 </section>
 <section id="the-contrast-sheet" class="level2">
 <h2 class="anchored" data-anchor-id="the-contrast-sheet">3. The contrast sheet</h2>
-<p>This time we compare the disease cells with the controls:</p>
+<p>This time we compare the HD samples with the controls:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"id,variable,reference,target"</span> <span class="op">&gt;</span> contrasts_chr4.csv</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"HD45Q_vs_CTRL,condition,CTRL,HD45Q"</span> <span class="op">&gt;&gt;</span> contrasts_chr4.csv</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"HD_vs_CTRL,condition,CTRL,HD"</span> <span class="op">&gt;&gt;</span> contrasts_chr4.csv</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> contrasts_chr4.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>reference</code> is the baseline and <code>target</code> is the group you are interested in. A <strong>positive</strong> change always means <em>more in HD45Q</em>.</p>
+<p><code>reference</code> is the baseline and <code>target</code> is the group you are interested in. A <strong>positive</strong> change always means <em>more in HD</em>.</p>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">4. The parameters</h2>
@@ -1113,22 +1150,24 @@ Note
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">input:</span> <span class="st">'/mnt/scratch60/&lt;username&gt;/splice/samplesheet_chr4.csv'</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">contrasts:</span> <span class="st">'/mnt/scratch60/&lt;username&gt;/splice/contrasts_chr4.csv'</span></span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="ex">outdir:</span> <span class="st">'/mnt/scratch60/&lt;username&gt;/splice/results_chr4'</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="ex">fasta:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/chr4.fa.gz'</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="ex">gtf:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/chr4.gencode.v27.gtf.gz'</span></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="ex">gencode:</span> true</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="co"># LeafCutter is off by default. It expects 5 samples per group, and we have 3</span></span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="ex">leafcutter:</span> true</span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="ex">leafcutter_ds_min_samples_per_intron:</span> 3</span>
-<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="co"># our control and HD samples are not matched pairs (SUPPA2 assumes they are)</span></span>
-<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="ex">diffsplice_paired:</span> false</span>
-<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="co"># use the STAR alignments for every method, so that nothing is run twice</span></span>
-<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="ex">pseudo_aligner:</span> <span class="st">''</span></span>
-<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="co"># we will draw sashimi plots ourselves, because the built-in ones are slow</span></span>
-<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a><span class="ex">sashimi_plot:</span> false</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="ex">fasta:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/Homo_sapiens.GRCh38.dna_sm.chromosome.4.fa.gz'</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="ex">gtf:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/Homo_sapiens.GRCh38.116.chr4.gtf.gz'</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Ensembl keeps the version number of a transcript in a separate place, so ignore it</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="ex">ignore_tx_version:</span> true</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="co"># LeafCutter is off by default. It expects 5 samples per group, and we have 3</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="ex">leafcutter:</span> true</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="ex">leafcutter_ds_min_samples_per_intron:</span> 3</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="co"># our control and HD samples are not matched pairs (SUPPA2 assumes they are)</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="ex">diffsplice_paired:</span> false</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="co"># use the STAR alignments for every method, so that nothing is run twice</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="ex">pseudo_aligner:</span> <span class="st">''</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a><span class="co"># we will draw sashimi plots ourselves, because the built-in ones are slow</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a><span class="ex">sashimi_plot:</span> false</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1140,7 +1179,8 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Read the defaults.</strong> Two of these lines correct a default that does not suit our experiment. The pipeline would have run without them and given no error. Always read the <a href="https://nf-co.re/rnasplice/2.1.0/parameters">parameter list</a> and ask whether each default fits <em>your</em> design.</p>
+<p><strong>Read the defaults.</strong> Two of these lines correct a default that does not suit our experiment, <code>leafcutter_ds_min_samples_per_intron</code> and <code>diffsplice_paired</code>. The pipeline would have run without them and given no error. Always read the <a href="https://nf-co.re/rnasplice/2.1.0/parameters">parameter list</a> and ask whether each default fits <em>your</em> design.</p>
+<p><code>ignore_tx_version</code> is different. Without it, IsoformSwitchAnalyzeR stops with an error. One file calls a transcript <code>ENST00000513952</code> and the other calls it <code>ENST00000513952.1</code>, so it finds no transcript in common.</p>
 <p>LeafCutter’s authors have checked its p-values only down to <strong>four</strong> samples per group. We have three, so treat its p-values as a guide.</p>
 </div>
 </div>
@@ -1218,7 +1258,7 @@ Note
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> splice_chr4.sh</span>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">${USER}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR index, aligning each sample (about 2 minutes each), DEXSeq and IsoformSwitchAnalyzeR. Expect the whole run to take 30 minutes to an hour, depending on how busy the queue is. [Peter: this is an estimate from a run on another computer. Please time it once on gomphus.]</p>
+<p>The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR and Salmon indexes, aligning each sample and counting its transcripts (about 2 to 3 minutes each), DEXSeq and IsoformSwitchAnalyzeR. Expect the whole run to take about an hour, depending on how busy the queue is. [Peter: this is an estimate from a run on another computer. Please time it once on gomphus.]</p>
 <p>If it fails, read the end of the <code>.out</code> file, fix the problem and submit the same script again. <code>-resume</code> does the rest.</p>
 </section>
 </section>
@@ -1252,7 +1292,7 @@ Note
 <td>aligned reads, for looking at genes in a genome browser</td>
 </tr>
 <tr class="odd">
-<td><code>star_salmon/rmats/HD45Q_vs_CTRL/</code></td>
+<td><code>star_salmon/rmats/HD_vs_CTRL/</code></td>
 <td>rMATS results, one table for each type of event</td>
 </tr>
 <tr class="even">
@@ -1273,7 +1313,7 @@ Note
 </tr>
 </tbody>
 </table>
-<p>Copy the results to your own computer. The BAM files are about 100 MB each:</p>
+<p>Copy the results to your own computer. The BAM files are 200 to 270 MB each:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run on your own computer</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> rnasplice_results <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> rnasplice_results</span>
@@ -1290,7 +1330,7 @@ Note
 </section>
 <section id="do-the-samples-behave-a-pca-of-splicing" class="level2">
 <h2 class="anchored" data-anchor-id="do-the-samples-behave-a-pca-of-splicing">2. Do the samples behave? A PCA of splicing</h2>
-<p>Before you look at any gene, check the samples. SUPPA2 calculated the <strong>PSI</strong> (percent spliced in) of about 4,000 events in every sample. A PCA plot places samples with similar splicing close together.</p>
+<p>Before you look at any gene, check the samples. SUPPA2 calculated the <strong>PSI</strong> (percent spliced in) of thousands of events in every sample, and 15,227 of them could be measured in all six. A PCA plot places samples with similar splicing close together.</p>
 <p>Open RStudio on your own computer:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ggrepel"</span>))      <span class="co"># once only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1308,7 +1348,7 @@ Note
 <span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(PC1, PC2, <span class="at">colour =</span> condition, <span class="at">label =</span> sample)) <span class="sc">+</span></span>
 <span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
 <span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text_repel</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">CTRL =</span> <span class="st">"#2a6f97"</span>, <span class="at">HD45Q =</span> <span class="st">"#8b0000"</span>)) <span class="sc">+</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">CTRL =</span> <span class="st">"#2a6f97"</span>, <span class="at">HD =</span> <span class="st">"#8b0000"</span>)) <span class="sc">+</span></span>
 <span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">paste0</span>(<span class="st">"PC1 ("</span>, <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> v<span class="sc">$</span>variance_explained[<span class="dv">1</span>]), <span class="st">"%)"</span>),</span>
 <span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="fu">paste0</span>(<span class="st">"PC2 ("</span>, <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> v<span class="sc">$</span>variance_explained[<span class="dv">2</span>]), <span class="st">"%)"</span>)) <span class="sc">+</span></span>
 <span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1322,12 +1362,12 @@ Note
 <div class="greeting message" style="color: red;">
 <ul>
 <li>Do the samples group by condition?</li>
-<li>Which sample stands out? What could make one replicate so different from the others?</li>
-<li>What might that sample do to the list of “disease” splicing changes?</li>
+<li>Are the samples within a group close together? Which group is more spread out?</li>
+<li>Look back at the sample table. Could something other than the disease explain where a sample sits?</li>
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1336,11 +1376,10 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The samples do <strong>not</strong> separate by condition. The biggest difference in the data (PC1) is between <code>HD45Q_rep1</code> and everything else. The other two HD samples sit among the controls.</p>
-<p>Gene expression says the same: <code>HD45Q_rep1</code> differs from all five other samples. We checked the public record, and the sample is labelled correctly. We do not know the cause. One possibility is that this dish of cells matured into neurons differently.</p>
-<p>This is real, published data, and problems like this are common. Remember this sample. You will meet it again.</p>
+<p>Yes. The biggest difference in the data (PC1, 31%) separates the three controls from the three HD samples, so the disease group has a real effect on splicing.</p>
+<p>The HD samples are more spread out than the controls. <code>HD_rep1</code> and <code>HD_rep3</code> are far apart on PC2. People differ in age, sex, genetic background and stage of disease, and tissue samples differ in which cells they contain. <code>HD_rep3</code> is also the only woman. Samples from people always vary more than dishes of the same cells, and three per group is a small number.</p>
 </div>
 </div>
 </div>
@@ -1379,7 +1418,7 @@ Note
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>types <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"SE"</span>, <span class="st">"A5SS"</span>, <span class="st">"A3SS"</span>, <span class="st">"MXE"</span>, <span class="st">"RI"</span>)</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>rmats <span class="ot">&lt;-</span> <span class="fu">map</span>(types, <span class="cf">function</span>(type) {</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="fu">paste0</span>(<span class="st">"star_salmon/rmats/HD45Q_vs_CTRL/"</span>, type, <span class="st">".MATS.JC.txt"</span>),</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="fu">paste0</span>(<span class="st">"star_salmon/rmats/HD_vs_CTRL/"</span>, type, <span class="st">".MATS.JC.txt"</span>),</span>
 <span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">name_repair =</span> <span class="st">"unique_quiet"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
 <span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">type =</span> type) <span class="sc">|&gt;</span></span>
 <span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(type, geneSymbol, chr, strand,</span>
@@ -1411,7 +1450,7 @@ Note
 <tbody>
 <tr class="odd">
 <td><code>SAMPLE_1</code>, <code>IncLevel1</code></td>
-<td>the <strong>target</strong>, HD45Q. The three replicates are separated by commas</td>
+<td>the <strong>target</strong>, HD. The three replicates are separated by commas</td>
 </tr>
 <tr class="even">
 <td><code>SAMPLE_2</code>, <code>IncLevel2</code></td>
@@ -1427,7 +1466,7 @@ Note
 </tr>
 <tr class="odd">
 <td><code>IncLevelDifference</code></td>
-<td>HD45Q minus CTRL. Negative means <strong>more skipping in HD45Q</strong></td>
+<td>HD minus CTRL. Negative means <strong>more skipping in HD</strong></td>
 </tr>
 <tr class="even">
 <td><code>FDR</code></td>
@@ -1437,62 +1476,10 @@ Note
 </table>
 <div class="greeting message" style="color: red;">
 <ul>
-<li>Which type of event changes most often? How does that compare with how often each type was <em>tested</em>?</li>
-<li>Look at the first five events. How many reads support each one? Would you trust <em>C4orf47</em>?</li>
-<li>Look at <em>RAPGEF2</em> replicate by replicate. Does the change appear in all three HD samples?</li>
-<li>Is <em>HTT</em> itself in the list?</li>
-</ul>
-</div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer (open after you have tried it)
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>We found 53 events in 41 genes: 46 skipped exons, 3 A5SS, 3 A3SS, 1 retained intron and no mutually exclusive exons. Skipped exons are also by far the most tested type (4,020 of 5,227 events).</p>
-<p><em>C4orf47</em> has the smallest FDR, but no sample has more than 9 reads. <em>RAPGEF2</em> is the opposite: it has plenty of reads. Its exon is skipped less in all three HD samples, most strongly in <code>HD45Q_rep1</code>.</p>
-<p><em>HTT</em> has no significant rMATS event. The mutation makes the CAG repeat in exon 1 longer. It does not have to change how the rest of the gene is spliced.</p>
-</div>
-</div>
-</div>
-</section>
-<section id="look-at-the-reads-sashimi-plots" class="level2">
-<h2 class="anchored" data-anchor-id="look-at-the-reads-sashimi-plots">4. Look at the reads: sashimi plots</h2>
-<p>A p-value is a summary. Always look at the reads behind it. In a <strong>sashimi plot</strong>:</p>
-<ul>
-<li>the filled shape is read coverage, and high blocks are exons</li>
-<li>each arc is a splice junction, and its number is how many reads cross it</li>
-<li>an arc that jumps over an exon is made of reads in which that exon was <strong>skipped</strong></li>
-</ul>
-<p>This exon of <em>FSTL5</em> is only 27 nucleotides long, a <strong>microexon</strong>. rMATS calls it significant (FDR 0.0002, change −0.59):</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="Images/sashimi_FSTL5.png" class="img-fluid figure-img" style="width:85.0%"></p>
-<figcaption>A 27-nucleotide exon in FSTL5. The long arc is exon skipping. It appears in all three HD45Q samples and in only one read from the controls.</figcaption>
-</figure>
-</div>
-<p>Now draw your own with the free desktop program <a href="https://igv.org/doc/desktop/">IGV</a>:</p>
-<ol type="1">
-<li>Choose the genome <strong>Human (GRCh38/hg38)</strong> in the top left menu.</li>
-<li><em>File &gt; Load from File</em>, and pick the six <code>_sorted.bam</code> files. Keep the <code>.bai</code> files in the same folder.</li>
-<li>Type a position in the search box, for example <code>chr4:42,555,900-42,574,700</code>, which is part of <em>ATP8A1</em>.</li>
-<li>Right-click on a sample’s reads and choose <strong>Sashimi Plot</strong>. Select all six samples.</li>
-<li>Right-click on the plot to set the minimum junction coverage and hide rare junctions.</li>
-</ol>
-<div class="greeting message" style="color: red;">
-<p><em>ATP8A1</em> encodes an enzyme that moves lipids across cell membranes. It has a 45-nucleotide exon at <code>chr4:42,569,161-42,569,205</code>. The published study lists this gene as mis-spliced in HD neurons.</p>
-<ul>
-<li>Count the skipping reads in each of the six samples.</li>
-<li>If you added the three HD samples together, what would you conclude?</li>
-<li>What do you conclude when you look at each sample separately?</li>
-<li>Find this exon in your rMATS table: <code>filter(rmats, geneSymbol == "ATP8A1", exonStart_0base == 42569160)</code>. What did rMATS decide? Why?</li>
-<li>The exons in <em>ATP8A1</em> (45 nucleotides) and <em>FSTL5</em> (27) both have a length that divides by three. Why does that matter for the protein?</li>
+<li>Which type of event has the most changes? Which type changes most often, compared with how many were <em>tested</em>?</li>
+<li>Count the events for each gene with <code>count(sig, geneSymbol, sort = TRUE)</code>. Why might one gene have 20 rows or more?</li>
+<li><em>UCHL1</em> and <em>DCLK2</em> are both near the top. Compare the size of the change in each. Which one matters more?</li>
+<li>Is <em>HTT</em> itself in the list? Look at its reads with <code>filter(sig, geneSymbol == "HTT")</code>. Would you believe it?</li>
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -1507,21 +1494,114 @@ Note
 </div>
 <div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<p>We found 843 events in about 265 genes. Skipped exons are the largest group (490), but they are also the most tested (5,765). Compared with the number tested, retained introns change most often (49 of 381, or 13%).</p>
+<p>One gene can have many rows because rMATS lists every <em>combination</em> of exons that it finds in the annotation. The three <em>UCHL1</em> rows near the top describe almost the same exon. So count genes, not rows.</p>
+<p><em>UCHL1</em> has thousands of reads, so a change of only 10 percentage points gets a tiny FDR. In <em>DCLK2</em> the change is 63 points. A small FDR means that a change is <em>reliable</em>. It does not mean that it is <em>large</em>.</p>
+<p><em>HTT</em> has one event that passes both cut-offs: an alternative 5′ splice site with an FDR of 0.005 and a change of 10 points. But the longer version rests on 9, 1 and 5 reads in the HD samples, against 0, 1 and 5 in the controls. That is too few to believe without more evidence. The mutation makes the CAG repeat in exon 1 longer. It does not have to change how the rest of the gene is spliced.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="look-at-the-reads-sashimi-plots" class="level2">
+<h2 class="anchored" data-anchor-id="look-at-the-reads-sashimi-plots">4. Look at the reads: sashimi plots</h2>
+<p>A p-value is a summary. Always look at the reads behind it. In a <strong>sashimi plot</strong>:</p>
+<ul>
+<li>the filled shape is read coverage, and high blocks are exons</li>
+<li>each arc is a splice junction, and its number is how many reads cross it</li>
+<li>an arc that jumps over an exon is made of reads in which that exon was <strong>skipped</strong></li>
+</ul>
+<p><em>ATP8A1</em> encodes an enzyme that moves lipids across cell membranes. rMATS finds that a 45-nucleotide exon is included less in HD (change −0.57):</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="Images/sashimi_ATP8A1.png" class="img-fluid figure-img" style="width:85.0%"></p>
-<figcaption>The same exon in ATP8A1, one panel for each sample.</figcaption>
+<figcaption>A 45-nucleotide exon in ATP8A1. The long arc is exon skipping. In all three HD samples it is much stronger than the two short arcs.</figcaption>
 </figure>
 </div>
-<p>Added together, there are 95 skipping reads in HD and 20 in controls, which looks like a strong disease effect. But <strong>76 of the 95 come from <code>HD45Q_rep1</code></strong>. The other two HD samples look like the controls.</p>
-<p>rMATS compares the variation <em>within</em> each group with the difference <em>between</em> groups. Here the replicates disagree, so it gives an FDR of 0.21: not significant. This is why you need replicates, and why you should never show only the pooled reads.</p>
-<p>An exon whose length divides by three can be skipped without shifting the reading frame. The protein loses a few amino acids (15 for <em>ATP8A1</em>, 9 for <em>FSTL5</em>) and the rest stays the same.</p>
+<p>Look at each sample, not only at the group. All three HD samples agree, but <code>HD_rep3</code> has only 6 reads here, so it adds little evidence.</p>
+<p>Now draw your own with the free desktop program <a href="https://igv.org/doc/desktop/">IGV</a>:</p>
+<ol type="1">
+<li>Choose the genome <strong>Human (GRCh38/hg38)</strong> in the top left menu.</li>
+<li><em>File &gt; Load from File</em>, and pick the six <code>_sorted.bam</code> files. Keep the <code>.bai</code> files in the same folder.</li>
+<li>Type a position in the search box: <code>chr4:101,025,900-101,032,400</code>, which is part of <em>PPP3CA</em>. IGV knows that <code>chr4</code> and Ensembl’s <code>4</code> are the same chromosome.</li>
+<li>Right-click on a sample’s reads and choose <strong>Sashimi Plot</strong>. Select all six samples.</li>
+<li>Right-click on the plot to set the minimum junction coverage and hide rare junctions.</li>
+</ol>
+<div class="greeting message" style="color: red;">
+<p><em>PPP3CA</em> encodes part of calcineurin, an enzyme that neurons use to respond to calcium. It has a 30-nucleotide exon at <code>chr4:101,029,166-101,029,195</code>.</p>
+<ul>
+<li>Count the skipping reads and the inclusion reads in each of the six samples. Do the replicates agree?</li>
+<li>Find this exon in your rMATS table: <code>filter(rmats, geneSymbol == "PPP3CA", exonStart_0base == 101029165)</code>. What did rMATS decide?</li>
+<li>Now look at the <strong>scale</strong> on the left of each plot. What happened to the total number of reads in HD?</li>
+<li><em>PPP3CA</em> is much more active in the main neurons of the striatum than in other cells. Give <strong>two</strong> different explanations for the change in splicing.</li>
+<li>The exons in <em>PPP3CA</em> (30 nucleotides) and <em>ATP8A1</em> (45) both have a length that divides by three. Why does that matter for the protein?</li>
+</ul>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer (open after you have tried it)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/sashimi_PPP3CA.png" class="img-fluid figure-img" style="width:85.0%"></p>
+<figcaption>The 30-nucleotide exon in PPP3CA, one panel for each sample.</figcaption>
+</figure>
+</div>
+<p>In the controls most reads include the exon. In all three HD samples most reads skip it. rMATS gives an FDR close to zero and a change of −0.62.</p>
+<p>The scale tells a second story. The controls have thousands of reads and the HD samples a few hundred at most, so there is far less <em>PPP3CA</em> message in the HD striatum.</p>
+<p>Two explanations fit:</p>
+<ol type="1">
+<li>The neurons that are left have <strong>changed their splicing</strong>.</li>
+<li>The neurons that include this exon have <strong>died</strong>, and most of the remaining message comes from other cells, which always skipped it.</li>
+</ol>
+<p>This experiment alone cannot tell them apart, because the RNA of all the cells was mixed together. You will come back to this problem in Practical 2.</p>
+<p>An exon whose length divides by three can be skipped without shifting the reading frame. The protein loses a few amino acids (10 for <em>PPP3CA</em>, 15 for <em>ATP8A1</em>) and the rest stays the same.</p>
 </div>
 </div>
 </div>
+<section id="two-exons-that-take-turns-gria2" class="level3">
+<h3 class="anchored" data-anchor-id="two-exons-that-take-turns-gria2">Two exons that take turns: <em>GRIA2</em></h3>
+<p><em>GRIA2</em> encodes part of a receptor for glutamate, the main “on” signal in the brain. It has two neighbouring exons called <strong>flop</strong> and <strong>flip</strong>. A normal transcript contains one or the other, so they are <strong>mutually exclusive exons</strong>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/sashimi_GRIA2.png" class="img-fluid figure-img" style="width:85.0%"></p>
+<figcaption>Flop and flip in GRIA2. From left to right: the exon before, flop, flip, and the exon after.</figcaption>
+</figure>
+</div>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>Which of the two exons do the controls use more? Which do the HD samples use?</li>
+<li>rMATS lists this change under <code>MXE</code> and also under <code>SE</code>. Find both. Why does the same change appear twice?</li>
+</ul>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer (open after you have tried it)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The controls use both, with more flop in every sample except that <code>CTRL_rep2</code> is close to even. All three HD samples use mostly flip.</p>
+<p>If a transcript contains flip, flop is missing, so each exon also looks like a skipped exon. One biological change can fill several rows, in more than one table.</p>
+</div>
+</div>
+</div>
+</section>
 <section id="look-inside-htt" class="level3">
 <h3 class="anchored" data-anchor-id="look-inside-htt">Look inside <em>HTT</em></h3>
-<p><em>HTT</em> has no significant rMATS event, but the theory page <a href="./1.3_Splicing_in_HTT.html">Splicing in HTT</a> described a change that rMATS cannot list: <strong>HTT1a</strong>, a message that stops inside <strong>intron 1</strong> when the CAG repeat is long. You can only look for it by eye.</p>
+<p>The theory page <a href="./1.3_Splicing_in_HTT.html">Splicing in HTT</a> described a change that rMATS cannot list: <strong>HTT1a</strong>, a message that stops inside <strong>intron 1</strong> when the CAG repeat is long. You can only look for it by eye.</p>
 <p>In IGV, with the six BAM files still open, type <code>chr4:3,074,000-3,088,000</code>. <em>HTT</em> is on the forward strand, so read it from left to right:</p>
 <table class="caption-top table">
 <colgroup>
@@ -1553,13 +1633,31 @@ Note
 </tr>
 </tbody>
 </table>
+<p>Then look at the other end of the gene, the last exon: <code>chr4:3,239,500-3,244,000</code>.</p>
 <div class="greeting message" style="color: red;">
 <ul>
-<li>Is there read coverage in intron 1? If so, does it drop near the position where HTT1a should end, or run evenly to exon 2?</li>
-<li>Even coverage along the whole intron has a different explanation. What is it?</li>
-<li>Compare the six samples one by one. Is there a consistent difference between CTRL and HD45Q?</li>
-<li>HTT1a is scarce, and these samples have 45 repeats, which is near the lower end of the disease range. If you see nothing, does that show that HTT1a is not being made?</li>
+<li>How many reads cover exon 1 and intron 1? How many cover the last exon?</li>
+<li>These libraries were made by catching the <strong>poly-A tail</strong> at the 3′ end of each message. <em>HTT</em> messages are more than 13,000 letters long, and RNA from post-mortem tissue is often broken. How do these facts explain what you see?</li>
+<li>Can this experiment tell you whether HTT1a is made in these patients?</li>
 </ul>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer (open after you have tried it)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Exon 1 is covered by about 5 reads or fewer, and intron 1 by almost none, in both groups. The last exon is covered by about 90 to 180.</p>
+<p>If a long message is broken, only the piece that still has the tail is caught. So the 3′ end is well covered and the 5′ end is almost empty. This is called <strong>3′ bias</strong>. The authors of the study say the same: they could not study the start of <em>HTT</em> with these data.</p>
+<p>So seeing no HTT1a here does <strong>not</strong> show that it is absent. The experiment could not have seen it. Always ask whether your data <em>could</em> have shown the thing that you did not find.</p>
+</div>
+</div>
 </div>
 </section>
 </section>
@@ -1576,63 +1674,66 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td>rMATS</td>
-<td>FDR &lt; 0.05, change ≥ 0.1</td>
-<td>41</td>
-</tr>
-<tr class="even">
 <td>DEXSeq (exons)</td>
 <td>FDR &lt; 0.05</td>
-<td>20</td>
-</tr>
-<tr class="odd">
-<td>DEXSeq DTU</td>
-<td>FDR &lt; 0.05</td>
-<td>14</td>
+<td>358</td>
 </tr>
 <tr class="even">
-<td>IsoformSwitchAnalyzeR</td>
-<td>FDR &lt; 0.05, change &gt; 0.1</td>
-<td>12</td>
+<td>rMATS</td>
+<td>FDR &lt; 0.05, change ≥ 0.1</td>
+<td>266</td>
 </tr>
 <tr class="odd">
-<td>SUPPA2 (events)</td>
-<td>p &lt; 0.05, change ≥ 0.1</td>
-<td>12</td>
-</tr>
-<tr class="even">
 <td>edgeR (exons, Simes test)</td>
 <td>FDR &lt; 0.05</td>
-<td>6</td>
+<td>219</td>
+</tr>
+<tr class="even">
+<td>DEXSeq DTU</td>
+<td>FDR &lt; 0.05</td>
+<td>162</td>
 </tr>
 <tr class="odd">
 <td>LeafCutter</td>
 <td>FDR &lt; 0.05, change ≥ 0.1</td>
-<td>4</td>
+<td>154</td>
+</tr>
+<tr class="even">
+<td>IsoformSwitchAnalyzeR</td>
+<td>FDR &lt; 0.05, change &gt; 0.1</td>
+<td>81</td>
+</tr>
+<tr class="odd">
+<td>SUPPA2 (events)</td>
+<td>p &lt; 0.05, change ≥ 0.1</td>
+<td>32</td>
 </tr>
 </tbody>
 </table>
 <p>Now collect the genes from three of the tables and compare them:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>dexseq <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/dexseq_exon/results/HD45Q_vs_CTRL.dexseq.gene_qvalues.annotated.tsv"</span>) <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>dexseq <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/dexseq_exon/results/HD_vs_CTRL.dexseq.gene_qvalues.annotated.tsv"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>edger <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/edger/HD45Q_vs_CTRL.edger.diffsplice.simes.annotated.tsv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>edger <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"star_salmon/edger/HD_vs_CTRL.edger.diffsplice.simes.annotated.tsv"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
 <span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(sig<span class="sc">$</span>geneSymbol, dexseq<span class="sc">$</span>gene_name)</span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(sig<span class="sc">$</span>geneSymbol, edger<span class="sc">$</span>gene_name)</span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(dexseq<span class="sc">$</span>gene_name, edger<span class="sc">$</span>gene_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(sig<span class="sc">$</span>geneSymbol, dexseq<span class="sc">$</span>gene_name))</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(sig<span class="sc">$</span>geneSymbol, edger<span class="sc">$</span>gene_name))</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(dexseq<span class="sc">$</span>gene_name, edger<span class="sc">$</span>gene_name))</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="co"># genes found by all three</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a><span class="fu">reduce</span>(<span class="fu">list</span>(sig<span class="sc">$</span>geneSymbol, dexseq<span class="sc">$</span>gene_name, edger<span class="sc">$</span>gene_name), intersect)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="greeting message" style="color: red;">
 <ul>
 <li>Find the <strong>method agreement</strong> table in the MultiQC report and compare it with your own lists. (It has no cut-off on the size of the change, so it is not identical.)</li>
-<li>How many genes do two methods share? Is that more or less than you expected?</li>
+<li>What share of the rMATS genes does DEXSeq also find? Is that more or less than you expected?</li>
 <li>Look back at the table of methods in the last section. Why would methods that ask <em>different questions</em> find different genes?</li>
 <li>You can follow up only three genes in the lab. How would you choose them?</li>
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1641,40 +1742,41 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Across all seven methods, 98 different genes were called. Only 15 were found by more than one method, two by three methods (<em>RAPGEF2</em> and <em>TBC1D1</em>), and none by four or more.</p>
-<p>That does not mean that the methods are broken. rMATS counts reads at known events, LeafCutter compares junctions, DEXSeq and edgeR compare exons, and the others work from estimated transcript amounts. We also have few replicates, a modest number of reads and one odd sample, so many real changes are missed, and a different set is missed each time.</p>
-<p>Genes found by more than one method, with many reads and with replicates that agree, are the best to follow up.</p>
+<p>rMATS and DEXSeq share 156 genes, more than half of the rMATS list. Across all seven methods, about 550 genes were called. More than 300 were found by two methods or more, and 127 by at least four.</p>
+<p>The rest do not mean that a method is broken. rMATS counts reads at known events, LeafCutter compares junctions, DEXSeq and edgeR compare exons, and the others work from estimated transcript amounts.</p>
+<p>You can also compare with the published study, which used every read and different software. It lists 84 genes on chromosome 4 that at least two of its three tools agreed on. Our rMATS run finds <strong>78</strong> of them.</p>
+<p>Genes found by more than one method, with a large change, many reads and replicates that agree, are the best to follow up.</p>
 </div>
 </div>
 </div>
 </section>
 <section id="going-further-leave-one-sample-out" class="level2">
 <h2 class="anchored" data-anchor-id="going-further-leave-one-sample-out">6. Going further: leave one sample out</h2>
-<p>What happens without the unusual sample? This is also a good test of <code>-resume</code>.</p>
+<p><code>HD_rep3</code> comes from the only woman in the study. Does she drive the result? Take her out and see. This is also a good test of <code>-resume</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-v</span> HD45Q_rep1 samplesheet_chr4.csv <span class="op">&gt;</span> samplesheet_no_rep1.csv</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-v</span> HD_rep3 samplesheet_chr4.csv <span class="op">&gt;</span> samplesheet_no_rep3.csv</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="at">-e</span> <span class="st">'s/samplesheet_chr4.csv/samplesheet_no_rep1.csv/'</span> <span class="dt">\</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">-e</span> <span class="st">'s/results_chr4/results_no_rep1/'</span> <span class="dt">\</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-e</span> <span class="st">'s/per_intron: 3/per_intron: 2/'</span> params.yaml <span class="op">&gt;</span> params_no_rep1.yaml</span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"leafcutter_ds_min_samples_per_group: 2"</span> <span class="op">&gt;&gt;</span> params_no_rep1.yaml</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="at">-e</span> <span class="st">'s/samplesheet_chr4.csv/samplesheet_no_rep3.csv/'</span> <span class="dt">\</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">-e</span> <span class="st">'s/results_chr4/results_no_rep3/'</span> <span class="dt">\</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-e</span> <span class="st">'s/per_intron: 3/per_intron: 2/'</span> params.yaml <span class="op">&gt;</span> params_no_rep3.yaml</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"leafcutter_ds_min_samples_per_group: 2"</span> <span class="op">&gt;&gt;</span> params_no_rep3.yaml</span>
 <span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/params.yaml/params_no_rep1.yaml/'</span> splice_chr4.sh <span class="op">&gt;</span> splice_no_rep1.sh</span>
-<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> splice_no_rep1.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/params.yaml/params_no_rep3.yaml/'</span> splice_chr4.sh <span class="op">&gt;</span> splice_no_rep3.sh</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> splice_no_rep3.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="greeting message" style="color: red;">
 <ul>
 <li>How many steps were cached, and which had to run again? Why those?</li>
-<li>How many rMATS events are significant now? Did you expect more or fewer after <em>removing</em> data?</li>
-<li>Is <em>FSTL5</em> still significant?</li>
-<li>Is it honest to remove a sample? What would you have to write in your methods section?</li>
+<li>How many rMATS events are significant now? How many of the genes are the same as before?</li>
+<li>Are <em>PPP3CA</em> and <em>ATP8A1</em> still significant?</li>
+<li>Does this show that sex has no effect on splicing here? What design would you need to test that?</li>
 </ul>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1683,11 +1785,12 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Trimming and alignment do not depend on the other samples, so they are cached: 101 of our 143 steps. Everything that compares samples runs again.</p>
-<p>rMATS finds <strong>more</strong> events, 88 instead of 53, even though there are fewer samples. The odd sample added so much variation to the HD group that it hid other changes. Do not read too much into the new list, though, because it rests on only two HD samples. <em>FSTL5</em> is still significant.</p>
-<p>Removing a sample is acceptable only if you have a reason that does not depend on liking the new result, and if you report it. The best answer would be to repeat the experiment with more replicates.</p>
+<p>Trimming, alignment and counting do not depend on the other samples, so they are cached. In our run that was about 100 steps. The steps that compare samples run again.</p>
+<p>rMATS finds 817 events, close to the 843 with all six samples, and 228 of the 265 genes are the same. <em>PPP3CA</em> and <em>ATP8A1</em> change by almost the same amount as before. So this one person does not drive the result.</p>
+<p>The weak <em>HTT</em> event is gone from the list. Its change is now 8 points instead of 10. A result that depends on a few reads in one person is easily lost.</p>
+<p>This does not show that sex has no effect. It shows only that the main result does not depend on this one person. To test sex you would need several women and several men in <strong>both</strong> groups.</p>
 </div>
 </div>
 </div>
@@ -1695,7 +1798,7 @@ Note
 </section>
 <section id="tidy-up" class="level1">
 <h1>Tidy up</h1>
-<p>The <code>work</code> folder holds a copy of every intermediate file, and <code>rawdata</code> is only a copy of the class reads. When you are sure that you have finished, and only then, delete it. After that <code>-resume</code> cannot work.</p>
+<p>The <code>work</code> folder holds a copy of every intermediate file, about 20 GB after Exercise 3, and <code>rawdata</code> is only a copy of the class reads. When you are sure that you have finished, and only then, delete it. After that <code>-resume</code> cannot work.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch60/<span class="va">${USER}</span>/splice</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-sh</span> work rawdata apptainer_cache nf-core-rnasplice_2.1.0</span>
@@ -1710,16 +1813,16 @@ Note
 <li>Test first with <code>-profile test</code>. Then change only the inputs.</li>
 <li>A pipeline that works for one species can fail for another. Read the error, and check how your genes and transcripts are named.</li>
 <li>One small Slurm job runs Nextflow, and Nextflow submits every step as its own job. <code>-resume</code> reuses finished steps if you keep the work folder.</li>
-<li>Check the <strong>samples</strong> before you look at the genes. One unusual replicate can create, or hide, splicing changes.</li>
+<li>Check the <strong>samples</strong> before you look at the genes. Ask what else differs between your groups, such as sex, age or the mix of cells.</li>
 <li>Look at the size of the change, the number of reads and every replicate, not only the FDR.</li>
-<li>Different methods ask different questions, so their lists differ.</li>
+<li>Different methods ask different questions, so their lists differ. Genes found by several methods are the safest to follow up.</li>
 </ul>
 <p>Next you will leave chromosome 4 behind, and ask what the mis-spliced genes across the <strong>whole genome</strong> have in common.</p>
 </section>
 <section id="references" class="level1">
 <h1>References</h1>
 <ul>
-<li>Tano V. <em>et al.</em> (2023) <em>eBioMedicine</em> 94:104720. <a href="https://doi.org/10.1016/j.ebiom.2023.104720">doi:10.1016/j.ebiom.2023.104720</a></li>
+<li>Elorza A. <em>et al.</em> (2021) Huntington’s disease-specific mis-splicing unveils key effector genes and altered splicing factors. <em>Brain</em> 144:2009-2023. <a href="https://doi.org/10.1093/brain/awab087">doi:10.1093/brain/awab087</a></li>
 <li>nf-core/rnasplice 2.1.0: <a href="https://nf-co.re/rnasplice/2.1.0">nf-co.re/rnasplice/2.1.0</a></li>
 <li>Ewels P.A. <em>et al.</em> (2020) The nf-core framework for community-curated bioinformatics pipelines. <em>Nature Biotechnology</em> 38:276-278. <a href="https://doi.org/10.1038/s41587-020-0439-x">doi:10.1038/s41587-020-0439-x</a></li>
 <li>Shen S. <em>et al.</em> (2014) rMATS: robust and flexible detection of differential alternative splicing from replicate RNA-Seq data. <em>PNAS</em> 111:E5593-E5601. <a href="https://doi.org/10.1073/pnas.1419161111">doi:10.1073/pnas.1419161111</a></li>

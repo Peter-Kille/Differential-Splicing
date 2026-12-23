@@ -59,7 +59,7 @@ Normally exon 1 joins exon 2, and the message continues to exon 67. When the rep
 - Copying speed and the SR protein **SRSF6** both influence it ([Neueder 2018](https://doi.org/10.1038/s41467-018-06281-3)). These are two of the seven control factors from session 1.1.
 
 ::: callout-important
-**For the practical.** HTT1a is incomplete splicing combined with an early end. It is not a skipped exon, so software that looks only for the five standard patterns **may not list it**. Look directly at the reads in intron 1 in a genome browser. Expect it to be scarce, and possibly not visible at ordinary sequencing depth.
+**For the practical.** HTT1a is incomplete splicing combined with an early end. It is not a skipped exon, so software that looks only for the five standard patterns **may not list it**. Look directly at the reads in intron 1 in a genome browser. Expect it to be scarce, and possibly not visible at ordinary sequencing depth. How the library was made matters too: in Practical 1 you will find out whether the class data *could* show HTT1a at all.
 :::
 
 ## Other forms of the *HTT* message
