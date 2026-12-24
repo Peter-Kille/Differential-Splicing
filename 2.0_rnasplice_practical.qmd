@@ -51,18 +51,18 @@ The data come from Elorza *et al.* 2021 ([doi:10.1093/brain/awab087](https://doi
 
 | Sample | Condition | Sex | Age at death | CAG repeats | Run |
 |---|---|---|---|---|---|
-| `CTRL_rep1` | `CTRL` | male | 76 | | `ERR5670940` |
-| `CTRL_rep2` | `CTRL` | male | 55 | | `ERR5670945` |
-| `CTRL_rep3` | `CTRL` | male | 51 | | `ERR5670944` |
-| `HD_rep1` | `HD` | male | 49 | 54 | `ERR5670942` |
-| `HD_rep2` | `HD` | male | 57 | 46 | `ERR5670941` |
-| `HD_rep3` | `HD` | female | 64 | 46 | `ERR5670943` |
+| `CTRL_rep1` | control | male | 76 | | `ERR5670940` |
+| `CTRL_rep2` | control | male | 55 | | `ERR5670945` |
+| `CTRL_rep3` | control | male | 51 | | `ERR5670944` |
+| `HD_rep1` | HD | male | 49 | 54 | `ERR5670942` |
+| `HD_rep2` | HD | male | 57 | 46 | `ERR5670941` |
+| `HD_rep3` | HD | female | 64 | 46 | `ERR5670943` |
 
 The reads are 101 bp, paired-end and strand-specific. The full files hold 59 to 76 million read pairs per sample, which would take many hours to process. You have been given only the reads that come from **chromosome 4**, about 1.6 to 2 million pairs per sample.
 
 ::: {.callout-note collapse="true"}
 ## How the chromosome 4 reads were chosen
-We aligned the reads of each sample to the **whole** human genome (GRCh38) with HISAT2. We kept a pair if at least one of its reads aligned to chromosome 4 and nowhere else equally well. Aligning to the whole genome first matters. If you align every read to chromosome 4 alone, reads from similar genes on other chromosomes are forced onto it and create false splicing events. The script is `extract_chr4_reads.sh` in the class data folder.
+We aligned the reads of each sample to the **whole** human genome (GRCh38) with HISAT2. We kept a pair if at least one of its reads aligned to chromosome 4 and nowhere else equally well. Aligning to the whole genome first matters. If you align every read to chromosome 4 alone, reads from similar genes on other chromosomes are forced onto it and create false splicing events.
 :::
 
 ::: {.greeting .message style="color: red;"}
@@ -492,89 +492,144 @@ When the run has finished:
 
 # Exercise 3: Huntington's disease, chromosome 4
 
-In this exercise you write the samplesheet, contrast sheet and parameters yourself. The new files have `chr4` in their names, so that they do not overwrite your worm files.
+Now the human brain samples. As in Exercise 2, the files are ready for you to copy. This time, read them closely: every setting in them is a decision about *this* experiment.
 
 ## 1. Look at the class data
 
 ```{bash}
-DATA=/mnt/clusters/sponsa/data/classdata/BIT163/splicing
-ls -lh ${DATA}/fastq ${DATA}/reference
+HTT=/mnt/clusters/sponsa/data/classdata/BIT163/splicing/htt
+ls -lh ${HTT} ${HTT}/rawdata ${HTT}/genome
 
-zcat ${DATA}/fastq/CTRL_rep1_R1.fastq.gz | head -4
+zcat ${HTT}/rawdata/CTRL_rep1_R1.fastq.gz | head -4
 ```
 
 | File | What it is |
 |---|---|
-| `fastq/*_R1.fastq.gz`, `fastq/*_R2.fastq.gz` | read pairs from chromosome 4, two files per sample |
-| `reference/Homo_sapiens.GRCh38.dna_sm.chromosome.4.fa.gz` | sequence of chromosome 4 (GRCh38.p14, from Ensembl) |
-| `reference/Homo_sapiens.GRCh38.116.chr4.gtf.gz` | Ensembl release 116 genes on chromosome 4 |
+| `rawdata/*_R1.fastq.gz`, `rawdata/*_R2.fastq.gz` | read pairs from chromosome 4, two files per sample |
+| `genome/Homo_sapiens.GRCh38.dna_sm.chromosome.4.fa` | sequence of chromosome 4 (GRCh38.p14, from Ensembl) |
+| `genome/Homo_sapiens.GRCh38.116.chr4.gtf` | Ensembl release 116 genes on chromosome 4 |
+
+The genome files may end in `.gz`. The script finds them either way. The reads and the genome are used straight from the class folder, so you do not need to copy them.
 
 ::: callout-note
 **Names must match.** Ensembl calls this chromosome `4`. Other sources, such as UCSC and GENCODE, call it `chr4`. The sequence and the gene file must use the *same* name, or the pipeline finds no genes. That is why both of our files come from Ensembl.
 :::
 
-[Peter: please confirm the class data folder.]
+## 2. Copy the script and its settings
 
-## 2. The samplesheet
-
-The columns are the same as in Exercise 2. This loop writes one line for each sample:
+The sheets and settings go in a folder of their own, called `htt`, so that they do not overwrite your worm files. The script goes in your splice folder, next to the other two:
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-DATA=/mnt/clusters/sponsa/data/classdata/BIT163/splicing
+HTT=/mnt/clusters/sponsa/data/classdata/BIT163/splicing/htt
 
-echo "sample,fastq_1,fastq_2,strandedness,condition" > samplesheet_chr4.csv
-for condition in CTRL HD; do
-    for rep in 1 2 3; do
-        s=${condition}_rep${rep}
-        echo "${s},${DATA}/fastq/${s}_R1.fastq.gz,${DATA}/fastq/${s}_R2.fastq.gz,auto,${condition}" >> samplesheet_chr4.csv
-    done
-done
-cat samplesheet_chr4.csv
+mkdir -p htt
+cp ${HTT}/samplesheet_hht_chr4.csv ${HTT}/contrastsheet.csv htt/
+cp ${HTT}/params_htt.yaml ${HTT}/splicing.config ${HTT}/leafcutter_extra.config htt/
+cp ${HTT}/splice_gomphus_htt.sh .
+
+ls . htt
 ```
 
-## 3. The contrast sheet
+| File | What it does |
+|---|---|
+| `htt/samplesheet_hht_chr4.csv` | lists the reads and the condition of each sample |
+| `htt/contrastsheet.csv` | says which condition to compare with which |
+| `htt/params_htt.yaml` | pipeline settings that suit this experiment |
+| `htt/splicing.config` | how to submit each step to Slurm. It is the same file as in Exercises 1 and 2 |
+| `htt/leafcutter_extra.config` | two extra options for STAR |
+| `splice_gomphus_htt.sh` | the master script |
 
-This time we compare the HD samples with the controls:
+You do not need to edit any of them.
+
+## 3. The samplesheet and the contrast sheet
 
 ```{bash}
-echo "id,variable,reference,target" > contrasts_chr4.csv
-echo "HD_vs_CTRL,condition,CTRL,HD" >> contrasts_chr4.csv
-cat contrasts_chr4.csv
+cat htt/samplesheet_hht_chr4.csv
+
+# all 12 files should be listed, with no "No such file" errors
+tail -n +2 htt/samplesheet_hht_chr4.csv | cut -d, -f2,3 | tr ',' '\n' | xargs ls -lh
 ```
 
-`reference` is the baseline and `target` is the group you are interested in. A **positive** change always means *more in HD*.
+The columns are the same as in Exercise 2. The two groups are called `control` (the people without HD) and `treatment` (the people with HD). Nobody was *treated*: here `treatment` is only a label for the group we are interested in.
 
-## 4. The parameters
-
-Save this as `params.yaml`. Replace `<username>` with your own username, because a YAML file does not understand `${USER}`:
+`strandedness` is `reverse`, because these libraries keep the strand of each RNA and read 1 comes from the opposite strand. The worm samples were `unstranded`.
 
 ```{bash}
-input: '/mnt/scratch60/<username>/splice/samplesheet_chr4.csv'
-contrasts: '/mnt/scratch60/<username>/splice/contrasts_chr4.csv'
-outdir: '/mnt/scratch60/<username>/splice/results_chr4'
-fasta: '/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/Homo_sapiens.GRCh38.dna_sm.chromosome.4.fa.gz'
-gtf: '/mnt/clusters/sponsa/data/classdata/BIT163/splicing/reference/Homo_sapiens.GRCh38.116.chr4.gtf.gz'
+cat htt/contrastsheet.csv
 
-# Ensembl keeps the version number of a transcript in a separate place, so ignore it
+id,variable,reference,target
+treatment_control,condition,control,treatment
+```
+
+`reference` is the baseline and `target` is the group you are interested in. So in this exercise a **positive** change always means *more in HD*.
+
+## 4. The settings
+
+Settings can be given in the `nextflow run` command or in a **parameters file**. This is `params_htt.yaml`:
+
+```{bash}
+# params_htt.yaml: settings for the HTT run, used with -params-file
+
+# Ensembl keeps transcript version numbers separately. Without this, IsoformSwitchAnalyzeR stops
 ignore_tx_version: true
 
-# LeafCutter is off by default. It expects 5 samples per group, and we have 3
-leafcutter: true
-leafcutter_ds_min_samples_per_intron: 3
-
-# our control and HD samples are not matched pairs (SUPPA2 assumes they are)
+# the control and HD samples are not matched pairs (the default assumes they are)
 diffsplice_paired: false
 
 # use the STAR alignments for every method, so that nothing is run twice
 pseudo_aligner: ''
 
-# we will draw sashimi plots ourselves, because the built-in ones are slow
+# the default plots are for three genes that are not on chromosome 4
 sashimi_plot: false
 ```
 
+And this is the end of `splice_gomphus_htt.sh`. The lines above it do the same job as in the other two scripts:
+
+```{bash}
+# the class copy of the genome and genes. This finds them zipped or unzipped
+genome=/mnt/clusters/sponsa/data/classdata/BIT163/splicing/htt/genome
+fasta=$(ls ${genome}/Homo_sapiens.GRCh38.dna_sm.chromosome.4.fa* | head -n 1)
+gtf=$(ls ${genome}/Homo_sapiens.GRCh38.116.chr4.gtf* | head -n 1)
+
+nextflow run /mnt/scratch60/${USER}/splice/nf-core-rnasplice_2.1.0/2_1_0 \
+        -with-report "${reportdir}/${run}_report.html" \
+        -with-dag "${reportdir}/${run}_flowchart.html" \
+        -with-trace "${reportdir}/${run}_tracereport.txt" \
+        -with-timeline "${reportdir}/${run}_timeline.html" \
+        -resume \
+        -c ${workdir}/htt/splicing.config \
+        -c ${workdir}/htt/leafcutter_extra.config \
+        -profile apptainer \
+        -params-file ${workdir}/htt/params_htt.yaml \
+        --input ${workdir}/htt/samplesheet_hht_chr4.csv \
+        --contrasts ${workdir}/htt/contrastsheet.csv \
+        --aligner star_salmon \
+        --fasta ${fasta} \
+        --gtf ${gtf} \
+        --outdir htt_chr4 \
+        --leafcutter true \
+        --leafcutter_min_cluster_reads 50 \
+        --leafcutter_ds_min_samples_per_intron 2 \
+        --leafcutter_ds_min_samples_per_group 2 \
+        --leafcutter_ds_min_coverage 10
+```
+
+| New part | Why |
+|---|---|
+| `genome=`, `fasta=`, `gtf=` | find the class copy of the chromosome 4 sequence and genes |
+| two `-c` lines | Nextflow reads both config files. If they disagree, the second one wins |
+| `-params-file` | read the settings in `params_htt.yaml` |
+| `--aligner star_salmon` | align with STAR, then count transcripts with Salmon. With `star` alone, three of the methods below would be left out |
+| `--outdir htt_chr4` | keep these results apart from the worm results |
+| `--leafcutter true` | LeafCutter is off by default |
+| `--leafcutter_min_cluster_reads 50` | ignore groups of junctions with fewer than 50 reads (default 10) |
+| `--leafcutter_ds_min_samples_per_intron 2` | a junction must be used in at least 2 samples (default 5) |
+| `--leafcutter_ds_min_samples_per_group 2` | at least 2 samples in each group must have enough reads (default 3) |
+| `--leafcutter_ds_min_coverage 10` | "enough" means 10 reads (default 20) |
+
 ::: callout-note
-**Read the defaults.** Two of these lines correct a default that does not suit our experiment, `leafcutter_ds_min_samples_per_intron` and `diffsplice_paired`. The pipeline would have run without them and given no error. Always read the [parameter list](https://nf-co.re/rnasplice/2.1.0/parameters) and ask whether each default fits *your* design.
+**Read the defaults.** The defaults of a pipeline suit a typical experiment, not yours. SUPPA2 would treat our samples as matched pairs, and LeafCutter expects at least five samples. Some wrong settings give no error at all, only worse results. Always read the [parameter list](https://nf-co.re/rnasplice/2.1.0/parameters) and ask whether each default fits *your* design.
 
 `ignore_tx_version` is different. Without it, IsoformSwitchAnalyzeR stops with an error. One file calls a transcript `ENST00000513952` and the other calls it `ENST00000513952.1`, so it finds no transcript in common.
 
@@ -586,57 +641,41 @@ What each method looks at:
 | Method | Switched on by | The question it asks |
 |---|---|---|
 | **rMATS** | default | does the share of reads that *include* an exon, or use a splice site, change? |
-| **LeafCutter** | `leafcutter: true` | does the use of each *junction* change? No annotation needed |
+| **LeafCutter** | `--leafcutter true` | does the use of each *junction* change? No annotation needed |
 | **DEXSeq** and **edgeR** (exons) | default | does one *exon* change more than the rest of its gene? |
-| **SUPPA2** | default | do splicing events change, judged from *transcript* abundances? |
-| **DEXSeq DTU**, **IsoformSwitchAnalyzeR** | default | does the *mix of transcripts* from a gene change? |
+| **SUPPA2** | default, needs Salmon | do splicing events change, judged from *transcript* abundances? |
+| **DEXSeq DTU**, **IsoformSwitchAnalyzeR** | default, need Salmon | does the *mix of transcripts* from a gene change? |
 
 ## 5. Submit it
 
-Wait until the *C. elegans* run has finished. Then copy the test script and change the last lines of the `nextflow run` command:
+Wait until the *C. elegans* run has finished. Then submit from your splice folder, **not** from inside `htt`, because the script looks for the `htt` folder where you are:
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-cp splice_gomphus_test.sh splice_chr4.sh
-nano splice_chr4.sh
-```
+sbatch splice_gomphus_htt.sh
 
-The command should now read:
-
-```{bash}
-nextflow run /mnt/scratch60/${USER}/splice/nf-core-rnasplice_2.1.0/2_1_0 \
-        -with-report "${reportdir}/${run}_report.html" \
-        -with-dag "${reportdir}/${run}_flowchart.html" \
-        -with-trace "${reportdir}/${run}_tracereport.txt" \
-        -with-timeline "${reportdir}/${run}_timeline.html" \
-        -resume \
-        -c splicing.config \
-        -profile apptainer \
-        -params-file params.yaml
-```
-
-There are two changes:
-
-- `-profile test,apptainer` becomes `-profile apptainer`, so that the test data are not used
-- `--outdir results_test` becomes `-params-file params.yaml`, because the parameters file now sets the output folder
-
-```{bash}
-grep -A 10 'nextflow run' splice_chr4.sh       # check your changes
-
-sbatch splice_chr4.sh
 squeue -u ${USER}
+tail -f <jobid>.out
 ```
 
-The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR and Salmon indexes, aligning each sample and counting its transcripts (about 2 to 3 minutes each), DEXSeq and IsoformSwitchAnalyzeR. Expect the whole run to take about an hour, depending on how busy the queue is. [Peter: this is an estimate from a run on another computer. Please time it once on gomphus.]
+The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR and Salmon indexes, aligning each sample and counting its transcripts, DEXSeq and IsoformSwitchAnalyzeR. It can take up to an hour, depending on how busy the queue is.
 
 If it fails, read the end of the `.out` file, fix the problem and submit the same script again. `-resume` does the rest.
+
+::: {.greeting .message style="color: red;"}
+While it runs:
+
+- Compare `splice_gomphus_htt.sh` with `splice_gomphus_Celegans.sh`. Try `diff splice_gomphus_Celegans.sh splice_gomphus_htt.sh`. Which differences are about the *data*, and which are about the *analysis*?
+- Exercise 2 did not set `diffsplice_paired`. Which of its results would you now treat with care?
+- What would happen if all six samples were labelled `control` in the samplesheet?
+:::
 
 # Explore the results
 
 ## 1. Find your way around
 
 ```{bash}
-cd /mnt/scratch60/${USER}/splice/results_chr4
+cd /mnt/scratch60/${USER}/splice/htt_chr4
 ls
 ls star_salmon
 ```
@@ -645,7 +684,7 @@ ls star_salmon
 |---|---|
 | `multiqc/multiqc_report.html` | quality summary of all samples. Start here |
 | `star_salmon/*_sorted.bam` | aligned reads, for looking at genes in a genome browser |
-| `star_salmon/rmats/HD_vs_CTRL/` | rMATS results, one table for each type of event |
+| `star_salmon/rmats/treatment_control/` | rMATS results, one table for each type of event |
 | `star_salmon/leafcutter/` | LeafCutter junction clusters |
 | `star_salmon/dexseq_exon/results/`, `star_salmon/edger/` | exon usage |
 | `star_salmon/suppa/` | SUPPA2 events, and a PCA of splicing |
@@ -656,8 +695,8 @@ Copy the results to your own computer. The BAM files are 200 to 270 MB each:
 ```{bash}
 # run on your own computer
 mkdir rnasplice_results && cd rnasplice_results
-scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch60/<username>/splice/results_chr4/multiqc' .
-scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch60/<username>/splice/results_chr4/star_salmon' .
+scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch60/<username>/splice/htt_chr4/multiqc' .
+scp -r '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch60/<username>/splice/htt_chr4/star_salmon' .
 ```
 
 ::: {.greeting .message style="color: red;"}
@@ -728,7 +767,7 @@ rMATS has one table for each type of event you met in the lecture:
 types <- c("SE", "A5SS", "A3SS", "MXE", "RI")
 
 rmats <- map(types, function(type) {
-  read_tsv(paste0("star_salmon/rmats/HD_vs_CTRL/", type, ".MATS.JC.txt"),
+  read_tsv(paste0("star_salmon/rmats/treatment_control/", type, ".MATS.JC.txt"),
            name_repair = "unique_quiet", show_col_types = FALSE) |>
     mutate(type = type) |>
     dplyr::select(type, geneSymbol, chr, strand,
@@ -874,7 +913,7 @@ So seeing no HTT1a here does **not** show that it is absent. The experiment coul
 
 ## 5. Do the methods agree?
 
-This is how many genes each method called in our run:
+This is how many genes each method called when we ran these data. Your numbers may differ by a few genes:
 
 | Method | Cut-off | Genes |
 |---|---|---|
@@ -882,16 +921,16 @@ This is how many genes each method called in our run:
 | rMATS | FDR < 0.05, change ≥ 0.1 | 266 |
 | edgeR (exons, Simes test) | FDR < 0.05 | 219 |
 | DEXSeq DTU | FDR < 0.05 | 162 |
-| LeafCutter | FDR < 0.05, change ≥ 0.1 | 154 |
+| LeafCutter | FDR < 0.05, change ≥ 0.1 | 130 |
 | IsoformSwitchAnalyzeR | FDR < 0.05, change > 0.1 | 81 |
 | SUPPA2 (events) | p < 0.05, change ≥ 0.1 | 32 |
 
 Now collect the genes from three of the tables and compare them:
 
 ```{r}
-dexseq <- read_tsv("star_salmon/dexseq_exon/results/HD_vs_CTRL.dexseq.gene_qvalues.annotated.tsv") |>
+dexseq <- read_tsv("star_salmon/dexseq_exon/results/treatment_control.dexseq.gene_qvalues.annotated.tsv") |>
   filter(padj < 0.05)
-edger <- read_tsv("star_salmon/edger/HD_vs_CTRL.edger.diffsplice.simes.annotated.tsv") |>
+edger <- read_tsv("star_salmon/edger/treatment_control.edger.diffsplice.simes.annotated.tsv") |>
   filter(FDR < 0.05)
 
 length(intersect(sig$geneSymbol, dexseq$gene_name))
@@ -926,14 +965,12 @@ Genes found by more than one method, with a large change, many reads and replica
 
 ```{bash}
 cd /mnt/scratch60/${USER}/splice
-grep -v HD_rep3 samplesheet_chr4.csv > samplesheet_no_rep3.csv
+grep -v HD_rep3 htt/samplesheet_hht_chr4.csv > htt/samplesheet_no_rep3.csv
 
-sed -e 's/samplesheet_chr4.csv/samplesheet_no_rep3.csv/' \
-    -e 's/results_chr4/results_no_rep3/' \
-    -e 's/per_intron: 3/per_intron: 2/' params.yaml > params_no_rep3.yaml
-echo "leafcutter_ds_min_samples_per_group: 2" >> params_no_rep3.yaml
+sed -e 's/samplesheet_hht_chr4.csv/samplesheet_no_rep3.csv/' \
+    -e 's/--outdir htt_chr4/--outdir htt_no_rep3/' splice_gomphus_htt.sh > splice_no_rep3.sh
 
-sed 's/params.yaml/params_no_rep3.yaml/' splice_chr4.sh > splice_no_rep3.sh
+diff splice_gomphus_htt.sh splice_no_rep3.sh      # only these two lines should differ
 sbatch splice_no_rep3.sh
 ```
 
