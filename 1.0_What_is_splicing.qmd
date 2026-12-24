@@ -7,6 +7,8 @@ subtitle: "How cells cut and join their genetic messages, and the machinery that
 author: "Prof. Peter Kille"
 date: today
 affiliation: "Cardiff University"
+aliases:
+  - index.html
 ---
 
 ```{r include=FALSE}
@@ -33,7 +35,7 @@ By the end of this session you should be able to:
 
 **Section 1** covers the theory in four pages: what splicing is, what changes it, what a change does, and how splicing goes wrong in the Huntington's disease gene, *HTT*.
 
-**Practical 1** runs a splicing pipeline, nf-core/rnasplice, on RNA sequencing data limited to chromosome 4, where *HTT* is found. **Practical 2** takes a list of differentially spliced genes from the whole genome and asks what those genes do.
+**Practical 1** runs a splicing pipeline, nf-core/rnasplice, three times: on small test data, on worms exposed to cadmium, and on brain samples from people with and without Huntington's disease. The brain data are limited to chromosome 4, where *HTT* is found. **Practical 2** takes a list of differentially spliced genes from the whole genome and asks what those genes do.
 :::
 
 ## From gene to protein

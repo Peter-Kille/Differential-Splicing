@@ -1,2 +1,12 @@
 /* keep citation links in tables on one line */
 td a { white-space: nowrap; }
+
+/* on a phone, let wide tables scroll and long paths wrap */
+@media (max-width: 767px) {
+  main table { display: block; overflow-x: auto; }
+  main p code, main li code { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* readable page path on the dark red banner */
+.quarto-title-breadcrumbs .breadcrumb-item, .quarto-title-breadcrumbs .breadcrumb-item a,
+.quarto-title-breadcrumbs .breadcrumb-item::before { color: white !important; }

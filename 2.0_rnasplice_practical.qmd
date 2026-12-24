@@ -25,7 +25,7 @@ By the end of this session you should be able to:
 
 - download a fixed release of an nf-core pipeline, with its containers, onto the HPC
 - use a Slurm script to test the pipeline, and restart it with `-resume`
-- prepare a samplesheet and a contrast sheet, and run nf-core/rnasplice **2.1.0** on *C. elegans* and Huntington's disease data
+- check a samplesheet, a contrast sheet and the settings of a run, and run nf-core/rnasplice **2.1.0** on *C. elegans* and Huntington's disease data
 - read the splicing results, and draw and interpret a sashimi plot
 - explain why different splicing methods give different lists of genes
 
@@ -231,7 +231,7 @@ executor {
 | `queue = 'epyc'` | the partition. No node is named, so Slurm can use any free one |
 | `resourceLimits` | a ceiling. The pipeline is written for whole genomes, and some steps would otherwise ask for 72 GB |
 | `withLabel` | every nf-core step carries a size label. These amounts suit almost every step |
-| `withName` | one named step can have its own rule. Ensembl 116 lists 26,790 transcripts on chromosome 4 alone, and Salmon needed about 17 GB in our trial of Exercise 3 |
+| `withName` | one named step can have its own rule. Ensembl 116 lists 26,790 transcripts on chromosome 4 alone, and Salmon needed about 16 GB in our trial of Exercise 3 |
 | `task.attempt` | if a step runs out of memory it is tried once more with double the amount |
 | `queueSize`, `submitRateLimit` | about 150 small jobs per person is a lot for a whole class. These lines keep the queue fair |
 
