@@ -78,7 +78,7 @@ You can do this session on your own computer in RStudio. Copy the two files to i
 
 ```{bash}
 # run on your own computer
-scp '<username>@gomphus-login.bios.cf.ac.uk:/mnt/clusters/sponsa/data/classdata/BIT163/splicing/gene_lists/*.tsv' .
+scp '<username>@gomphus-login.bios.cf.ac.uk:/mnt/clusters/sponsa/data/classdata/BIT163/splicing/htt/gene_lists/*.tsv' .
 ```
 
 Install the packages once. The human annotation package is about 100 MB, so do this before class if you can.
