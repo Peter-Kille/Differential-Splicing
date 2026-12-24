@@ -707,7 +707,7 @@ Important
 </tr>
 <tr class="odd">
 <td><code>queueSize</code>, <code>submitRateLimit</code></td>
-<td>about 160 small jobs per person is a lot for a whole class. These lines keep the queue fair</td>
+<td>about 150 small jobs per person is a lot for a whole class. These lines keep the queue fair</td>
 </tr>
 </tbody>
 </table>
@@ -1357,7 +1357,8 @@ Note
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">${USER}</span></span>
 <span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-f</span> <span class="op">&lt;</span>jobid<span class="op">&gt;</span>.out</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR and Salmon indexes, aligning each sample and counting its transcripts, DEXSeq and IsoformSwitchAnalyzeR. It can take up to an hour, depending on how busy the queue is.</p>
+<p>The run has about 150 steps, and most take only a few seconds. The slowest are IsoformSwitchAnalyzeR (about 6 minutes), the DEXSeq exon test (about 4 minutes), and the Salmon and DEXSeq counting for each sample (about 2 minutes each).</p>
+<p>One person’s run took <strong>14 minutes</strong> on gomphus. It will take longer when the whole class is using the queue, because each run can hold 10 jobs and nearly 50 CPUs at once.</p>
 <p>If it fails, read the end of the <code>.out</code> file, fix the problem and submit the same script again. <code>-resume</code> does the rest.</p>
 <div class="greeting message" style="color: red;">
 <p>While it runs:</p>
@@ -1910,7 +1911,7 @@ Note
 </div>
 <div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Trimming, alignment and counting do not depend on the other samples, so they are cached. In our run that was about 100 steps. The steps that compare samples run again.</p>
+<p>Trimming, alignment and counting do not depend on the other samples, so they are cached. In our run that was nearly two thirds of the steps. The steps that compare samples run again.</p>
 <p>rMATS finds 817 events, close to the 843 with all six samples, and 228 of the 265 genes are the same. <em>PPP3CA</em> and <em>ATP8A1</em> change by almost the same amount as before. So this one person does not drive the result.</p>
 <p>The weak <em>HTT</em> event is gone from the list. Its change is now 8 points instead of 10. A result that depends on a few reads in one person is easily lost.</p>
 <p>This does not show that sex has no effect. It shows only that the main result does not depend on this one person. To test sex you would need several women and several men in <strong>both</strong> groups.</p>

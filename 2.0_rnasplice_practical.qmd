@@ -233,7 +233,7 @@ executor {
 | `withLabel` | every nf-core step carries a size label. These amounts suit almost every step |
 | `withName` | one named step can have its own rule. Ensembl 116 lists 26,790 transcripts on chromosome 4 alone, and Salmon needed about 17 GB in our trial of Exercise 3 |
 | `task.attempt` | if a step runs out of memory it is tried once more with double the amount |
-| `queueSize`, `submitRateLimit` | about 160 small jobs per person is a lot for a whole class. These lines keep the queue fair |
+| `queueSize`, `submitRateLimit` | about 150 small jobs per person is a lot for a whole class. These lines keep the queue fair |
 
 ::: callout-warning
 These numbers suit the test data, the small *C. elegans* genome and **one** human chromosome. For a whole human genome, STAR alone needs about 40 GB, so raise `resourceLimits` and `process_high` first.
@@ -658,7 +658,9 @@ squeue -u ${USER}
 tail -f <jobid>.out
 ```
 
-The run has about 160 steps, and most take only a few seconds. The slowest are building the STAR and Salmon indexes, aligning each sample and counting its transcripts, DEXSeq and IsoformSwitchAnalyzeR. It can take up to an hour, depending on how busy the queue is.
+The run has about 150 steps, and most take only a few seconds. The slowest are IsoformSwitchAnalyzeR (about 6 minutes), the DEXSeq exon test (about 4 minutes), and the Salmon and DEXSeq counting for each sample (about 2 minutes each).
+
+One person's run took **14 minutes** on gomphus. It will take longer when the whole class is using the queue, because each run can hold 10 jobs and nearly 50 CPUs at once.
 
 If it fails, read the end of the `.out` file, fix the problem and submit the same script again. `-resume` does the rest.
 
@@ -987,7 +989,7 @@ sbatch splice_no_rep3.sh
 
 ::: {.callout-tip collapse="true"}
 ## Answer (open after you have tried it)
-Trimming, alignment and counting do not depend on the other samples, so they are cached. In our run that was about 100 steps. The steps that compare samples run again.
+Trimming, alignment and counting do not depend on the other samples, so they are cached. In our run that was nearly two thirds of the steps. The steps that compare samples run again.
 
 rMATS finds 817 events, close to the 843 with all six samples, and 228 of the 265 genes are the same. *PPP3CA* and *ATP8A1* change by almost the same amount as before. So this one person does not drive the result.
 
