@@ -708,7 +708,7 @@ Open `multiqc_report.html`.
 
 ## 2. Do the samples behave? A PCA of splicing
 
-Before you look at any gene, check the samples. SUPPA2 calculated the **PSI** (percent spliced in) of thousands of events in every sample, and 15,227 of them could be measured in all six. A PCA plot places samples with similar splicing close together.
+Before you look at any gene, check the samples. SUPPA2 calculated the **PSI** (percent spliced in) of thousands of events in every sample, and 15,253 of them could be measured in all six. A PCA plot places samples with similar splicing close together.
 
 Open RStudio on your own computer:
 
@@ -735,7 +735,7 @@ pca |>
   theme_minimal()
 ```
 
-![PCA of splicing on chromosome 4. Each point is one sample.](Images/splicing_pca.png){width="75%"}
+![PCA of splicing on chromosome 4. Each point is one sample. Your plot may be upside down compared with this one, because the direction of each axis is arbitrary.](Images/splicing_pca.png){width="75%"}
 
 ::: {.greeting .message style="color: red;"}
 - Do the samples group by condition?
@@ -804,7 +804,7 @@ arrange(sig, FDR) |> print(n = 20)
 
 ::: {.callout-tip collapse="true"}
 ## Answer (open after you have tried it)
-We found 843 events in about 265 genes. Skipped exons are the largest group (490), but they are also the most tested (5,765). Compared with the number tested, retained introns change most often (49 of 381, or 13%).
+We found 843 events in about 265 genes. Skipped exons are the largest group (490), but they are also the most tested (5,770). Compared with the number tested, retained introns change most often (49 of 381, or 13%).
 
 One gene can have many rows because rMATS lists every *combination* of exons that it finds in the annotation. The three *UCHL1* rows near the top describe almost the same exon. So count genes, not rows.
 
@@ -917,13 +917,17 @@ This is how many genes each method called when we ran these data. Your numbers m
 
 | Method | Cut-off | Genes |
 |---|---|---|
-| DEXSeq (exons) | FDR < 0.05 | 358 |
+| DEXSeq (exons) | FDR < 0.05 | 360 |
 | rMATS | FDR < 0.05, change ≥ 0.1 | 266 |
 | edgeR (exons, Simes test) | FDR < 0.05 | 219 |
-| DEXSeq DTU | FDR < 0.05 | 162 |
+| DEXSeq DTU | FDR < 0.05 | 157 |
 | LeafCutter | FDR < 0.05, change ≥ 0.1 | 130 |
-| IsoformSwitchAnalyzeR | FDR < 0.05, change > 0.1 | 81 |
-| SUPPA2 (events) | p < 0.05, change ≥ 0.1 | 32 |
+| SUPPA2 (events) | p < 0.05, change ≥ 0.1 | 30 |
+| IsoformSwitchAnalyzeR | FDR < 0.05, change > 0.1 | about 10 to 80, see below |
+
+::: callout-note
+**Why is there no single number for IsoformSwitchAnalyzeR?** Before it tests anything, it looks for hidden differences between the samples and corrects for them. We ran these data twice, with slightly different STAR settings. It found one hidden factor in the first run and two in the second, and the result fell from 81 genes to 9. With only three samples per group, each extra factor leaves much less information for the test. A result that changes this much after a small change in the settings needs great care.
+:::
 
 Now collect the genes from three of the tables and compare them:
 
@@ -950,7 +954,7 @@ reduce(list(sig$geneSymbol, dexseq$gene_name, edger$gene_name), intersect)
 
 ::: {.callout-tip collapse="true"}
 ## Answer (open after you have tried it)
-rMATS and DEXSeq share 156 genes, more than half of the rMATS list. Across all seven methods, about 550 genes were called. More than 300 were found by two methods or more, and 127 by at least four.
+rMATS and DEXSeq share 157 genes, more than half of the rMATS list. Across all seven methods, about 540 genes were called. About 300 were found by two methods or more, and about 100 by at least four.
 
 The rest do not mean that a method is broken. rMATS counts reads at known events, LeafCutter compares junctions, DEXSeq and edgeR compare exons, and the others work from estimated transcript amounts.
 
