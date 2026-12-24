@@ -389,7 +389,7 @@
     "href": "2.0_rnasplice_practical.html#copy-the-reads",
     "title": "Practical 1: finding splicing changes with nf-core/rnasplice",
     "section": "1. Copy the reads",
-    "text": "1. Copy the reads\n\ncd /mnt/scratch60/${USER}/splice\nmkdir -p rawdata\n\nCLASS=/mnt/clusters/sponsa/data/classdata\ncp ${CLASS}/Session5/RNAseq-Processing/Ce_rawreads/*.fastq.gz rawdata/\nls -lh rawdata          # 12 files: two for each of the six samples",
+    "text": "1. Copy the reads\n\ncd /mnt/scratch60/${USER}/splice\nmkdir -p rawdata\n\nCLASS=/mnt/clusters/sponsa/data/classdata\ncp ${CLASS}/Session5/RNAseq-Processing/Ce_rawdata/*.fastq.gz rawdata/\nls -lh rawdata          # 12 files: two for each of the six samples",
     "crumbs": [
       "2. Practical 1: running a splicing pipeline",
       "Practical 1: finding splicing changes with nf-core/rnasplice"

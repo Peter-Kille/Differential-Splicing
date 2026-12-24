@@ -372,7 +372,7 @@ cd /mnt/scratch60/${USER}/splice
 mkdir -p rawdata
 
 CLASS=/mnt/clusters/sponsa/data/classdata
-cp ${CLASS}/Session5/RNAseq-Processing/Ce_rawreads/*.fastq.gz rawdata/
+cp ${CLASS}/Session5/RNAseq-Processing/Ce_rawdata/*.fastq.gz rawdata/
 ls -lh rawdata          # 12 files: two for each of the six samples
 ```
 
